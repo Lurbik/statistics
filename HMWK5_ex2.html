@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 5 · Ex. 2 — Numerical Computation of the Normal CDF</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg);overflow-x:clip}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow"><a href="HMWK5.html">HMWK 5</a> · Exercise 2</p>
+<h1>Computing the standard normal CDF Φ(z)</h1>
+<p class="lead">Why Φ has no elementary formula (Liouville), how the error function gives it an exact representation, and how to actually compute it: numerical integration, two series for erf, a continued fraction for the tail, a classic rational approximation and an efficient hybrid method — all checked against published reference values.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#problem">01 · Problem</a><a href="#liouville">02 · Liouville</a><a href="#erf">03 · erf</a><a href="#methods">04 · Methods</a><a href="#calc">05 · Calculator</a><a href="#accuracy">06 · Accuracy</a><a href="#tails">07 · Tails</a><a href="#convergence">08 · Convergence</a><a href="#efficiency">09 · Efficiency</a><a href="#conclusions">10 · Conclusions</a><a href="#tests">11 · Tests</a><a href="HMWK5_ex1.html">← Ex. 1</a>
+</div></nav>
+<main class="wrap">
+
+<section id="problem">
+<h2><small>01</small>The problem</h2>
+<div class="panel">
+<p>For Z ~ N(0, 1) with density φ(t) = e<sup>−t²/2</sup>/√(2π), the cumulative distribution function is</p>
+<div class="math boxed">Φ(z) = P(Z ≤ z) = ∫<sub>−∞</sub><sup>z</sup> φ(t) dt = ½ + ∫<sub>0</sub><sup>z</sup> φ(t) dt, &nbsp;&nbsp; Φ(−z) = 1 − Φ(z)</div>
+<p>It is needed everywhere in statistics (p-values, confidence intervals, z-tables). The integrand is as simple as it gets, yet — as shown next — no finite combination of elementary functions equals Φ. A numerical method must therefore be <b>accurate</b> (absolute error near 10⁻¹⁶ in the centre, small <em>relative</em> error in the tails where Φ is tiny), <b>fast</b> (it is called millions of times) and <b>robust</b> over the whole real line.</p>
+<p class="note">Course notes: Hogg, McKean &amp; Craig, §3.4 “The Normal Distribution” (<a href="https://faculty.etsu.edu/gardnerr/4047/notes-Hogg-McKean-Craig/Hogg-McKean-Craig-3-4.pdf">notes by R. Gardner, ETSU</a>), which state that the density has no antiderivative expressible with elementary functions, citing Liouville via Rosenlicht (1972), and tabulate Φ for z ≥ 0 using Φ(−z) = 1 − Φ(z).</p>
+</div>
+</section>
+
+<section id="liouville">
+<h2><small>02</small>Why Φ is not elementary: Liouville’s theorem</h2>
+<div class="panel">
+<p><b>Elementary functions</b> are those obtained from rational functions by finitely many sums, products, quotients, compositions, exponentials, logarithms and algebraic operations (roots), which also gives trigonometric functions and their inverses. The derivative of an elementary function is elementary; the question is whether the converse holds for antiderivatives.</p>
+<p><b>Liouville’s theorem</b> (1835; modern form in differential algebra, Risch and Rosenlicht 1972) gives a precise criterion for integrands of a special shape:</p>
+<div class="math boxed">If f, g are rational functions and g is not constant, then ∫ f(x) e<sup>g(x)</sup> dx is elementary &nbsp;⇔&nbsp; there is a rational function R with &nbsp;R′ + g′R = f, &nbsp;and then ∫ f e<sup>g</sup> dx = R e<sup>g</sup> + C.</div>
+<p>For the normal density take f = 1 and g(x) = −x²/2, so g′ = −x. An elementary antiderivative would require a rational R with</p>
+<div class="math">R′(x) − x R(x) = 1.</div>
+<div class="steps">
+<p class="step"><b>R cannot be a polynomial.</b> If R ≠ 0 has degree d, then x R has degree d + 1 while R′ has degree d − 1, so R′ − xR has degree d + 1 ≥ 1 and cannot equal the constant 1. R = 0 gives 0 ≠ 1.</p>
+<p class="step"><b>R cannot have a pole.</b> Suppose R has a pole of order k ≥ 1 at some point a (real or complex). Near a, R′ has a pole of order k + 1, while x R has a pole of order at most k. The term of order k + 1 cannot cancel, so R′ − xR still has a pole at a — but 1 has none.</p>
+<p class="step">A rational function is a polynomial or has a pole, so no such R exists: <b>∫ e<sup>−x²/2</sup> dx is not elementary</b>, and neither is Φ (it differs from that antiderivative only by constants).</p>
+</div>
+<p class="note">The theorem does not say the integral is hard to compute — only that no <em>finite formula</em> in exp, log, roots, trig, … exists. The same reasoning shows that ∫ e<sup>x</sup>/x dx and ∫ sin x / x dx (used in Ex. 1) are not elementary either.</p>
+</div>
+</section>
+
+<section id="erf">
+<h2><small>03</small>The error function: exact, but still numerical</h2>
+<div class="panel">
+<p>Since no elementary formula exists, mathematics names the integral and studies it as a new <b>special function</b>:</p>
+<div class="math boxed">erf(x) = (2/√π) ∫<sub>0</sub><sup>x</sup> e<sup>−t²</sup> dt, &nbsp; erfc(x) = 1 − erf(x) &nbsp;&nbsp;⇒&nbsp;&nbsp; Φ(z) = ½ [1 + erf(z/√2)] = ½ erfc(−z/√2)</div>
+<p class="note">Derivation: substitute t = √2 s in ∫<sub>0</sub><sup>z</sup> φ(t) dt = (1/√(2π)) ∫<sub>0</sub><sup>z</sup> e<sup>−t²/2</sup> dt = (1/√π) ∫<sub>0</sub><sup>z/√2</sup> e<sup>−s²</sup> ds = ½ erf(z/√2).</p>
+<p>This is an <b>exact analytical representation</b>: Φ is expressed in closed form in terms of a well-understood function with known properties (odd, increasing, erf(∞) = 1, power series, asymptotic expansion, continued fraction). But naming a function does not evaluate it. Exactly like sin, exp or log — which a computer also evaluates with series, rational approximations and argument reduction — erf has to be computed by an <b>algorithm</b>. The difference is only that exp and sin are built into every library, while erf is not even part of JavaScript’s <code>Math</code> object (this page has to implement it). Numerical methods are therefore unavoidable: the question is only which one is accurate and fast enough.</p>
+</div>
+</section>
+
+<section id="methods">
+<h2><small>04</small>Methods implemented</h2>
+<div class="panel">
+<div class="table"><table><thead><tr><th>Method</th><th style="text-align:left">Formula</th><th style="text-align:left">Strength / weakness</th></tr></thead><tbody>
+<tr><td>A · Trapezoid</td><td style="text-align:left">Φ(z) ≈ ½ + h[φ(0)/2 + Σ φ(kh) + φ(z)/2], h = z/n</td><td style="text-align:left">Simple, error O(h²); absolute accuracy only, useless for relative accuracy in far tails</td></tr>
+<tr><td>B · Simpson</td><td style="text-align:left">weights 1, 4, 2, 4, …, 1 times h/3, n even</td><td style="text-align:left">Error O(h⁴); same limitation in the tails</td></tr>
+<tr><td>C · Maclaurin series of erf</td><td style="text-align:left">erf(x) = (2/√π) Σ (−1)<sup>n</sup> x<sup>2n+1</sup> / (n! (2n+1))</td><td style="text-align:left">Converges for all x, but alternating terms as large as e<sup>x²</sup> cancel: digits are lost for |z| ≳ 3</td></tr>
+<tr><td>D · Positive-term series</td><td style="text-align:left">erf(x) = (2/√π) e<sup>−x²</sup> Σ 2<sup>n</sup> x<sup>2n+1</sup> / (1·3·5···(2n+1))</td><td style="text-align:left">All terms positive: no cancellation; few terms for small x</td></tr>
+<tr><td>E · Continued fraction for erfc</td><td style="text-align:left">erfc(x) = (e<sup>−x²</sup>/√π) · 1/(x + ½/(x + 1/(x + (3/2)/(x + 2/(x + …)))))</td><td style="text-align:left">Excellent for large x and tiny tails (full relative precision); slow for small x</td></tr>
+<tr><td>F · Hybrid (proposed)</td><td style="text-align:left">x = |z|/√2: D if x &lt; 1.5, otherwise E for the smaller tail; Φ by symmetry</td><td style="text-align:left">Each part used where it is best: ≤ 25 series terms or ≤ 91 fraction steps</td></tr>
+<tr><td>G · Abramowitz &amp; Stegun 26.2.17</td><td style="text-align:left">1 − φ(z)(b₁t + … + b₅t⁵), t = 1/(1 + 0.2316419 z)</td><td style="text-align:left">Fixed cost, very fast; published absolute error &lt; 7.5·10⁻⁸</td></tr>
+</tbody></table></div>
+<div class="grid2">
+<div><h3>Core of the proposed method (F)</h3>
+<pre><code><span class="c">// Φ(z) = ½ erfc(−z/√2); evaluate the smaller tail directly</span>
+function cdfHybrid(z) {
+  const x = Math.abs(z) / Math.SQRT2;
+  const tail = x &lt; 1.5
+    ? 0.5 * (1 - erfSeriesPositive(x))  <span class="c">// D</span>
+    : 0.5 * erfcContinuedFraction(x);   <span class="c">// E</span>
+  return z &lt; 0 ? tail : 1 - tail;      <span class="c">// symmetry</span>
+}</code></pre></div>
+<div><h3>Why a switch at x = 1.5</h3><p class="note">The series D computes erf, so the tail 1 − erf loses about log₁₀(1/erfc(x)) digits; at x = 1.5 that is only 1.5 digits (relative error ≈ 10⁻¹⁵). The continued fraction E needs many steps for small x (≈ 190 at x = 1, ≈ 730 at x = 0.5) but few for large x (≈ 57 at x = 2, ≈ 22 at x = 4). x = 1.5 balances the two: the iteration counts in section 08 are measured in this page.</p></div>
+</div>
+</div>
+</section>
+
+<section id="calc">
+<h2><small>05</small>Calculator</h2>
+<div class="panel">
+<form id="calcForm" class="controls noPrint" novalidate><label>z<input id="z" value="1.96" inputmode="decimal" size="10"></label><label>Integration panels n<input id="nPanels" value="200" inputmode="numeric" size="7"></label><button type="submit">Compute</button></form>
+<p id="calcErr" class="bad" role="alert"></p>
+<div id="calcOut"></div>
+</div>
+</section>
+
+<section id="accuracy">
+<h2><small>06</small>Accuracy against a trusted reference</h2>
+<div class="panel">
+<p><b>Reference.</b> Wikipedia, “<a href="https://en.wikipedia.org/wiki/68%E2%80%9395%E2%80%9399.7_rule">68–95–99.7 rule</a>”, table of the fraction of a normal population inside μ ± kσ, p<sub>k</sub> = erf(k/√2), printed with 15 decimals for k = 0.5, 1, …, 8. By symmetry Φ(k) = (1 + p<sub>k</sub>)/2, so these give Φ to about 5·10⁻¹⁶ absolute. The values were copied from the page and are the only hard-coded numbers used for comparison here.</p>
+<div id="accTable"></div>
+<div id="accChart"></div>
+</div>
+</section>
+
+<section id="tails">
+<h2><small>07</small>The tails: relative accuracy and the 1 − Φ trap</h2>
+<div class="panel">
+<p>In the lower tail Φ(z) is tiny (Φ(−10) ≈ 7.6·10⁻²⁴), so absolute error is meaningless; what matters is the <b>relative</b> error. The 15-decimal web table cannot check this, so a second reference is used: values computed offline with the arbitrary-precision library mpmath (40 significant digits, function <code>ncdf</code>), which agree with the Wikipedia table to within 5·10⁻¹⁶ at every common point. They are embedded below, with 17 significant digits.</p>
+<div id="tailTable"></div>
+<div class="callout warn"><b>Catastrophic cancellation.</b> Computing the lower tail as 1 − Φ(|z|) subtracts two numbers close to 1: once Φ(|z|) rounds to 1 (z ≈ 8.3 in double precision) the result is exactly 0, and before that most digits are lost. The column “1 − F(|z|)” shows this with the same hybrid method; evaluating the small tail <em>directly</em> (erfc by continued fraction) keeps full relative precision as long as the result is a normal double (Φ(z) ≥ 2.2·10⁻³⁰⁸, i.e. z ≳ −37.5). This is a different phenomenon from <b>underflow</b>: below that threshold subnormal numbers can still represent values down to ≈ 4.9·10⁻³²⁴ (z ≈ −38.5), but with progressively fewer significant digits, and only beyond that does Φ(z) become 0.</div>
+</div>
+</section>
+
+<section id="convergence">
+<h2><small>08</small>Convergence and iteration counts</h2>
+<div class="panel"><h3>Numerical integration: error versus number of panels n</h3><div id="intChart"></div><p class="note" id="intNote"></p></div>
+<div class="panel"><h3>Terms / iterations needed to converge to machine precision, as a function of z</h3><div id="termsChart"></div><p class="note">Counts until the next term (series) or the next correction factor (continued fraction) changes the result by less than 10⁻¹⁶ relatively. Points where the continued fraction did not converge within 5000 iterations (small z) are omitted, not plotted at the cap. The Maclaurin series needs ever more terms and, worse, its partial sums grow to ≈ e<sup>x²</sup> before cancelling (section 06).</p></div>
+</div>
+</section>
+
+<section id="efficiency">
+<h2><small>09</small>Efficiency</h2>
+<div class="panel">
+<div class="controls noPrint"><button id="bench">Run benchmark</button><button class="ghost" id="csv">Export accuracy tables (CSV)</button></div>
+<div id="benchOut"><p class="note">Benchmark not run yet. It takes a few seconds and keeps the page busy while it runs, so it starts only on request.</p></div>
+<p class="note">Each method evaluates the same 200 000 pseudo-random points z ∈ [−6, 6] (fixed seed). After a warm-up of 20 000 calls (to let the JIT compiler optimise), the loop is timed 5 times and the <b>median</b> is reported as time / 200 000 (indicative; device speed matters). “Max abs error” is measured on the 16 reference points of section 06; “worst relative error in the lower tail” on the 16 points of section 07. The enormous tail errors of A–D are expected: they compute Φ as ½ + (something), so in the far tail they can only be accurate to about 10⁻¹⁷ in absolute terms, which is useless next to values like 10⁻³⁰⁰.</p>
+</div>
+</section>
+
+<section id="conclusions">
+<h2><small>10</small>Conclusions</h2>
+<div class="callout" id="autoConclusions">Computing…</div>
+<div class="panel">
+<p><b>Exact but not elementary.</b> Liouville’s criterion shows that no rational R solves R′ − xR = 1, so Φ cannot be written with finitely many elementary functions. Introducing erf turns Φ into an exact closed form, Φ(z) = ½[1 + erf(z/√2)], which is the right <em>representation</em> (properties, symmetry, links to other formulas) but not yet a number: erf itself must be computed numerically, like any transcendental function.</p>
+<p><b>Which method.</b> Quadrature works and is easy to reason about, but needs hundreds of evaluations of exp for 10⁻¹² and only controls absolute error. The Maclaurin series is elegant but numerically unstable for |z| ≳ 3. The positive-term series and the continued fraction are each excellent in their own region, and combining them (method F) gives close to full double precision everywhere — absolute in the centre, relative in the tails — at the cost of tens of iterations. A fixed rational approximation (G) is the fastest but limited to ≈ 10⁻⁷; production libraries use the same idea with higher-degree rational functions on several sub-intervals (e.g. Cody’s algorithm), achieving full precision at fixed cost.</p>
+<p><b>Practical rules.</b> Always compute the smaller tail directly (never 1 − Φ for the far tail), use symmetry, and validate against a high-precision reference — exactly what the tables above do.</p>
+</div>
+</section>
+
+<section id="tests">
+<h2><small>11</small>Self-tests</h2>
+<div class="panel"><div id="testOut" role="status">Running…</div>
+<details class="noPrint"><summary>Inspect the core numerical functions</summary><pre id="source"></pre></details></div>
+</section>
+</main>
+<footer><div class="wrap">Ludovico Toto · Statistics · HMWK 5, Ex. 2 · <a href="HMWK5.html">HMWK 5 overview</a> · <a href="HMWK5_ex1.html">Ex. 1 — Riemann and Lebesgue</a><br>Plain HTML/CSS/JavaScript, no external libraries, no network requests. References: Wikipedia “68–95–99.7 rule” (table values copied); mpmath 1.4.1 for high-precision tail values; Abramowitz &amp; Stegun, Handbook of Mathematical Functions, formula 26.2.17. Prepared with AI assistance; all method results are computed in the browser and checked by the self-tests.</div></footer>
+
+<script>
+'use strict';
+// ---------- Shared helpers: formatting and small SVG charts (no libraries) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Up to `sig` significant digits; exponent notation for extreme magnitudes.
+const fmt = (x, sig = 6) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : !Number.isFinite(x) ? 'N/A' : x === 0 ? '0' : (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4) ? x.toExponential(Math.max(1, sig - 3)) : Number(x.toPrecision(sig)).toLocaleString('en-US', {maximumFractionDigits: 15});
+const fmtErr = x => !Number.isFinite(x) ? (Number.isNaN(x) ? 'N/A' : '∞') : x === 0 ? '0' : x.toExponential(1);
+const errClass = (e, tol = 1e-6) => !Number.isFinite(e) ? 'bad' : e <= tol ? 'ok' : e <= 1e-2 ? 'mid' : 'bad';
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = []; for (let t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(Math.abs(t) < step * 1e-9 ? 0 : t);
+  return out;
+}
+function logTicks(lo, hi) {
+  const out = [], dec = Math.log10(hi / lo), every = dec > 12 ? 4 : dec > 7 ? 2 : 1;
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) {
+    if (dec > 2.5) { if (e % every === 0 && 10 ** e >= lo * 0.999 && 10 ** e <= hi * 1.001) out.push(10 ** e); continue; }
+    for (const k of [1, 2, 5]) { const v = k * 10 ** e; if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v); }
+  }
+  return out;
+}
+// Keeps sign and mantissa: 2e-5 stays 2e-5, −5e-5 stays −5e-5.
+const tickLabel = v => v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(Math.abs(v / 10 ** Math.floor(Math.log10(Math.abs(v))) - Math.round(v / 10 ** Math.floor(Math.log10(Math.abs(v))))) < 1e-9 ? 0 : 1).replace('e+', 'e') : fmt(v, 3);
+// series: [{name, color, dash, points:[[x,y],…]}]; points with non-positive y are skipped on a log y axis.
+function lineChart(series, {title, xLabel, yLabel, logX = false, logY = false, height = 300, yFloor = 1e-17}) {
+  const W = 900, H = height, L = 66, R = 18, T = 26, B = 42;
+  const ok = p => Number.isFinite(p[0]) && Number.isFinite(p[1]) && (!logY || p[1] > 0) && (!logX || p[0] > 0);
+  const clean = series.map(s => ({...s, points: (s.points || []).map(p => logY && p[1] === 0 ? [p[0], yFloor] : p).filter(ok)}));
+  const pts = clean.flatMap(s => s.points);
+  if (!pts.length) return '<p class="note">No finite values to plot.</p>';
+  let xmin = Math.min(...pts.map(p => p[0])), xmax = Math.max(...pts.map(p => p[0])), ymin = Math.min(...pts.map(p => p[1])), ymax = Math.max(...pts.map(p => p[1]));
+  if (logY) { ymin /= 2; ymax *= 2; } else { const pad = (ymax - ymin || Math.abs(ymax) || 1) * 0.08; ymin -= pad; ymax += pad; }
+  if (xmax === xmin) { xmax = xmin * (logX ? 10 : 1) + (logX ? 0 : 1); }
+  const fx = v => logX ? Math.log10(v) : v, fy = v => logY ? Math.log10(v) : v;
+  const X = v => L + (fx(v) - fx(xmin)) / (fx(xmax) - fx(xmin)) * (W - L - R), Y = v => T + (fy(ymax) - fy(v)) / (fy(ymax) - fy(ymin)) * (H - T - B);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><title>' + esc(title) + '</title>';
+  for (const t of (logY ? logTicks(ymin, ymax) : niceTicks(ymin, ymax))) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 7) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of (logX ? logTicks(xmin, xmax) : niceTicks(xmin, xmax, 8))) s += '<text x="' + X(t) + '" y="' + (H - B + 17) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + L + '" y="14" font-size="11" fill="#526575">' + esc(yLabel) + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">' + esc(xLabel) + '</text>';
+  for (const se of clean) {
+    if (!se.points.length) continue;
+    s += '<polyline fill="none" stroke="' + se.color + '" stroke-width="2" ' + (se.dash ? 'stroke-dasharray="6 4"' : '') + ' points="' + se.points.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ') + '"/>';
+    if (!se.dash && se.points.length <= 40) for (const q of se.points) s += '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="2.8" fill="' + se.color + '"><title>' + esc(se.name) + ': (' + fmt(q[0], 4) + ', ' + fmt(q[1], 4) + ')</title></circle>';
+  }
+  const legend = '<div class="legend">' + clean.map(se => '<span class="' + (se.dash ? 'dash' : '') + '" style="--c:' + se.color + '">' + esc(se.name) + '</span>').join('') + '</div>';
+  return legend + '<div class="chart">' + s + '</svg></div>';
+}
+// Least-squares slope of log10(err) against log10(N): the empirical order of convergence is −slope.
+function logSlope(points) {
+  const p = points.filter(q => q[1] > 1e-14 && Number.isFinite(q[1]) && q[0] > 0).map(q => [Math.log10(q[0]), Math.log10(q[1])]);
+  if (p.length < 3) return NaN;
+  const n = p.length, mx = p.reduce((a, q) => a + q[0], 0) / n, my = p.reduce((a, q) => a + q[1], 0) / n;
+  let sxy = 0, sxx = 0; for (const q of p) { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) ** 2; }
+  return sxy / sxx;
+}
+function runChecks(target, list) {
+  const out = list.map(([name, fn]) => { let ok = false, msg = ''; try { ok = !!fn(); } catch (e) { msg = ' (' + e.message + ')'; } return [ok, name + msg]; });
+  const pass = out.filter(r => r[0]).length;
+  $(target).innerHTML = '<pre>' + out.map(r => (r[0] ? 'PASS — ' : 'FAIL — ') + esc(r[1])).join('\n') + '\n\n' + pass + ' passed, ' + (out.length - pass) + ' failed.</pre>';
+}
+
+
+// ---------- Building blocks ----------
+const INV_SQRT_2PI = 1 / Math.sqrt(2 * Math.PI), TWO_OVER_SQRT_PI = 2 / Math.sqrt(Math.PI);
+const phi = t => Math.exp(-t * t / 2) * INV_SQRT_2PI;
+let lastIters = 0; // terms or iterations used by the last series / continued-fraction call
+
+// A. Composite trapezoid rule on [0, z] (z may be negative: h is then negative too).
+function cdfTrapezoid(z, n) { const h = z / n; let s = (phi(0) + phi(z)) / 2; for (let k = 1; k < n; k++) s += phi(k * h); return 0.5 + s * h; }
+// B. Composite Simpson rule, n rounded up to even.
+function cdfSimpson(z, n) { if (n % 2) n++; const h = z / n; let s = phi(0) + phi(z); for (let k = 1; k < n; k++) s += (k % 2 ? 4 : 2) * phi(k * h); return 0.5 + s * h / 3; }
+// C. Maclaurin series of erf: alternating, terms x^(2n+1)/(n!(2n+1)).
+function erfMaclaurin(x) {
+  let p = x, sum = x, n = 0; // p = (−1)^n x^(2n+1)/n!
+  while (n < 2000) { n++; p *= -x * x / n; const term = p / (2 * n + 1); sum += term; if (Math.abs(term) <= 1e-17 * Math.abs(sum)) break; }
+  lastIters = n; return TWO_OVER_SQRT_PI * sum;
+}
+// D. Positive-term series: erf(x) = (2/√π) e^(−x²) Σ 2^n x^(2n+1)/(1·3···(2n+1)).
+// The series is summed for |x| (all terms positive) and the sign restored with erf(−x) = −erf(x).
+function erfSeriesPositive(x) {
+  const ax = Math.abs(x); let term = ax, sum = ax, n = 0;
+  while (n < 2000 && term > 1e-17 * sum) { term *= 2 * ax * ax / (2 * n + 3); sum += term; n++; }
+  lastIters = n; return Math.sign(x) * TWO_OVER_SQRT_PI * Math.exp(-ax * ax) * sum;
+}
+// E. Continued fraction for erfc(x), x > 0, evaluated with the modified Lentz algorithm:
+// erfc(x) = e^(−x²)/(√π · F),  F = x + (1/2)/(x + 1/(x + (3/2)/(x + …))),  a_k = k/2, b_k = x.
+// Returns NaN (and sets lastConverged = false) when the iteration cap is reached: a non-converged value is not a result.
+const CF_MAX = 5000; let lastConverged = true;
+function erfcContinuedFraction(x, expTerm = Math.exp(-x * x)) {
+  if (!(x > 0)) { lastIters = 0; lastConverged = false; return NaN; }
+  const tiny = 1e-300; let f = x, C = f, D = 0, k = 0; lastConverged = false;
+  while (k < CF_MAX) { k++; const a = k / 2; D = x + a * D; if (D === 0) D = tiny; D = 1 / D; C = x + a / C; if (C === 0) C = tiny; const delta = C * D; f *= delta; if (Math.abs(delta - 1) < 1e-16) { lastConverged = true; break; } }
+  lastIters = k; return lastConverged ? expTerm / (Math.sqrt(Math.PI) * f) : NaN;
+}
+const SWITCH = 1.5;
+// F. Proposed hybrid: smaller tail computed directly, then symmetry.
+function cdfHybrid(z) {
+  if (Number.isNaN(z)) return NaN;
+  if (z === Infinity) return 1; if (z === -Infinity) return 0;
+  const x = Math.abs(z) / Math.SQRT2;
+  // e^(−x²) is computed as e^(−z²/2) from z itself: squaring the rounded x = |z|/√2 would add a relative error ≈ z²·10⁻¹⁶.
+  const tail = x < SWITCH ? 0.5 * (1 - erfSeriesPositive(x)) : 0.5 * erfcContinuedFraction(x, Math.exp(-0.5 * z * z));
+  return z < 0 ? tail : 1 - tail;
+}
+const cdfMaclaurin = z => 0.5 * (1 + erfMaclaurin(z / Math.SQRT2));
+const cdfPositive = z => 0.5 * (1 + erfSeriesPositive(z / Math.SQRT2));
+// G. Abramowitz & Stegun 26.2.17 (|error| < 7.5e-8).
+function cdfAS(z) {
+  const az = Math.abs(z), t = 1 / (1 + 0.2316419 * az);
+  const poly = t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  const upper = phi(az) * poly; // P(Z > |z|)
+  return z < 0 ? upper : 1 - upper;
+}
+
+const METHODS = [
+  {id: 'trap', name: 'A · Trapezoid (n = 200)', color: '#b9c3cc', f: z => cdfTrapezoid(z, 200)},
+  {id: 'simp', name: 'B · Simpson (n = 200)', color: '#5aa89c', f: z => cdfSimpson(z, 200)},
+  {id: 'mac', name: 'C · Maclaurin erf', color: '#b13d4a', f: cdfMaclaurin},
+  {id: 'pos', name: 'D · Positive-term erf', color: '#ae7016', f: cdfPositive},
+  {id: 'hyb', name: 'F · Hybrid D + E', color: '#147d71', f: cdfHybrid},
+  {id: 'as', name: 'G · A&S 26.2.17', color: '#7353a8', f: cdfAS}
+];
+
+// ---------- References ----------
+// Wikipedia "68–95–99.7 rule": fraction inside μ ± kσ (15 decimals, copied). Φ(k) = (1 + p)/2.
+const WIKI = [[0.5, '0.382924922548026'], [1, '0.682689492137086'], [1.5, '0.866385597462284'], [2, '0.954499736103642'], [2.5, '0.987580669348448'], [3, '0.997300203936740'], [3.5, '0.999534741841929'], [4, '0.999936657516334'], [4.5, '0.999993204653751'], [5, '0.999999426696856'], [5.5, '0.999999962020875'], [6, '0.999999998026825'], [6.5, '0.999999999919680'], [7, '0.999999999997440'], [7.5, '0.999999999999936'], [8, '0.999999999999999']];
+const REF_WEB = WIKI.map(([k, p]) => ({z: k, phi: (1 + Number(p)) / 2, src: p}));
+// mpmath 1.4.1, mp.dps = 40, ncdf(z): lower-tail values (17 significant digits shown).
+const REF_TAIL = [[-1, 1.5865525393145705e-1], [-2, 2.2750131948179207e-2], [-3, 1.3498980316300945e-3], [-4, 3.1671241833119921e-5], [-5, 2.8665157187919391e-7], [-6, 9.8658764503769814e-10], [-7, 1.2798125438858350e-12], [-8, 6.2209605742717841e-16], [-9, 1.1285884059538406e-19], [-10, 7.6198530241605261e-24], [-12, 1.7764821120776790e-33], [-15, 3.6709661993127509e-51], [-20, 2.7536241186062337e-89], [-25, 3.0566967063825609e-138], [-30, 4.9067139271481871e-198], [-37, 5.7255712225245768e-300]].map(([z, p]) => ({z, phi: p}));
+
+// ---------- Rendering ----------
+function renderCalc() {
+  const raw = $('z').value.trim(), z = Number(raw), nraw = $('nPanels').value.trim(), n = Number(nraw);
+  if (raw === '' || !Number.isFinite(z) || Math.abs(z) > 40) { $('calcErr').textContent = 'z must be a number between −40 and 40.'; $('calcOut').innerHTML = ''; return; }
+  if (!/^\d+$/.test(nraw) || n < 2 || n > 1e6) { $('calcErr').textContent = 'n must be a whole number between 2 and 1 000 000.'; $('calcOut').innerHTML = ''; return; }
+  $('calcErr').textContent = '';
+  const best = cdfHybrid(z), rows = [
+    ['A · Trapezoid (n = ' + n + ')', () => cdfTrapezoid(z, n), n + 1 + ' φ evaluations'],
+    ['B · Simpson (n = ' + (n % 2 ? n + 1 : n) + ')', () => cdfSimpson(z, n), (n % 2 ? n + 2 : n + 1) + ' φ evaluations'],
+    ['C · Maclaurin erf', () => cdfMaclaurin(z), () => lastIters + ' terms'],
+    ['D · Positive-term erf', () => cdfPositive(z), () => lastIters + ' terms'],
+    ['E · Continued fraction (via ½erfc)', () => z === 0 ? NaN : (z < 0 ? 0.5 * erfcContinuedFraction(-z / Math.SQRT2) : 1 - 0.5 * erfcContinuedFraction(z / Math.SQRT2)), () => z === 0 ? 'not defined at 0' : lastConverged ? lastIters + ' iterations' : '<b class="bad">Not converged</b> after ' + CF_MAX + ' iterations (use E only for |z| ≳ 1)'],
+    ['F · Hybrid D + E', () => cdfHybrid(z), () => Math.abs(z) / Math.SQRT2 < SWITCH ? lastIters + ' terms (D)' : lastIters + ' iterations (E)'],
+    ['G · A&S 26.2.17', () => cdfAS(z), '1 exp + 5-term polynomial']
+  ];
+  let h = '<div class="table"><table><thead><tr><th>Method</th><th>Φ(z)</th><th>|difference from F|</th><th>Work</th></tr></thead><tbody>';
+  for (const [name, fn, work] of rows) { const v = fn(), w = typeof work === 'function' ? work() : work; h += '<tr><td>' + name + '</td><td>' + (Number.isFinite(v) ? v.toPrecision(17) : '<span class="bad">no result</span>') + '</td><td>' + fmtErr(Math.abs(v - best)) + '</td><td>' + w + '</td></tr>'; }
+  h += '</tbody></table></div><p class="note">Upper tail 1 − Φ(z) = Φ(−z) = ' + cdfHybrid(-z).toPrecision(17) + ' (computed directly with F). The proposed method F is used as the comparison column here; its own accuracy is established against independent references in sections 06–07.</p>';
+  $('calcOut').innerHTML = h;
+}
+
+function renderAccuracy() {
+  let h = '<div class="table"><table><thead><tr><th>z</th><th>Reference Φ(z) = (1 + p)/2</th>' + METHODS.map(M => '<th>' + M.name + '</th>').join('') + '</tr></thead><tbody>';
+  for (const r of REF_WEB) { h += '<tr><td>' + r.z + '</td><td>' + r.phi.toFixed(16) + '</td>'; for (const M of METHODS) { const e = Math.abs(M.f(r.z) - r.phi); h += '<td class="' + errClass(e, 1e-14) + '">' + fmtErr(e) + '</td>'; } h += '</tr>'; }
+  $('accTable').innerHTML = h + '</tbody></table></div><p class="note">Absolute errors. Green ≤ 10⁻¹⁴ (at the resolution of the 15-decimal reference), amber ≤ 10⁻², red otherwise. The reference is itself rounded to 15 decimals, so differences of a few 10⁻¹⁶ are not meaningful.</p>';
+  $('accChart').innerHTML = lineChart(METHODS.map(M => ({name: M.name, color: M.color, points: REF_WEB.map(r => [r.z, Math.abs(M.f(r.z) - r.phi)])})), {title: 'Absolute error against the web reference', xLabel: 'z', yLabel: '|error| (log scale; zeros drawn at 1e-17)', logY: true});
+}
+
+function renderTails() {
+  let h = '<div class="table"><table><thead><tr><th>z</th><th>Reference Φ(z) (mpmath)</th><th>F · Hybrid</th><th>rel. error F</th><th>G · A&amp;S rel. error</th><th>Simpson n = 200 rel. error</th><th>Maclaurin rel. error</th><th>1 − F(|z|)</th><th>rel. error of 1 − F(|z|)</th></tr></thead><tbody>';
+  for (const r of REF_TAIL) {
+    const rel = v => Math.abs(v - r.phi) / r.phi, f = cdfHybrid(r.z), naive = 1 - cdfHybrid(-r.z);
+    h += '<tr><td>' + r.z + '</td><td>' + r.phi.toPrecision(17) + '</td><td>' + f.toPrecision(17) + '</td><td class="' + errClass(rel(f), 1e-13) + '">' + fmtErr(rel(f)) + '</td><td class="' + errClass(rel(cdfAS(r.z)), 1e-13) + '">' + fmtErr(rel(cdfAS(r.z))) + '</td><td class="' + errClass(rel(cdfSimpson(r.z, 200)), 1e-13) + '">' + fmtErr(rel(cdfSimpson(r.z, 200))) + '</td><td class="' + errClass(rel(cdfMaclaurin(r.z)), 1e-13) + '">' + fmtErr(rel(cdfMaclaurin(r.z))) + '</td><td>' + (naive === 0 ? '0' : naive.toPrecision(6)) + '</td><td class="' + errClass(rel(naive), 1e-13) + '">' + fmtErr(rel(naive)) + '</td></tr>';
+  }
+  $('tailTable').innerHTML = h + '</tbody></table></div><p class="note">Relative errors |approx − ref|/ref. Green ≤ 10⁻¹³. Note on conditioning: in the tail a relative change δ in z changes Φ(z) by a relative amount ≈ z²·δ, so even a perfect algorithm fed a rounded z cannot do better than about z²·10⁻¹⁶ (≈ 10⁻¹³ at z = −37). The hybrid computes e<sup>−z²/2</sup> directly from z rather than squaring the rounded x = z/√2, which avoids adding this error a second time. A relative error of 1 means the method returned 0 (or a value of the wrong order of magnitude).</p>';
+}
+
+function renderConvergence() {
+  const ns = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192], z = 2, ref = REF_WEB.find(r => r.z === 2).phi;
+  const tr = ns.map(n => [n, Math.abs(cdfTrapezoid(z, n) - ref)]), si = ns.map(n => [n, Math.abs(cdfSimpson(z, n) - ref)]);
+  $('intChart').innerHTML = lineChart([{name: 'Trapezoid, z = 2', color: '#7c8795', points: tr}, {name: 'Simpson, z = 2', color: '#147d71', points: si}, {name: 'reference slope n⁻²', color: '#7c8795', dash: true, points: ns.map(n => [n, tr[0][1] * (2 / n) ** 2])}, {name: 'reference slope n⁻⁴', color: '#147d71', dash: true, points: ns.map(n => [n, si[0][1] * (2 / n) ** 4])}], {title: 'Quadrature error versus panels', xLabel: 'n panels (log scale)', yLabel: '|Φ_n(2) − Φ(2)| (log scale)', logX: true, logY: true});
+  const pt = -logSlope(tr.slice(2, 9)), ps = -logSlope(si.slice(1, 6)), need = (arr, tol) => (arr.find(q => q[1] <= tol) || [NaN])[0];
+  $('intNote').textContent = 'Measured orders: trapezoid ' + pt.toFixed(2) + ' (theory 2), Simpson ' + ps.toFixed(2) + ' (theory 4, until rounding ≈ 10⁻¹⁶ is reached). Panels needed for |error| ≤ 10⁻¹²: trapezoid ' + (need(tr, 1e-12) || '> 8192') + ', Simpson ' + (need(si, 1e-12) || '> 8192') + '. The reference is the 15-decimal web value, so errors below ≈ 10⁻¹⁵ are not resolved.';
+  const zs = []; for (let z2 = 0.25; z2 <= 12.001; z2 += 0.25) zs.push(Number(z2.toFixed(2)));
+  const count = fn => zs.map(zz => { lastConverged = true; fn(zz / Math.SQRT2); return [zz, lastConverged ? lastIters : NaN]; });
+  $('termsChart').innerHTML = lineChart([{name: 'C · Maclaurin terms', color: '#b13d4a', points: count(erfMaclaurin)}, {name: 'D · positive-term series terms', color: '#ae7016', points: count(erfSeriesPositive)}, {name: 'E · continued-fraction iterations', color: '#7353a8', points: count(erfcContinuedFraction)}], {title: 'Work versus z', xLabel: 'z (x = z/√2); hybrid switches at z = ' + (SWITCH * Math.SQRT2).toFixed(2), yLabel: 'terms / iterations (log scale)', logY: true});
+}
+
+function bench() {
+  let seed = 12345; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const pts = Float64Array.from({length: 200000}, () => -6 + 12 * rnd());
+  const out = [];
+  for (const M of METHODS) {
+    let sink = 0; for (let i = 0; i < 20000; i++) sink += M.f(pts[i]); // warm-up (JIT)
+    const times = []; for (let rep = 0; rep < 5; rep++) { const t0 = performance.now(); for (let i = 0; i < pts.length; i++) sink += M.f(pts[i]); times.push(performance.now() - t0); }
+    times.sort((a, b) => a - b); const ms = times[2]; // median of 5
+    const absErr = Math.max(...REF_WEB.map(r => Math.abs(M.f(r.z) - r.phi)));
+    const relTail = Math.max(...REF_TAIL.map(r => Math.abs(M.f(r.z) - r.phi) / r.phi));
+    out.push({M, ns: ms * 1e6 / pts.length, absErr, relTail, sink});
+  }
+  return out;
+}
+let BENCH = null;
+function renderBench() {
+  BENCH = bench();
+  const fastest = Math.min(...BENCH.map(b => b.ns));
+  let h = '<div class="table"><table><thead><tr><th>Method</th><th>Time per call</th><th>Relative to fastest</th><th>Max abs error (web ref.)</th><th>Worst rel. error, lower tail</th></tr></thead><tbody>';
+  for (const b of BENCH) h += '<tr><td>' + b.M.name + '</td><td>' + (b.ns < 1 ? b.ns.toFixed(2) : b.ns.toFixed(0)) + ' ns</td><td>× ' + (b.ns / fastest).toFixed(1) + '</td><td class="' + errClass(b.absErr, 1e-14) + '">' + fmtErr(b.absErr) + '</td><td class="' + errClass(b.relTail, 1e-13) + '">' + fmtErr(b.relTail) + '</td></tr>';
+  $('benchOut').innerHTML = h + '</tbody></table></div>';
+  renderConclusions();
+}
+// Accuracy figures are computed at load; timings are appended only after the benchmark has been run.
+function renderConclusions() {
+  const acc = id => { const M = METHODS.find(x => x.id === id); return {absErr: Math.max(...REF_WEB.map(r => Math.abs(M.f(r.z) - r.phi))), relTail: Math.max(...REF_TAIL.map(r => Math.abs(M.f(r.z) - r.phi) / r.phi))}; };
+  const t = id => { const b = BENCH && BENCH.find(x => x.M.id === id); return b ? ', ' + b.ns.toFixed(0) + ' ns per call' : ''; };
+  const F = acc('hyb'), G = acc('as'), S = acc('simp'), C = acc('mac');
+  $('autoConclusions').innerHTML = '<b>Computed in this browser.</b> Hybrid F: max absolute error ' + fmtErr(F.absErr) + ' on the web reference and worst relative error ' + fmtErr(F.relTail) + ' in the lower tail down to z = −37' + t('hyb') + '. A&amp;S 26.2.17: ' + fmtErr(G.absErr) + ' absolute (within its published 7.5·10⁻⁸)' + t('as') + '. Simpson with 200 panels: ' + fmtErr(S.absErr) + ' absolute but relative error ' + fmtErr(S.relTail) + ' in the far tail' + t('simp') + '. Maclaurin series: absolute error up to ' + fmtErr(C.absErr) + ' because of cancellation.' + (BENCH ? '' : ' Timings appear here after running the benchmark (section 09).');
+}
+
+function csvText() {
+  const rows = [['table', 'z', 'reference', 'method', 'value', 'abs_error', 'rel_error']];
+  for (const r of REF_WEB) for (const M of METHODS) { const v = M.f(r.z); rows.push(['web_reference', r.z, r.phi, '"' + M.name + '"', v, Math.abs(v - r.phi), Math.abs(v - r.phi) / r.phi]); }
+  for (const r of REF_TAIL) for (const M of METHODS) { const v = M.f(r.z); rows.push(['mpmath_tail', r.z, r.phi, '"' + M.name + '"', v, Math.abs(v - r.phi), Math.abs(v - r.phi) / r.phi]); }
+  if (BENCH) for (const b of BENCH) rows.push(['benchmark_ns_per_call', '', '', '"' + b.M.name + '"', b.ns, '', '']);
+  return rows.map(x => x.join(',')).join('\n') + '\n';
+}
+$('csv').onclick = () => { const url = URL.createObjectURL(new Blob([csvText()], {type: 'text/csv;charset=utf-8'})), a = document.createElement('a'); a.href = url; a.download = 'homework5_ex2_accuracy.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+
+// ---------- Self-tests ----------
+function tests() {
+  const near = (a, b, tol) => Math.abs(a - b) <= tol;
+  runChecks('testOut', [
+    ['Φ(0) = 0.5 exactly for the hybrid, and symmetry Φ(−z) + Φ(z) = 1', () => cdfHybrid(0) === 0.5 && [0.3, 1.7, 2.2, 5].every(z => near(cdfHybrid(-z) + cdfHybrid(z), 1, 2e-16))],
+    ['Hybrid matches all 16 web reference values within 1e-15', () => REF_WEB.every(r => near(cdfHybrid(r.z), r.phi, 1e-15))],
+    ['Hybrid matches all 16 mpmath tail values with relative error < 1e-13', () => REF_TAIL.every(r => Math.abs(cdfHybrid(r.z) - r.phi) / r.phi < 1e-13)],
+    ['The two references agree where they overlap (z = −1 … −8 vs 1 − Φ(k))', () => REF_TAIL.filter(r => r.z >= -8).every(r => near(r.phi, 1 - REF_WEB.find(w => w.z === -r.z).phi, 1e-15))],
+    ['Series D and continued fraction E agree at the switch point x = 1.5', () => near(1 - erfSeriesPositive(1.5), erfcContinuedFraction(1.5), 1e-15)],
+    ['erf series C and D agree for small x, positive and negative (x = ±0.3)', () => near(erfMaclaurin(0.3), erfSeriesPositive(0.3), 1e-16) && near(erfMaclaurin(-0.3), erfSeriesPositive(-0.3), 1e-16)],
+    ['Method D is correct for negative z (Φ(−1), Φ(−2) vs mpmath) and odd: erf(−x) = −erf(x)', () => near(cdfPositive(-1), REF_TAIL[0].phi, 1e-15) && near(cdfPositive(-2), REF_TAIL[1].phi, 1e-15) && [0.1, 1, 2.5].every(x => erfSeriesPositive(-x) === -erfSeriesPositive(x))],
+    ['Every comparison method stays within [0, 1] and is symmetric on a grid of ±z', () => METHODS.every(M => { for (let z = -6; z <= 6; z += 0.25) { const v = M.f(z); if (!(v >= 0 && v <= 1) || Math.abs(M.f(-z) + v - 1) > 1e-6) return false; } return true; })],
+    ['Continued fraction reports non-convergence for tiny x instead of returning a value', () => Number.isNaN(erfcContinuedFraction(0.001 / Math.SQRT2)) && !lastConverged && Number.isFinite(erfcContinuedFraction(2)) && lastConverged],
+    ['A&S 26.2.17 error below its published bound 7.5e-8 on a fine grid', () => { for (let z = -6; z <= 6; z += 0.01) if (Math.abs(cdfAS(z) - cdfHybrid(z)) > 7.5e-8) return false; return true; }],
+    ['Simpson converges at order ≈ 4 and trapezoid at order ≈ 2 (z = 1)', () => { const r = cdfHybrid(1), e = (f, n) => Math.abs(f(1, n) - r); return near(Math.log2(e(cdfSimpson, 16) / e(cdfSimpson, 32)), 4, 0.15) && near(Math.log2(e(cdfTrapezoid, 16) / e(cdfTrapezoid, 32)), 2, 0.05); }],
+    ['Derivative check: (Φ(z+h) − Φ(z−h))/2h ≈ φ(z)', () => [-3, -1, 0, 0.5, 2].every(z => near((cdfHybrid(z + 1e-5) - cdfHybrid(z - 1e-5)) / 2e-5, phi(z), 1e-9))],
+    ['Monotone: Φ increases on a grid from −10 to 10', () => { let prev = -1; for (let z = -10; z <= 10; z += 0.05) { const v = cdfHybrid(z); if (v < prev) return false; prev = v; } return true; }],
+    ['Naive 1 − Φ(9) underflows to 0 while the direct tail does not (demo is genuine)', () => 1 - cdfHybrid(9) === 0 && cdfHybrid(-9) > 1e-20],
+    ['Limits: Φ(−∞) = 0, Φ(∞) = 1, Φ(NaN) = NaN', () => cdfHybrid(-Infinity) === 0 && cdfHybrid(Infinity) === 1 && Number.isNaN(cdfHybrid(NaN))]
+  ]);
+}
+$('source').textContent = [cdfTrapezoid, cdfSimpson, erfMaclaurin, erfSeriesPositive, erfcContinuedFraction, cdfHybrid, cdfAS].map(f => f.toString()).join('\n\n');
+
+// ---------- Start ----------
+$('calcForm').addEventListener('submit', e => { e.preventDefault(); renderCalc(); });
+$('bench').onclick = () => { $('bench').disabled = true; $('benchOut').innerHTML = '<p class="note">Running…</p>'; setTimeout(() => { renderBench(); $('bench').disabled = false; $('bench').textContent = 'Run benchmark again'; }, 30); };
+renderCalc(); renderAccuracy(); renderTails(); renderConvergence(); tests();
+renderConclusions();
+</script>
+</body>
+</html>
