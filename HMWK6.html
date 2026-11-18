@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 6 — Statistical Independence</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg);overflow-x:clip}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+
+.heat td.cell{font-weight:600}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+textarea{width:100%;min-height:130px;font:13px/1.45 var(--mono);border:1px solid #b9c9ca;border-radius:7px;padding:8px}
+.verdict{font-size:1.15rem;font-weight:700}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table.ct th,table.ct td:first-child{white-space:normal;overflow-wrap:anywhere;max-width:180px}
+td.sel{cursor:pointer}
+td.sel:hover{background:#eef6f4}
+td.sel:focus-visible{outline:3px solid #8ad1c3;outline-offset:-3px}
+td.picked{outline:3px solid #1b3041;outline-offset:-3px}
+.status{font-size:.92rem;padding:8px 12px;border-radius:7px;background:#eef3f6;color:var(--ink);margin:10px 0}
+.status.invalid{background:#fbeaec;color:var(--red);font-weight:600}
+.placeholder{color:var(--muted);font-style:italic}
+.guide ol{margin:6px 0 0;padding-left:20px}
+.guide li{margin:3px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow">Statistics · Homework 6</p>
+<h1>Statistical independence and the chi-square test</h1>
+<p class="lead">From a raw bivariate dataset (X, F) the page builds the contingency table in code, computes joint, marginal and conditional frequencies, the frequencies expected under independence, Pearson’s χ² statistic and its p-value, and then interprets the result — including why an association, however significant, is not by itself evidence of causation.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#theory">01 · Theory</a><a href="#data">02 · Data</a><a href="#table">03 · Contingency</a><a href="#conditional">04 · Conditional</a><a href="#expected">05 · Expected</a><a href="#test">06 · χ² test</a><a href="#calibration">07 · Monte Carlo</a><a href="#causality">08 · Causality</a><a href="#conclusions">09 · Conclusions</a><a href="#tests">10 · Tests</a>
+</div></nav>
+<main class="wrap">
+
+<div class="panel guide noPrint">
+<h3>How to use this page</h3>
+<ol>
+<li>Choose a dataset in section 02 (the historical Titanic data, a synthetic scenario with a known causal structure, two small teaching examples, or your own CSV) and the two variables X and F.</li>
+<li>Sections 03–05 show the table built from the raw records, the conditional frequencies and the counts expected under independence. Click a cell (or focus it with Tab and press Enter) to see how its expected count and χ² contribution are computed.</li>
+<li>Section 06 gives the χ² test and checks whether its large-sample approximation can be trusted; section 07 runs a permutation (Monte Carlo) test on request.</li>
+<li>Section 08 repeats the analysis within the levels of a control variable Z; section 09 summarises what can and cannot be concluded.</li>
+</ol>
+</div>
+
+<section id="theory">
+<h2><small>01</small>Independence: definitions</h2>
+<div class="grid2">
+<div class="panel"><h3>In probability</h3>
+<p>Two <b>events</b> A and B are independent if P(A ∩ B) = P(A) P(B); equivalently, when P(B) &gt; 0, P(A | B) = P(A): knowing that B happened does not change the probability of A.</p>
+<p>Two discrete <b>random variables</b> X (values x<sub>1</sub>, …, x<sub>r</sub>) and F (values f<sub>1</sub>, …, f<sub>c</sub>) are independent if <em>every</em> pair of events {X = x<sub>i</sub>}, {F = f<sub>j</sub>} is independent:</p>
+<div class="math boxed">p<sub>ij</sub> = P(X = x<sub>i</sub>, F = f<sub>j</sub>) = p<sub>i·</sub> · p<sub>·j</sub> &nbsp; for all i, j &nbsp;⇔&nbsp; P(F = f<sub>j</sub> | X = x<sub>i</sub>) = p<sub>·j</sub> for all i, j</div>
+<p class="note">The joint law factorises into the product of the marginals, and every conditional distribution of F given X equals the marginal of F (and vice versa). Independence is symmetric and is a property of the <em>population</em> (the true probabilities).</p></div>
+<div class="panel"><h3>In statistics</h3>
+<p>We only see a sample of n pairs. With counts n<sub>ij</sub>, row totals n<sub>i·</sub> and column totals n<sub>·j</sub>, the empirical analogue of independence is</p>
+<div class="math boxed">n<sub>ij</sub>/n = (n<sub>i·</sub>/n)(n<sub>·j</sub>/n) &nbsp;⇔&nbsp; n<sub>ij</sub> = E<sub>ij</sub> = n<sub>i·</sub> n<sub>·j</sub> / n</div>
+<p>Even when X and F are truly independent, sampling noise makes observed and expected counts differ a little; <b>statistical independence</b> is therefore a question of whether the differences are larger than chance alone would plausibly produce. Pearson’s statistic measures them:</p>
+<div class="math boxed">χ² = Σ<sub>i</sub> Σ<sub>j</sub> (n<sub>ij</sub> − E<sub>ij</sub>)² / E<sub>ij</sub></div>
+<p class="note" style="margin-top:-4px">Under H<sub>0</sub> (independence) and for large expected counts, χ² is approximately χ²-distributed with (r − 1)(c − 1) degrees of freedom, where r and c count only categories that actually occur.</p>
+<p class="note">χ² = 0 exactly when the table is perfectly proportional (example “Empirical independence” in section 02). The p-value P(χ²<sub>df</sub> ≥ observed) is the probability, assuming independence, of a discrepancy at least as large as the one seen. The approximation needs expected counts that are not too small (common rule of thumb: all E<sub>ij</sub> ≥ 1 and at most 20% of them below 5); a permutation test (section 07) does not rely on it.</p></div>
+</div>
+</section>
+
+<section id="data">
+<h2><small>02</small>Dataset and variables</h2>
+<div class="panel">
+<div class="controls noPrint">
+<label>Dataset<select id="ds">
+<option value="titanic">Titanic passengers and crew (2201 people)</option>
+<option value="synth">Synthetic penetration attempts</option>
+<option value="indep">Example: empirical independence (χ² = 0)</option>
+<option value="low">Example: low expected counts (n = 21)</option>
+<option value="csv">Your own CSV</option>
+</select></label>
+<label>X (rows)<select id="xv"></select></label>
+<label>F (columns)<select id="fv"></select></label>
+<label>Control variable Z (section 08)<select id="zv"></select></label>
+<label>α<select id="alpha"><option>0.10</option><option selected>0.05</option><option>0.01</option></select></label>
+</div>
+<div id="synthControls" class="controls noPrint" style="margin-top:12px" hidden>
+<label>Scenario<select id="mode"><option value="confounded">Confounded by target type</option><option value="direct">Technique affects outcome</option><option value="independent">Fully independent</option></select></label>
+<label>n attempts<input id="n" value="1500" inputmode="numeric" size="7"></label>
+<label>Seed<input id="seed" value="2026" inputmode="numeric" size="7"></label>
+<button type="button" id="regen">Generate</button>
+</div>
+<div id="csvControls" style="margin-top:12px" hidden>
+<label>Paste CSV (first row = column names; comma, semicolon or tab separated; double quotes for fields containing separators, quotes ("" inside quotes) or line breaks) or load a local file — nothing is uploaded<textarea id="csvText" spellcheck="false">asset,result,team,note
+"Web portal, public",Breach,Red,"Admin panel exposed"
+"Web portal, public",Blocked,Blue,
+"VPN ""edge"" gateway",Blocked,Red,"Two-line note:
+retried next day"
+"VPN ""edge"" gateway",Detected,,"team not recorded"
+Mail server,Breach,Blue,
+Mail server,,Red,"result missing"
+Mail server,Blocked,Red,
+Mail server,Blocked,Red,</textarea></label>
+<div class="controls noPrint" style="margin-top:8px"><input type="file" id="csvFile" accept=".csv,.txt,text/csv"><button type="button" id="csvLoad">Use this CSV</button><button type="button" class="ghost" id="csvBad">Load a malformed example</button><button type="button" class="ghost" id="csvGood">Restore the valid example</button></div>
+<p class="note">Empty fields and the tokens NA, N/A, NaN, null are treated as <b>missing</b>. Repeated identical rows are kept: each row is one observation. The sample above is valid (it contains quoted commas, escaped quotes, a two-line field and missing values); “Load a malformed example” shows how errors are reported.</p>
+</div>
+<div id="status" class="status" role="status" aria-live="polite">Preparing…</div>
+<div id="dataInfo"></div>
+<div id="dsNote"></div>
+</div>
+</section>
+
+<section id="table">
+<h2><small>03</small>Contingency table, joint and marginal frequencies</h2>
+<div class="grid2">
+<div class="panel"><h3>Observed counts n<sub>ij</sub> with margins</h3><div id="obsTable"></div></div>
+<div class="panel"><h3>Joint relative frequencies f<sub>ij</sub> = n<sub>ij</sub>/n</h3><div id="jointTable"></div></div>
+</div>
+<p class="note">The table is built from the records with both X and F present, by scanning them once and incrementing the cell (code of X, code of F): see <code>prepare</code> and <code>buildTable</code> in the source at the bottom. Categories that never occur among those records are not part of the table, so they do not create empty rows or columns. Marginal frequencies are the row and column totals divided by n.</p>
+</section>
+
+<section id="conditional">
+<h2><small>04</small>Conditional frequencies</h2>
+<div class="grid2">
+<div class="panel"><h3>Row profiles f(F = f<sub>j</sub> | X = x<sub>i</sub>) = n<sub>ij</sub>/n<sub>i·</sub></h3><div id="rowProf"></div></div>
+<div class="panel"><h3>Column profiles f(X = x<sub>i</sub> | F = f<sub>j</sub>) = n<sub>ij</sub>/n<sub>·j</sub></h3><div id="colProf"></div></div>
+</div>
+<div class="panel"><h3>Distribution of F within each level of X</h3><div id="profChart"></div>
+<p class="note">Under empirical independence every bar would look like the “All” bar (the marginal of F). Differences between bars are the visual form of association; whether they exceed sampling noise is assessed in sections 06–07.</p></div>
+</section>
+
+<section id="expected">
+<h2><small>05</small>Expected frequencies under independence</h2>
+<div class="grid2">
+<div class="panel"><h3>Expected counts E<sub>ij</sub> = n<sub>i·</sub> n<sub>·j</sub> / n</h3><div id="expTable"></div></div>
+<div class="panel"><h3>Residuals</h3>
+<div class="controls noPrint" style="margin-bottom:8px"><label>Type<select id="residType"><option value="pearson">Pearson (O − E)/√E</option><option value="adjusted">Adjusted (standardised)</option></select></label></div>
+<div id="residTable"></div></div>
+</div>
+<div class="panel" id="cellPanel"><h3>Selected cell</h3><div id="cellInfo" aria-live="polite"></div></div>
+<div class="panel"><h3>Mosaic plots: observed versus expected</h3><div class="grid2"><div id="mosaicObs"></div><div id="mosaicExp"></div></div>
+<p class="note">Width of a column ∝ its X total, heights ∝ conditional frequencies of F. In the expected mosaic all columns are split identically — that is what empirical independence looks like.</p>
+<p class="note"><b>Reading residuals.</b> Pearson residuals are descriptive: their squares are exactly the cell contributions to χ², so they show <em>which cells</em> make the statistic large; their scale differs between cells, so no fixed cut-off applies to them. Adjusted residuals divide O − E by its estimated standard error, √(E(1 − n<sub>i·</sub>/n)(1 − n<sub>·j</sub>/n)); under independence and with large expected counts each is approximately N(0, 1). Even then, in a table with many cells some will exceed ±2 by chance alone, so they are pointers to inspect, not separate significance tests.</p></div>
+</section>
+
+<section id="test">
+<h2><small>06</small>Chi-square test of independence</h2>
+<div class="panel"><div id="kpis" class="kgrid"></div><div id="verdict" class="callout"></div><div id="validity"></div>
+<details><summary>How the p-value is computed</summary><p class="note">P(χ²<sub>k</sub> ≥ x) = Q(k/2, x/2), the regularised upper incomplete gamma function, evaluated with its power series for x/2 &lt; k/2 + 1 and with a continued fraction (modified Lentz) otherwise; ln Γ uses the Lanczos approximation. The critical value is found by bisection on Q. The implementation is checked in section 10 against published critical values and against the closed form exp(−x/2) for df = 2. No continuity (Yates) correction is applied: to reproduce a 2×2 result with SciPy use <code>chi2_contingency(table, correction=False)</code>, since SciPy applies the correction to 2×2 tables by default.</p></details>
+</div>
+</section>
+
+<section id="calibration">
+<h2><small>07</small>Permutation (Monte Carlo) test</h2>
+<div class="panel">
+<p>Randomly shuffling the F values among the records destroys any link with X while keeping both margins fixed: it generates tables <em>exactly</em> under independence (given the margins). Repeating it B times gives the null distribution of χ² for this very table, with no large-sample approximation. The Monte Carlo p-value is p̂ = (1 + #{χ²* ≥ χ²<sub>obs</sub>})/(B + 1).</p>
+<div class="controls noPrint"><label>Permutations B (used in sections 07 and 08)<select id="B"><option>500</option><option selected>2000</option><option>5000</option></select></label><button type="button" id="permRun" disabled>Run permutation test</button></div>
+<div id="permOut"></div>
+</div>
+</section>
+
+<section id="causality">
+<h2><small>08</small>Association is not causation</h2>
+<div class="panel">
+<p>A significant χ² says that X and F are <b>associated</b> in these data: knowing X changes the distribution of F. It does not say that X <b>causes</b> F. Typical reasons:</p>
+<ul>
+<li><b>Confounding:</b> a third variable Z influences both X and F. The association X–F can appear, grow, shrink or even reverse once Z is held fixed (Simpson’s paradox).</li>
+<li><b>Reverse causation:</b> F may influence X rather than the other way round; χ² is symmetric in X and F and cannot tell the direction.</li>
+<li><b>Selection:</b> how units entered the dataset may create an association absent in the population.</li>
+<li><b>Chance:</b> at level α, a fraction α of truly independent pairs will still look “significant”, especially when many tests are run.</li>
+</ul>
+<p>Causal claims need a design or assumptions that address these. In a <b>randomised experiment</b> X is assigned by a random mechanism, so it is independent of every pre-existing characteristic <em>in probability</em>: covariates are balanced on average, not exactly in every finite sample, and the remaining chance imbalances are what the statistical test accounts for. In observational data one needs explicit causal assumptions (for example, that all relevant confounders are measured and adjusted for). A contingency table alone cannot provide either. Below, the analysis is repeated <b>within each level of the control variable Z</b>.</p>
+<div id="strata"></div>
+<div class="controls noPrint" style="margin-top:10px"><button type="button" id="stratPermRun" disabled>Run stratified permutation test</button></div>
+<div id="stratPermOut"></div>
+</div>
+</section>
+
+<section id="conclusions">
+<h2><small>09</small>Conclusions</h2>
+<div class="callout" id="auto">Computing…</div>
+<div class="controls noPrint"><button type="button" class="ghost" id="csv" disabled>Export tables (CSV)</button></div>
+</section>
+
+<section id="tests">
+<h2><small>10</small>Self-tests</h2>
+<div class="panel"><div id="testOut" role="status">Running…</div>
+<details class="noPrint"><summary>Inspect the core functions</summary><pre id="source"></pre></details></div>
+</section>
+</main>
+<footer><div class="wrap">Ludovico Toto · Statistics · HMWK 6 · <a href="./">All homeworks</a><br>
+Sources: Titanic counts from R <code>datasets::Titanic</code> (<a href="https://search.r-project.org/R/refmans/datasets/html/Titanic.html">R documentation</a>), based on R. J. M. Dawson, “The ‘Unusual Episode’ Data Revisited”, <i>Journal of Statistics Education</i> 3(3), 1995 (<a href="https://jse.amstat.org/v3n3/datasets.dawson.html">article</a>), which reproduces the British Board of Trade inquiry figures; the counts used here were checked against Dawson’s Table 2. Pearson’s χ² test: K. Pearson, <i>Philosophical Magazine</i> 50 (1900).<br>
+Plain HTML/CSS/JavaScript, no external libraries, no network requests; a pasted or loaded CSV is processed only in this browser. Prepared with AI assistance; results are computed in the browser and the core functions are checked by the self-tests, which do not by themselves guarantee the correctness of every interpretation.</div></footer>
+
+<script>
+'use strict';
+// ---------- Shared helpers: formatting and small SVG charts (no libraries) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Up to `sig` significant digits; exponent notation for extreme magnitudes.
+const fmt = (x, sig = 6) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : !Number.isFinite(x) ? 'N/A' : x === 0 ? '0' : (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4) ? x.toExponential(Math.max(1, sig - 3)) : Number(x.toPrecision(sig)).toLocaleString('en-US', {maximumFractionDigits: 15});
+const fmtErr = x => !Number.isFinite(x) ? (Number.isNaN(x) ? 'N/A' : '∞') : x === 0 ? '0' : x.toExponential(1);
+const errClass = (e, tol = 1e-6) => !Number.isFinite(e) ? 'bad' : e <= tol ? 'ok' : e <= 1e-2 ? 'mid' : 'bad';
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = []; for (let t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(Math.abs(t) < step * 1e-9 ? 0 : t);
+  return out;
+}
+function logTicks(lo, hi) {
+  const out = [], dec = Math.log10(hi / lo), every = dec > 12 ? 4 : dec > 7 ? 2 : 1;
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) {
+    if (dec > 2.5) { if (e % every === 0 && 10 ** e >= lo * 0.999 && 10 ** e <= hi * 1.001) out.push(10 ** e); continue; }
+    for (const k of [1, 2, 5]) { const v = k * 10 ** e; if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v); }
+  }
+  return out;
+}
+// Keeps sign and mantissa: 2e-5 stays 2e-5, −5e-5 stays −5e-5.
+const tickLabel = v => v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(Math.abs(v / 10 ** Math.floor(Math.log10(Math.abs(v))) - Math.round(v / 10 ** Math.floor(Math.log10(Math.abs(v))))) < 1e-9 ? 0 : 1).replace('e+', 'e') : fmt(v, 3);
+// series: [{name, color, dash, points:[[x,y],…]}]; points with non-positive y are skipped on a log y axis.
+function lineChart(series, {title, xLabel, yLabel, logX = false, logY = false, height = 300, yFloor = 1e-17}) {
+  const W = 900, H = height, L = 66, R = 18, T = 26, B = 42;
+  const ok = p => Number.isFinite(p[0]) && Number.isFinite(p[1]) && (!logY || p[1] > 0) && (!logX || p[0] > 0);
+  const clean = series.map(s => ({...s, points: (s.points || []).map(p => logY && p[1] === 0 ? [p[0], yFloor] : p).filter(ok)}));
+  const pts = clean.flatMap(s => s.points);
+  if (!pts.length) return '<p class="note">No finite values to plot.</p>';
+  let xmin = Math.min(...pts.map(p => p[0])), xmax = Math.max(...pts.map(p => p[0])), ymin = Math.min(...pts.map(p => p[1])), ymax = Math.max(...pts.map(p => p[1]));
+  if (logY) { ymin /= 2; ymax *= 2; } else { const pad = (ymax - ymin || Math.abs(ymax) || 1) * 0.08; ymin -= pad; ymax += pad; }
+  if (xmax === xmin) { xmax = xmin * (logX ? 10 : 1) + (logX ? 0 : 1); }
+  const fx = v => logX ? Math.log10(v) : v, fy = v => logY ? Math.log10(v) : v;
+  const X = v => L + (fx(v) - fx(xmin)) / (fx(xmax) - fx(xmin)) * (W - L - R), Y = v => T + (fy(ymax) - fy(v)) / (fy(ymax) - fy(ymin)) * (H - T - B);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><title>' + esc(title) + '</title>';
+  for (const t of (logY ? logTicks(ymin, ymax) : niceTicks(ymin, ymax))) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 7) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of (logX ? logTicks(xmin, xmax) : niceTicks(xmin, xmax, 8))) s += '<text x="' + X(t) + '" y="' + (H - B + 17) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + L + '" y="14" font-size="11" fill="#526575">' + esc(yLabel) + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">' + esc(xLabel) + '</text>';
+  for (const se of clean) {
+    if (!se.points.length) continue;
+    s += '<polyline fill="none" stroke="' + se.color + '" stroke-width="2" ' + (se.dash ? 'stroke-dasharray="6 4"' : '') + ' points="' + se.points.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ') + '"/>';
+    if (!se.dash && se.points.length <= 40) for (const q of se.points) s += '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="2.8" fill="' + se.color + '"><title>' + esc(se.name) + ': (' + fmt(q[0], 4) + ', ' + fmt(q[1], 4) + ')</title></circle>';
+  }
+  const legend = '<div class="legend">' + clean.map(se => '<span class="' + (se.dash ? 'dash' : '') + '" style="--c:' + se.color + '">' + esc(se.name) + '</span>').join('') + '</div>';
+  return legend + '<div class="chart">' + s + '</svg></div>';
+}
+// Least-squares slope of log10(err) against log10(N): the empirical order of convergence is −slope.
+function logSlope(points) {
+  const p = points.filter(q => q[1] > 1e-14 && Number.isFinite(q[1]) && q[0] > 0).map(q => [Math.log10(q[0]), Math.log10(q[1])]);
+  if (p.length < 3) return NaN;
+  const n = p.length, mx = p.reduce((a, q) => a + q[0], 0) / n, my = p.reduce((a, q) => a + q[1], 0) / n;
+  let sxy = 0, sxx = 0; for (const q of p) { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) ** 2; }
+  return sxy / sxx;
+}
+function runChecks(target, list) {
+  const out = list.map(([name, fn]) => { let ok = false, msg = ''; try { ok = !!fn(); } catch (e) { msg = ' (' + e.message + ')'; } return [ok, name + msg]; });
+  const pass = out.filter(r => r[0]).length;
+  $(target).innerHTML = '<pre>' + out.map(r => (r[0] ? 'PASS — ' : 'FAIL — ') + esc(r[1])).join('\n') + '\n\n' + pass + ' passed, ' + (out.length - pass) + ' failed.</pre>';
+}
+
+
+// ---------- Missing values ----------
+const MISSING_TOKENS = new Set(['', 'NA', 'N/A', 'NAN', 'NULL']);
+const isMissing = v => v === undefined || v === null || MISSING_TOKENS.has(String(v).trim().toUpperCase());
+
+// ---------- Data sources ----------
+// R datasets::Titanic, counts by Class × Sex × Age × Survived (checked against Dawson 1995, Table 2).
+const TITANIC = [
+  ['1st','Male','Child','No',0],['1st','Male','Adult','No',118],['1st','Female','Child','No',0],['1st','Female','Adult','No',4],
+  ['2nd','Male','Child','No',0],['2nd','Male','Adult','No',154],['2nd','Female','Child','No',0],['2nd','Female','Adult','No',13],
+  ['3rd','Male','Child','No',35],['3rd','Male','Adult','No',387],['3rd','Female','Child','No',17],['3rd','Female','Adult','No',89],
+  ['Crew','Male','Child','No',0],['Crew','Male','Adult','No',670],['Crew','Female','Child','No',0],['Crew','Female','Adult','No',3],
+  ['1st','Male','Child','Yes',5],['1st','Male','Adult','Yes',57],['1st','Female','Child','Yes',1],['1st','Female','Adult','Yes',140],
+  ['2nd','Male','Child','Yes',11],['2nd','Male','Adult','Yes',14],['2nd','Female','Child','Yes',13],['2nd','Female','Adult','Yes',80],
+  ['3rd','Male','Child','Yes',13],['3rd','Male','Adult','Yes',75],['3rd','Female','Child','Yes',14],['3rd','Female','Adult','Yes',76],
+  ['Crew','Male','Child','Yes',0],['Crew','Male','Adult','Yes',192],['Crew','Female','Child','Yes',0],['Crew','Female','Adult','Yes',20]];
+function titanicDataset() {
+  const records = [];
+  for (const [Class, Sex, Age, Survived, k] of TITANIC) for (let i = 0; i < k; i++) records.push({Class, Sex, Age, Survived});
+  return {key: 'titanic', name: 'Titanic', vars: ['Class', 'Sex', 'Age', 'Survived'], order: {Class: ['1st', '2nd', '3rd', 'Crew'], Sex: ['Male', 'Female'], Age: ['Child', 'Adult'], Survived: ['No', 'Yes']}, records, defaults: ['Class', 'Survived', 'Sex']};
+}
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pick = (u, labels, probs) => { let c = 0; for (let k = 0; k < probs.length; k++) { c += probs[k]; if (u < c) return labels[k]; } return labels.at(-1); };
+// Synthetic penetration attempts: Target type Z, Technique X, Outcome F. The scenario fixes the causal structure.
+const TECH = ['Phishing', 'Brute force', 'Known-CVE exploit', 'SQL injection'], OUT = ['Blocked', 'Detected', 'Breach'], TARGET = ['Legacy', 'Hardened'];
+function syntheticDataset(n, seed, mode) {
+  const rng = mulberry32(seed), records = [];
+  for (let i = 0; i < n; i++) {
+    const Target = pick(rng(), TARGET, [0.4, 0.6]);
+    const techP = mode === 'confounded' ? (Target === 'Legacy' ? [0.15, 0.15, 0.5, 0.2] : [0.4, 0.3, 0.1, 0.2]) : [0.3, 0.2, 0.25, 0.25];
+    const Technique = pick(rng(), TECH, techP);
+    let outP;
+    if (mode === 'independent') outP = [0.6, 0.25, 0.15];
+    else if (mode === 'direct') outP = {Phishing: [0.45, 0.25, 0.30], 'Brute force': [0.75, 0.20, 0.05], 'Known-CVE exploit': [0.55, 0.20, 0.25], 'SQL injection': [0.65, 0.25, 0.10]}[Technique];
+    else outP = Target === 'Legacy' ? [0.40, 0.25, 0.35] : [0.75, 0.20, 0.05]; // outcome depends on the target only
+    records.push({Technique, Outcome: pick(rng(), OUT, outP), Target});
+  }
+  return {key: 'synth', mode, name: 'Synthetic (' + mode + ')', vars: ['Technique', 'Outcome', 'Target'], order: {Technique: TECH, Outcome: OUT, Target: TARGET}, records, defaults: ['Technique', 'Outcome', 'Target']};
+}
+// Teaching examples built from explicit cell counts (each count becomes that many records).
+function fromCounts(key, name, vars, order, cells, defaults) { const records = []; for (const c of cells) for (let k = 0; k < c.at(-1); k++) { const r = {}; vars.forEach((v, i) => r[v] = c[i]); records.push(r); } return {key, name, vars, order, records, defaults}; }
+const independentExample = () => fromCounts('indep', 'Example: empirical independence', ['Device', 'Browser'], {Device: ['Laptop', 'Phone'], Browser: ['Chrome', 'Firefox', 'Safari']},
+  [['Laptop', 'Chrome', 30], ['Laptop', 'Firefox', 20], ['Laptop', 'Safari', 10], ['Phone', 'Chrome', 15], ['Phone', 'Firefox', 10], ['Phone', 'Safari', 5]], ['Device', 'Browser', '']);
+const lowExample = () => fromCounts('low', 'Example: low expected counts', ['Severity', 'Patched', 'Team'], {Severity: ['Low', 'Medium', 'High'], Patched: ['Yes', 'No'], Team: ['A', 'B']},
+  [['Low', 'Yes', 'A', 4], ['Low', 'No', 'A', 1], ['Medium', 'Yes', 'A', 2], ['Medium', 'No', 'A', 2], ['High', 'No', 'A', 2], ['Low', 'Yes', 'B', 3], ['Medium', 'Yes', 'B', 1], ['Medium', 'No', 'B', 2], ['High', 'Yes', 'B', 1], ['High', 'No', 'B', 3]], ['Severity', 'Patched', 'Team']);
+
+// State-machine CSV parser (RFC 4180 style): quoted fields may contain separators, "" (an escaped quote)
+// and line breaks; handles a UTF-8 BOM and CRLF / LF line endings. Throws on malformed input.
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  // separator: the most frequent of , ; TAB outside quotes on the first line
+  let sep = ',', counts = {',': 0, ';': 0, '\t': 0}, inQ = false; // single characters only, checked with Object.hasOwn
+  for (const ch of text) { if (ch === '"') inQ = !inQ; else if (!inQ && (ch === '\n' || ch === '\r')) break; else if (!inQ && Object.hasOwn(counts, ch)) counts[ch]++; }
+  sep = Object.keys(counts).reduce((a, b) => counts[b] > counts[a] ? b : a, ',');
+  const rows = []; let row = [], field = '', state = 'start', line = 1, quoteLine = 0, rowLine = 1;
+  const endField = () => { row.push(field); field = ''; };
+  const endRow = () => { endField(); rows.push({cells: row, line: rowLine}); row = []; };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (state === 'quoted') {
+      if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else state = 'afterQuote'; }
+      else { if (ch === '\n') line++; field += ch; }
+      continue;
+    }
+    if (state === 'afterQuote' && ch !== sep && ch !== '\n' && ch !== '\r') {
+      if (ch === ' ' || ch === '\t') continue; // tolerate spaces after a closing quote
+      throw new Error('Line ' + line + ': unexpected character after a closing quote.');
+    }
+    if (ch === '"') {
+      if (state === 'start') { state = 'quoted'; quoteLine = line; continue; }
+      throw new Error('Line ' + line + ': a quote inside an unquoted field (wrap the field in quotes and double the inner quote).');
+    }
+    if (ch === sep) { endField(); state = 'start'; continue; }
+    if (ch === '\r' || ch === '\n') { if (ch === '\r' && text[i + 1] === '\n') i++; endRow(); line++; rowLine = line; state = 'start'; continue; }
+    field += ch; state = 'unquoted';
+  }
+  if (state === 'quoted') throw new Error('Unclosed quote opened on line ' + quoteLine + '.');
+  if (field !== '' || row.length) endRow();
+  const nonEmpty = rows.filter(r => !(r.cells.length === 1 && r.cells[0].trim() === ''));
+  if (!nonEmpty.length) throw new Error('The CSV is empty.');
+  const head = nonEmpty[0].cells.map(h => h.trim());
+  head.forEach((h, k) => { if (h === '') throw new Error('Column ' + (k + 1) + ' has an empty name in the header.'); });
+  const dup = head.find((h, k) => head.indexOf(h) !== k); if (dup !== undefined) throw new Error('Duplicate column name in the header: “' + dup + '”.');
+  if (head.length < 2) throw new Error('At least two columns are needed (separator detected: ' + (sep === '\t' ? 'tab' : '“' + sep + '”') + ').');
+  const records = [];
+  for (const r of nonEmpty.slice(1)) {
+    if (r.cells.length !== head.length) throw new Error('Row starting on line ' + r.line + ' has ' + r.cells.length + ' fields instead of ' + head.length + '.');
+    const o = Object.create(null); head.forEach((h, k) => o[h] = r.cells[k].trim()); records.push(o); // null prototype: headers such as __proto__ or constructor are ordinary keys
+  }
+  if (!records.length) throw new Error('The CSV has a header but no data rows.');
+  return {key: 'csv', name: 'CSV', vars: head, order: Object.create(null), records, defaults: [head[0], head[1], head[2] || ''], sep, blankLines: rows.length - nonEmpty.length};
+}
+
+// ---------- Core computations ----------
+function levelsOf(ds, v, records) {
+  const present = new Set(records.map(r => r[v]));
+  const ord = Object.hasOwn(ds.order, v) && Array.isArray(ds.order[v]) ? ds.order[v] : null; // not inherited keys such as "constructor"
+  if (ord) return ord.filter(l => present.has(l));
+  const s = [...present];
+  const numeric = s.every(x => Number.isFinite(Number(x)));
+  return s.sort((a, b) => numeric ? Number(a) - Number(b) : a.localeCompare(b));
+}
+// Contingency table from records: one pass, cell [code of X][code of F] += 1.
+function buildTable(records, xVar, fVar, rows, cols) {
+  const ri = new Map(rows.map((l, i) => [l, i])), ci = new Map(cols.map((l, j) => [l, j]));
+  const counts = rows.map(() => new Array(cols.length).fill(0));
+  for (const r of records) { const i = ri.get(r[xVar]), j = ci.get(r[fVar]); if (i !== undefined && j !== undefined) counts[i][j]++; }
+  return {rows, cols, counts};
+}
+// Remove rows / columns whose total is zero, so that the degrees of freedom count only categories that occur.
+function compactTable(tab) {
+  const keepR = tab.counts.map((r, i) => r.some(v => v > 0) ? i : -1).filter(i => i >= 0);
+  const keepC = tab.cols.map((_, j) => tab.counts.some(r => r[j] > 0) ? j : -1).filter(j => j >= 0);
+  return {rows: keepR.map(i => tab.rows[i]), cols: keepC.map(j => tab.cols[j]), counts: keepR.map(i => keepC.map(j => tab.counts[i][j])), droppedRows: tab.rows.length - keepR.length, droppedCols: tab.cols.length - keepC.length};
+}
+// Filter records with X or F missing, then (optionally) note those with Z missing among the valid ones.
+function prepare(ds, x, f, z) {
+  const total = ds.records.length, valid = ds.records.filter(r => !isMissing(r[x]) && !isMissing(r[f]));
+  const rows = levelsOf(ds, x, valid), cols = levelsOf(ds, f, valid);
+  const tab = compactTable(buildTable(valid, x, f, rows, cols));
+  const zValid = z ? valid.filter(r => !isMissing(r[z])) : null;
+  return {total, valid, excludedXF: total - valid.length, tab, zValid, excludedZ: z ? valid.length - zValid.length : 0};
+}
+function chi2Stat(counts) {
+  const R = counts.length, C = counts[0].length, rt = counts.map(r => r.reduce((a, b) => a + b, 0)), ct = counts[0].map((_, j) => counts.reduce((a, r) => a + r[j], 0)), n = rt.reduce((a, b) => a + b, 0);
+  let x2 = 0; for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) { const e = rt[i] * ct[j] / n; if (e > 0) x2 += (counts[i][j] - e) ** 2 / e; }
+  return x2;
+}
+const validityOf = exp => { const flat = exp.flat(), minE = Math.min(...flat), fracSmall = flat.filter(e => e < 5).length / flat.length; return {minE, fracSmall, ok: minE >= 1 && fracSmall <= 0.2}; };
+function analyze(tab) {
+  const {counts} = tab, R = counts.length, C = counts[0].length;
+  const rt = counts.map(r => r.reduce((a, b) => a + b, 0)), ct = counts[0].map((_, j) => counts.reduce((a, r) => a + r[j], 0)), n = rt.reduce((a, b) => a + b, 0);
+  const exp = rt.map(a => ct.map(b => a * b / n));
+  const joint = counts.map(r => r.map(x => x / n));
+  const rowProf = counts.map((r, i) => r.map(x => x / rt[i])), colProf = counts.map(r => r.map((x, j) => x / ct[j]));
+  const resid = counts.map((r, i) => r.map((x, j) => (x - exp[i][j]) / Math.sqrt(exp[i][j])));
+  const adj = counts.map((r, i) => r.map((x, j) => (x - exp[i][j]) / Math.sqrt(exp[i][j] * (1 - rt[i] / n) * (1 - ct[j] / n))));
+  const chi2 = chi2Stat(counts), df = (R - 1) * (C - 1), p = df > 0 ? chiSqSurvival(chi2, df) : NaN;
+  const V = Math.sqrt(chi2 / (n * Math.min(R - 1, C - 1)));
+  return {n, rt, ct, exp, joint, rowProf, colProf, resid, adj, chi2, df, p, V, ...validityOf(exp)};
+}
+// Analysis within each level of Z (records already free of missing X, F and Z).
+function computeStrata(records, x, f, z, rows, cols, zLevels) {
+  const out = [];
+  for (const lv of zLevels) {
+    const recs = records.filter(r => r[z] === lv), sub = compactTable(buildTable(recs, x, f, rows, cols));
+    const full = buildTable(recs, x, f, rows, cols); // fixed layout, used by the stratified permutation test
+    if (sub.rows.length < 2 || sub.cols.length < 2) { out.push({lv, n: recs.length, testable: false, full}); continue; }
+    out.push({lv, n: recs.length, testable: true, sub, S: analyze(sub), full});
+  }
+  const t = out.filter(s => s.testable), sumChi = t.reduce((a, s) => a + s.S.chi2, 0), sumDf = t.reduce((a, s) => a + s.S.df, 0);
+  return {strata: out, sumChi, sumDf, pSum: sumDf > 0 ? chiSqSurvival(sumChi, sumDf) : NaN, allValid: t.length > 0 && t.every(s => s.S.ok), anyUntestable: out.some(s => !s.testable)};
+}
+
+// ---------- Chi-square distribution ----------
+function logGamma(x) { // Lanczos, g = 7
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5; for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+// Regularised upper incomplete gamma Q(a, x).
+function gammaQ(a, x) {
+  if (x <= 0) return 1;
+  const lead = -x + a * Math.log(x) - logGamma(a);
+  if (x < a + 1) { let sum = 1 / a, del = sum, ap = a; for (let n = 0; n < 1000; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; } return Math.max(0, 1 - sum * Math.exp(lead)); }
+  const tiny = 1e-300; let b = x + 1 - a, c = 1 / tiny, d = 1 / b, h = d;
+  for (let i = 1; i < 1000; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < tiny) d = tiny; c = b + an / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; }
+  return Math.exp(lead) * h;
+}
+const chiSqSurvival = (x, k) => gammaQ(k / 2, x / 2);
+const chiSqDensity = (x, k) => x <= 0 ? 0 : Math.exp((k / 2 - 1) * Math.log(x) - x / 2 - (k / 2) * Math.LN2 - logGamma(k / 2));
+function chiSqCritical(alpha, k) { let lo = 0, hi = Math.max(10, 10 * k); while (chiSqSurvival(hi, k) > alpha) hi *= 2; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (chiSqSurvival(m, k) > alpha) lo = m; else hi = m; } return (lo + hi) / 2; }
+
+// ---------- Permutation tests ----------
+// One permutation step: shuffle F codes (within groups if `groups` is given) and return the statistic.
+function permStatistic(xCodes, f, R, C, rng, groups) {
+  if (!groups) {
+    for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = f[i]; f[i] = f[j]; f[j] = t; } // Fisher–Yates
+    const counts = Array.from({length: R}, () => new Array(C).fill(0)); for (let i = 0; i < f.length; i++) counts[xCodes[i]][f[i]]++;
+    return chi2Stat(counts);
+  }
+  let s = 0;
+  for (const g of groups) { // g = array of record positions in one stratum
+    for (let k = g.length - 1; k > 0; k--) { const m = Math.floor(rng() * (k + 1)); const a = g[k], b = g[m], t = f[a]; f[a] = f[b]; f[b] = t; }
+    const counts = Array.from({length: R}, () => new Array(C).fill(0)); for (const i of g) counts[xCodes[i]][f[i]]++;
+    s += chi2Stat(counts);
+  }
+  return s;
+}
+// Synchronous version (used by the self-tests).
+function permutationTest(xCodes, fCodes, R, C, B, seed, observed, groups) {
+  const rng = mulberry32(seed), f = Int32Array.from(fCodes), stats = new Float64Array(B); let ge = 0;
+  for (let b = 0; b < B; b++) { stats[b] = permStatistic(xCodes, f, R, C, rng, groups); if (stats[b] >= observed - 1e-9) ge++; }
+  return {stats, ge, B, p: (ge + 1) / (B + 1)};
+}
+// Text for a Monte Carlo p-value; when no permuted statistic reached the observed one, the value is reported as computed.
+function mcText(ge, B) {
+  const p = (ge + 1) / (B + 1);
+  if (ge === 0) return 'p̂ = (0 + 1)/(' + B + ' + 1) = ' + p.toPrecision(3) + ' — B = ' + B + ' permutations, 0 permuted statistics ≥ the observed one. This value is the minimum resolution of the Monte Carlo estimate with this B, not a bound on the true p-value; a larger B gives a finer resolution.';
+  return 'p̂ = (' + ge + ' + 1)/(' + B + ' + 1) = ' + p.toPrecision(3) + ' — B = ' + B + ' permutations, ' + ge + ' permuted statistics ≥ the observed one (Monte Carlo standard error ≈ ' + Math.sqrt(p * (1 - p) / B).toPrecision(2) + ').';
+}
+
+// ---------- State ----------
+let DS = null, CUR = null, RUN_ID = 0, DS_ID = 0;
+// Monte Carlo results are cached per analysis key and per B, so changing alpha or Z does not discard the overall result,
+// and a result is only ever shown for the B currently selected.
+const MC_CACHE = new Map(); let JOB = {overall: null, strata: null};
+const curB = () => Number($('B').value);
+function mcKey(kind) { if (!CUR || !DS) return null; if (kind === 'overall') return 'overall|' + DS.id + '|' + CUR.x + '|' + CUR.f; return CUR.z && CUR.strataRes ? 'strata|' + DS.id + '|' + CUR.x + '|' + CUR.f + '|' + CUR.z : null; }
+function mcResult(kind, B = curB()) { const k = mcKey(kind), e = k && MC_CACHE.get(k); return e && e[B] ? e[B] : null; }
+function updateButtons() {
+  $('permRun').disabled = !CUR || !!JOB.overall; $('stratPermRun').disabled = !CUR || !mcKey('strata') || !!JOB.strata || !CUR.strataRes.strata.some(s => s.testable);
+  $('csv').disabled = !CUR; $('permRun').textContent = 'Run permutation test (B = ' + curB() + ')'; $('stratPermRun').textContent = 'Run stratified permutation test (B = ' + curB() + ')';
+}
+const PALETTE = ['#147d71', '#ae7016', '#7353a8', '#b13d4a', '#3f7cc0', '#6b8e23', '#c26aa6', '#5b6b7a', '#d18b2c', '#2e9aa3'];
+const colorOf = j => j < PALETTE.length ? PALETTE[j] : 'hsl(' + Math.round((j * 137.508) % 360) + ',55%,42%)'; // distinct hues beyond the palette
+const short = (s, k = 16) => { s = String(s); return s.length > k ? s.slice(0, k - 1) + '…' : s; };
+const pct = x => Number.isFinite(x) ? (100 * x).toFixed(1) + '%' : 'N/A';
+const num = x => Number.isInteger(x) ? x.toLocaleString('en-US') : fmt(x, 5);
+const pFmt = p => !Number.isFinite(p) ? 'N/A' : p < 1e-300 ? '< 1e-300' : p < 1e-4 ? p.toExponential(2) : p.toFixed(4);
+const OUTPUTS = ['dataInfo', 'dsNote', 'obsTable', 'jointTable', 'rowProf', 'colProf', 'profChart', 'expTable', 'residTable', 'cellInfo', 'mosaicObs', 'mosaicExp', 'kpis', 'verdict', 'validity', 'permOut', 'strata', 'stratPermOut', 'auto'];
+
+function setStatus(msg, invalid) { $('status').className = 'status' + (invalid ? ' invalid' : ''); $('status').textContent = msg; }
+// Invalid input: drop the current analysis, cancel pending work and blank every output.
+function invalidate(msg) {
+  CUR = null; RUN_ID++;
+  setStatus('No valid analysis — ' + msg, true);
+  for (const id of OUTPUTS) $(id).innerHTML = '<p class="placeholder">No valid analysis (see section 02).</p>';
+  $('verdict').className = 'callout warn';
+  for (const id of ['csv', 'permRun', 'stratPermRun']) $(id).disabled = true;
+  JOB = {overall: null, strata: null}; // pending batches see the change and stop
+}
+function setDataset(ds) {
+  DS = ds; ds.id = ++DS_ID; MC_CACHE.clear(); JOB = {overall: null, strata: null}; // new data: old results and running jobs no longer apply
+  const opts = (sel, none) => (none ? '<option value="">(none)</option>' : '') + ds.vars.map(v => '<option' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+  $('xv').innerHTML = opts(ds.defaults[0]); $('fv').innerHTML = opts(ds.defaults[1]); $('zv').innerHTML = opts(ds.defaults[2], true);
+  run();
+}
+function run() {
+  RUN_ID++;
+  if (!DS) return invalidate('no dataset loaded.');
+  const x = $('xv').value, f = $('fv').value, z = $('zv').value;
+  if (!x || !f) return invalidate('choose X and F.');
+  if (x === f) return invalidate('X and F must be two different variables.');
+  const P = prepare(DS, x, f, z);
+  if (!P.valid.length) return invalidate('no record has both ' + x + ' and ' + f + ' present.');
+  const levelsX = levelsOf(DS, x, P.valid), levelsF = levelsOf(DS, f, P.valid);
+  if (levelsX.length > 20 || levelsF.length > 20) return invalidate('a variable has more than 20 categories (' + Math.max(levelsX.length, levelsF.length) + '); group or bin it first.');
+  if (P.tab.rows.length < 2 || P.tab.cols.length < 2) return invalidate('after removing missing values, ' + (P.tab.rows.length < 2 ? x : f) + ' has fewer than two categories, so there is nothing to test.');
+  const prev = CUR;
+  CUR = {id: RUN_ID, x, f, z: z && z !== x && z !== f ? z : '', P, tab: P.tab, A: analyze(P.tab), alpha: Number($('alpha').value)};
+  setStatus('Analysis up to date: ' + DS.name + ', X = ' + x + ', F = ' + f + (CUR.z ? ', Z = ' + CUR.z : '') + '.', false);
+  // keep the selected cell when only alpha or Z changed
+  CUR.selected = prev && prev.x === x && prev.f === f && prev.dsId === DS.id ? prev.selected : [0, 0]; CUR.dsId = DS.id;
+  renderData(); renderTables(); renderConditional(); renderExpected(); renderStrata(); renderTest(); renderPermutation(); renderConclusions(); updateButtons();
+}
+
+// ---------- Rendering ----------
+function renderData() {
+  const {x, f, z, P, tab} = CUR, recs = DS.records;
+  const head = DS.vars.map(v => '<th>' + esc(v) + '</th>').join('');
+  const step = Math.max(1, Math.floor(recs.length / 6)), shown = Array.from({length: Math.min(6, recs.length)}, (_, k) => k * step);
+  const sample = shown.map(k => '<tr><td>' + (k + 1) + '</td>' + DS.vars.map(v => '<td>' + (isMissing(recs[k][v]) ? '<span class="placeholder">missing</span>' : esc(short(recs[k][v], 40))) + '</td>').join('') + '</tr>').join('');
+  $('dataInfo').innerHTML = '<div class="table"><table class="ct"><tbody><tr><td>Rows in the dataset</td><td>' + num(P.total) + '</td></tr><tr><td>Valid for X = ' + esc(x) + ' and F = ' + esc(f) + '</td><td>' + num(P.valid.length) + '</td></tr><tr><td>Excluded (X or F missing)</td><td>' + num(P.excludedXF) + '</td></tr>' + (z ? '<tr><td>Of the valid rows, excluded from the Z analysis (Z = ' + esc(z) + ' missing)</td><td>' + num(P.excludedZ) + '</td></tr>' : '') + '</tbody></table></div><p class="note">X has ' + tab.rows.length + ' categories, F has ' + tab.cols.length + ' (counting only those that occur in valid rows). A few raw records, spread through the data:</p><div class="table"><table class="ct"><thead><tr><th>Record #</th>' + head + '</tr></thead><tbody>' + sample + '</tbody></table></div>';
+  let note = '';
+  if (DS.key === 'titanic') note = '<div class="callout warn"><b>Inferential limits of the Titanic data.</b> The records cover (nearly) everyone aboard, not a random sample from a larger population, and the historical sources disagree on the exact counts (Dawson 1995). A p-value here answers a hypothetical question — how surprising the table would be if survival had been allocated independently of class — rather than estimating a population from a sample. The data are observational: who survived depended on the evacuation policy (“women and children first”), deck location, crew duties and other factors not recorded here, so the associations describe what happened, not isolated causal effects.</div>';
+  else if (DS.key === 'synth') note = '<p class="note">Synthetic data generated in the browser with a fixed seed. Because the generating model is known, the conclusions of the tests can be compared with the truth (section 08).</p>';
+  else if (DS.key === 'indep') note = '<p class="note">Every row is proportional to every other row (Laptop counts are twice the Phone counts), so the observed table equals the expected one and χ² = 0: <b>empirical</b> independence. It is a property of these counts, not a proof that the variables are independent in a population.</p>';
+  else if (DS.key === 'low') note = '<p class="note">Only 21 records: several expected counts are below 5, so the χ² p-value is not reliable here. The page says so in section 06 and the permutation test in section 07 provides a p-value that does not depend on the approximation. Within each Team (section 08) the tables are smaller still.</p>';
+  else if (DS.key === 'csv') note = '<p class="note">CSV parsed locally (separator ' + (DS.sep === '\t' ? 'tab' : '“' + esc(DS.sep) + '”') + (DS.blankLines ? ', ' + DS.blankLines + ' blank line(s) ignored' : '') + '). Repeated identical rows are counted as separate observations.</p>';
+  $('dsNote').innerHTML = note;
+}
+// Table with optional margins; cells can be made selectable (click / Enter / Space).
+function tableHTML(cell, opts = {}) {
+  const {tab} = CUR;
+  let h = '<div class="table"><table class="ct ' + (opts.cls || '') + '"><thead><tr><th>' + esc(CUR.x) + ' \\ ' + esc(CUR.f) + '</th>' + tab.cols.map(c => '<th>' + esc(c) + '</th>').join('') + (opts.rowTotal ? '<th>' + opts.rowTotal + '</th>' : '') + '</tr></thead><tbody>';
+  tab.rows.forEach((r, i) => { h += '<tr><td>' + esc(r) + '</td>' + tab.cols.map((_, j) => { const c = cell(i, j); return opts.selectable ? c.replace('<td', '<td tabindex="0" role="button" data-i="' + i + '" data-j="' + j + '" aria-label="' + esc(r + ', ' + tab.cols[j]) + '"' + (CUR.selected[0] === i && CUR.selected[1] === j ? ' class="sel picked"' : ' class="sel"')).replace('class="sel" class="', 'class="sel ').replace('class="sel picked" class="', 'class="sel picked ') : c; }).join('') + (opts.rowTotal ? '<td><b>' + opts.rowCell(i) + '</b></td>' : '') + '</tr>'; });
+  if (opts.colTotal) h += '<tr><td><b>' + opts.colTotal + '</b></td>' + tab.cols.map((_, j) => '<td><b>' + opts.colCell(j) + '</b></td>').join('') + (opts.rowTotal ? '<td><b>' + opts.corner + '</b></td>' : '') + '</tr>';
+  return h + '</tbody></table></div>';
+}
+function renderTables() {
+  const {tab, A} = CUR;
+  $('obsTable').innerHTML = tableHTML((i, j) => '<td>' + num(tab.counts[i][j]) + '</td>', {selectable: true, rowTotal: 'n<sub>i·</sub>', rowCell: i => num(A.rt[i]), colTotal: 'n<sub>·j</sub>', colCell: j => num(A.ct[j]), corner: num(A.n)});
+  $('jointTable').innerHTML = tableHTML((i, j) => '<td>' + A.joint[i][j].toFixed(4) + '</td>', {rowTotal: 'f<sub>i·</sub>', rowCell: i => (A.rt[i] / A.n).toFixed(4), colTotal: 'f<sub>·j</sub>', colCell: j => (A.ct[j] / A.n).toFixed(4), corner: '1.0000'});
+}
+function renderConditional() {
+  const {tab, A} = CUR;
+  $('rowProf').innerHTML = tableHTML((i, j) => '<td>' + pct(A.rowProf[i][j]) + '</td>', {rowTotal: 'Total', rowCell: () => '100%', colTotal: 'Marginal f<sub>·j</sub>', colCell: j => pct(A.ct[j] / A.n), corner: '100%'});
+  $('colProf').innerHTML = tableHTML((i, j) => '<td>' + pct(A.colProf[i][j]) + '</td>', {rowTotal: 'Marginal f<sub>i·</sub>', rowCell: i => pct(A.rt[i] / A.n), colTotal: 'Total', colCell: () => '100%', corner: '100%'});
+  const W = 900, rowH = 30, L = 170, R = 20, labels = [...tab.rows, 'All (marginal)'], profs = [...A.rowProf, A.ct.map(c => c / A.n)], H = labels.length * (rowH + 10) + 34;
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Conditional distribution of F given X">';
+  labels.forEach((lab, i) => {
+    const y = 8 + i * (rowH + 10); let x0 = L;
+    s += '<text x="' + (L - 8) + '" y="' + (y + rowH / 2 + 4) + '" text-anchor="end" font-size="12" fill="#1b3041"' + (i === labels.length - 1 ? ' font-weight="700"' : '') + '><title>' + esc(lab) + '</title>' + esc(short(lab, 22)) + '</text>';
+    profs[i].forEach((p, j) => { const w = p * (W - L - R); s += '<rect x="' + x0 + '" y="' + y + '" width="' + Math.max(0, w) + '" height="' + rowH + '" fill="' + colorOf(j) + '" opacity="' + (i === labels.length - 1 ? 1 : 0.8) + '" stroke="#fff" stroke-width="1"><title>' + esc(lab) + ' → ' + esc(tab.cols[j]) + ': ' + pct(p) + '</title></rect>'; if (w > 38) s += '<text x="' + (x0 + w / 2) + '" y="' + (y + rowH / 2 + 4) + '" text-anchor="middle" font-size="11" fill="#fff">' + (100 * p).toFixed(0) + '%</text>'; x0 += w; });
+  });
+  for (let k = 0; k <= 4; k++) { const xx = L + k / 4 * (W - L - R); s += '<text x="' + xx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" fill="#526575">' + k * 25 + '%</text>'; }
+  $('profChart').innerHTML = legendHTML() + '<div class="chart">' + s + '</svg></div>';
+}
+const legendHTML = () => '<div class="legend">' + CUR.tab.cols.map((c, j) => '<span style="--c:' + colorOf(j) + '" title="' + esc(c) + '">' + esc(short(c, 24)) + '</span>').join('') + '</div>';
+function residColor(r) { const a = Math.min(1, Math.abs(r) / 6); return r >= 0 ? 'rgba(20,125,113,' + (0.08 + 0.6 * a) + ')' : 'rgba(177,61,74,' + (0.08 + 0.6 * a) + ')'; }
+function mosaic(prof, widths, title) {
+  const W = 440, H = 260, L = 6, T = 22, B = 30, gap = 3, total = widths.reduce((a, b) => a + b, 0), usable = W - L * 2 - gap * (widths.length - 1);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" style="display:block;width:100%;height:auto" role="img" aria-label="' + esc(title) + '"><text x="' + L + '" y="14" font-size="12" font-weight="600" fill="#1b3041">' + esc(title) + '</text>';
+  let x = L;
+  widths.forEach((w, i) => {
+    const cw = w / total * usable; let y = T;
+    prof[i].forEach((p, j) => { const h = p * (H - T - B); s += '<rect x="' + x + '" y="' + y + '" width="' + Math.max(0.5, cw) + '" height="' + Math.max(0, h - 1) + '" fill="' + colorOf(j) + '" opacity=".82"><title>' + esc(CUR.tab.rows[i]) + ', ' + esc(CUR.tab.cols[j]) + ': ' + pct(p) + '</title></rect>'; y += h; });
+    if (cw > 24) s += '<text x="' + (x + cw / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="#526575"><title>' + esc(CUR.tab.rows[i]) + '</title>' + esc(short(CUR.tab.rows[i], Math.max(3, Math.floor(cw / 7)))) + '</text>';
+    x += cw + gap;
+  });
+  return s + '</svg>';
+}
+function renderExpected() {
+  const {tab, A} = CUR, type = $('residType').value, M = type === 'adjusted' ? A.adj : A.resid;
+  $('expTable').innerHTML = tableHTML((i, j) => '<td' + (A.exp[i][j] < 5 ? ' class="bad" title="expected count below 5"' : '') + '>' + A.exp[i][j].toFixed(2) + '</td>', {selectable: true, rowTotal: 'n<sub>i·</sub>', rowCell: i => num(A.rt[i]), colTotal: 'n<sub>·j</sub>', colCell: j => num(A.ct[j]), corner: num(A.n)}).replace(/class="sel( picked)? bad"/g, (m, pk) => 'class="sel' + (pk || '') + ' bad"');
+  $('residTable').innerHTML = tableHTML((i, j) => '<td class="cell" style="background:' + residColor(M[i][j]) + '">' + (M[i][j] >= 0 ? '+' : '') + M[i][j].toFixed(2) + '</td>', {cls: 'heat', selectable: true}) + '<p class="note"><span class="swatch" style="background:rgba(20,125,113,.6)"></span>more than expected &nbsp; <span class="swatch" style="background:rgba(177,61,74,.6)"></span>fewer than expected. ' + (type === 'adjusted' ? 'Adjusted residuals: approximately N(0, 1) per cell under independence when expected counts are large.' : 'Pearson residuals: squares = contributions to χ²; descriptive only.') + '</p>';
+  $('mosaicObs').innerHTML = legendHTML() + mosaic(A.rowProf, A.rt, 'Observed');
+  $('mosaicExp').innerHTML = '<div class="legend">&nbsp;</div>' + mosaic(A.rt.map(() => A.ct.map(c => c / A.n)), A.rt, 'Expected under independence');
+  renderCell();
+}
+function renderCell() {
+  if (!CUR) return;
+  const {tab, A} = CUR, [i, j] = CUR.selected, O = tab.counts[i][j], E = A.exp[i][j];
+  document.querySelectorAll('td.sel').forEach(td => td.classList.toggle('picked', Number(td.dataset.i) === i && Number(td.dataset.j) === j));
+  $('cellInfo').innerHTML = '<p><b>' + esc(CUR.x) + ' = ' + esc(tab.rows[i]) + ', ' + esc(CUR.f) + ' = ' + esc(tab.cols[j]) + '</b></p><div class="table"><table class="ct"><tbody>' +
+    '<tr><td>Observed O</td><td>' + num(O) + '</td></tr>' +
+    '<tr><td>Expected E = R<sub>i</sub> · C<sub>j</sub> / N</td><td>' + num(A.rt[i]) + ' × ' + num(A.ct[j]) + ' / ' + num(A.n) + ' = ' + E.toFixed(3) + '</td></tr>' +
+    '<tr><td>Contribution (O − E)² / E</td><td>(' + num(O) + ' − ' + E.toFixed(3) + ')² / ' + E.toFixed(3) + ' = ' + ((O - E) ** 2 / E).toFixed(3) + (A.chi2 > 0 ? ' (' + pct((O - E) ** 2 / E / A.chi2) + ' of χ²)' : ' (share of χ² undefined: χ² = 0 because every cell equals its expected count, so there is no total to divide by)') + '</td></tr>' +
+    '<tr><td>Pearson residual (O − E)/√E</td><td>' + A.resid[i][j].toFixed(3) + '</td></tr>' +
+    '<tr><td>Adjusted residual</td><td>' + A.adj[i][j].toFixed(3) + '</td></tr>' +
+    '<tr><td>f(' + esc(CUR.f) + ' = ' + esc(tab.cols[j]) + ' | ' + esc(CUR.x) + ' = ' + esc(tab.rows[i]) + ') vs marginal</td><td>' + pct(A.rowProf[i][j]) + ' vs ' + pct(A.ct[j] / A.n) + '</td></tr></tbody></table></div><p class="note">Select any cell of the observed, expected or residual tables with a click, or with Tab followed by Enter or Space.</p>';
+}
+document.addEventListener('click', e => { const td = e.target.closest && e.target.closest('td.sel'); if (td && CUR) { CUR.selected = [Number(td.dataset.i), Number(td.dataset.j)]; renderCell(); } });
+document.addEventListener('keydown', e => { const td = e.target.closest && e.target.closest('td.sel'); if (td && CUR && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); CUR.selected = [Number(td.dataset.i), Number(td.dataset.j)]; renderCell(); } });
+
+// Which p-value supports the decision: asymptotic if its conditions hold, otherwise Monte Carlo if available.
+function decision() {
+  const {A} = CUR, r = mcResult('overall');
+  if (A.ok) return {method: 'asymptotic χ²', p: A.p, reliable: true, check: r};
+  if (r) return {method: 'Monte Carlo permutation (B = ' + r.B + ')', p: r.p, reliable: true, mc: r};
+  return {method: null, p: NaN, reliable: false};
+}
+function renderTest() {
+  const {A, alpha} = CUR, crit = chiSqCritical(alpha, A.df), D = decision();
+  $('kpis').innerHTML = [['χ² statistic', fmt(A.chi2, 6)], ['Degrees of freedom', A.df + ' = (' + A.rt.length + '−1)(' + A.ct.length + '−1)'], ['Asymptotic p-value', pFmt(A.p)], ['Critical value at α = ' + alpha, fmt(crit, 5)], ["Cramér's V", A.V.toFixed(3)], ['n (valid rows)', A.n.toLocaleString('en-US')], ['Smallest expected count', A.minE.toFixed(2)], ['Cells with E < 5', pct(A.fracSmall)]].map(([k, v]) => '<div class="panel" style="margin:0"><div class="caption">' + k + '</div><div class="kpi" style="font-size:1.25rem">' + v + '</div></div>').join('');
+  let html;
+  if (!D.reliable) {
+    $('verdict').className = 'callout warn';
+    html = '<div class="verdict">No firm conclusion yet: the χ² approximation is not reliable for this table.</div><p>The asymptotic p-value (' + pFmt(A.p) + ') is shown for reference only, because the expected counts are too small (' + A.minE.toFixed(2) + ' minimum, ' + pct(A.fracSmall) + ' of cells below 5). Run the permutation test (section 07, currently not run for B = ' + curB() + '): its p-value does not rely on the approximation and will be used here.</p><p class="noPrint"><button type="button" id="verdictRun"' + (JOB.overall ? ' disabled' : '') + '>Run the permutation test now (B = ' + curB() + ')</button></p>';
+  } else {
+    const reject = D.p < alpha;
+    $('verdict').className = 'callout' + (reject ? '' : ' warn');
+    html = '<div class="verdict">' + (reject ? 'Independence is rejected at α = ' + alpha + ': X and F are statistically associated.' : 'Independence is not rejected at α = ' + alpha + '.') + '</div><p>Method: <b>' + D.method + '</b>' + (D.mc ? ' — ' + mcText(D.mc.ge, D.mc.B) + ' The asymptotic p-value (' + pFmt(A.p) + ') is not used because the expected counts are small.' : ', p = ' + pFmt(D.p) + ' (χ² = ' + fmt(A.chi2, 5) + (reject ? ' exceeds' : ' does not exceed') + ' the critical value ' + fmt(crit, 4) + ').') + '</p><p>' + (reject ? 'If X and F were independent, a discrepancy at least this large would occur with probability about ' + pFmt(D.p) + '. The p-value measures surprise under independence, not the size of the association: with large n even small differences give tiny p-values.' : 'The data are compatible with independence, but a non-rejection is not evidence <em>for</em> independence: a small sample or a weak association may simply not be detectable (low power).') + '</p>' + (D.check ? '<p class="note">Monte Carlo check (section 07): ' + mcText(D.check.ge, D.check.B) + '</p>' : '');
+  }
+  $('verdict').innerHTML = html;
+  $('validity').innerHTML = '<p class="note"><b>Validity of the χ² approximation:</b> smallest expected count ' + A.minE.toFixed(2) + ', ' + pct(A.fracSmall) + ' of cells below 5. ' + (A.ok ? 'The usual rule of thumb (all E ≥ 1, at most 20% below 5) is satisfied.' : '<b class="bad">The rule of thumb is not satisfied: the asymptotic p-value may be inaccurate; the permutation test (section 07) is used for the decision.</b>') + '</p><p class="note"><b>Cramér’s V</b> = √(χ²/(n·min(r−1, c−1))) lies between 0 and 1 and, unlike χ² and the p-value, does not grow with n (it is, however, biased upwards in small samples). V = 0 means empirical independence. V = 1 means the association is as strong as the table shape allows: each category of the variable with <em>more</em> categories occurs with a single category of the other (with r ≤ c: every column has one non-zero cell). In a square table this is a one-to-one correspondence; in a rectangular table it does not mean that X determines F — the table [[10, 0, 0], [0, 5, 5]] has V = 1, yet the second X level splits between two F levels (there F determines X, not the reverse). There is no universal scale for “small” or “large”: published conventions (e.g. Cohen’s 0.1 / 0.3 / 0.5 for the effect size w, which coincides with V only when min(r, c) = 2) depend on the table dimensions and the field, so V is best read comparatively, e.g. across strata or datasets.</p>';
+}
+function renderPermutation() {
+  const B = curB(), res = mcResult('overall');
+  if (!res) { $('permOut').innerHTML = jobMessage('overall', B, 'Press “Run permutation test”; it runs in small batches so the page stays responsive, and the result is kept for these data, X and F (also if α or Z change).'); return; }
+  const {A} = CUR, Bm = res.B, crit = chiSqCritical(CUR.alpha, A.df), mean = res.stats.reduce((a, b) => a + b, 0) / Bm, rate = res.stats.filter(s => s >= crit).length / Bm, se = Math.sqrt(CUR.alpha * (1 - CUR.alpha) / Bm);
+  const sorted = [...res.stats].sort((a, b) => a - b), maxX = Math.max(chiSqCritical(0.001, A.df), sorted[Math.floor(Bm * 0.995)] || 0, 1e-9);
+  const bins = 40, w = maxX / bins, cnt = new Array(bins).fill(0); for (const s of res.stats) cnt[Math.min(bins - 1, Math.floor(s / w))]++;
+  const W = 900, H = 280, L = 56, R = 18, T = 20, Bt = 40, dens = cnt.map(c => c / (Bm * w));
+  let ymax = Math.max(...dens); for (let i = 1; i <= 200; i++) ymax = Math.max(ymax, Math.min(chiSqDensity(maxX * i / 200, A.df), 2 * Math.max(...dens))); ymax *= 1.1;
+  const X = v => L + v / maxX * (W - L - R), Y = v => T + (ymax - Math.min(v, ymax)) / ymax * (H - T - Bt);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Permutation distribution of chi-square">';
+  for (const t of niceTicks(0, ymax, 4)) if (t <= ymax) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of niceTicks(0, maxX, 8)) s += '<text x="' + X(t) + '" y="' + (H - Bt + 16) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  cnt.forEach((c, i) => s += '<rect x="' + (X(i * w) + 0.5) + '" y="' + Y(dens[i]) + '" width="' + Math.max(0.5, X(w) - X(0) - 1) + '" height="' + (Y(0) - Y(dens[i])) + '" fill="#147d71" opacity=".55"/>');
+  const pts = []; for (let i = 1; i <= 240; i++) { const v = maxX * i / 240; pts.push(X(v).toFixed(1) + ',' + Y(chiSqDensity(v, A.df)).toFixed(1)); }
+  s += '<polyline fill="none" stroke="#ae7016" stroke-width="2.2" points="' + pts.join(' ') + '"/><line x1="' + X(crit) + '" x2="' + X(crit) + '" y1="' + T + '" y2="' + (H - Bt) + '" stroke="#7353a8" stroke-dasharray="6 4" stroke-width="2"/>';
+  if (A.chi2 <= maxX) s += '<line x1="' + X(A.chi2) + '" x2="' + X(A.chi2) + '" y1="' + T + '" y2="' + (H - Bt) + '" stroke="#b13d4a" stroke-width="2.5"/>';
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - Bt) + '" y2="' + (H - Bt) + '" stroke="#829b9c"/><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">χ² under random permutations</text><text x="' + L + '" y="12" font-size="11" fill="#526575">density</text>';
+  $('permOut').innerHTML = '<div class="callout"><b>Monte Carlo p-value:</b> ' + mcText(res.ge, Bm) + '</div><div class="legend"><span style="--c:#147d71">permutation distribution</span><span style="--c:#ae7016">χ² density, df = ' + A.df + '</span><span class="dash" style="--c:#7353a8">asymptotic critical value at α = ' + CUR.alpha + '</span><span style="--c:#b13d4a">observed χ² = ' + fmt(A.chi2, 5) + (A.chi2 > maxX ? ' (beyond the right edge)' : '') + '</span></div><div class="chart">' + s + '</svg></div>' +
+    '<div class="table"><table><thead><tr><th>Quantity</th><th>Permutation</th><th>χ²<sub>' + A.df + '</sub> approximation</th></tr></thead><tbody>' +
+    '<tr><td>p-value of the observed table</td><td>' + pFmt(res.p) + ' (' + res.ge + ' of ' + Bm + ' ≥ observed)</td><td>' + pFmt(A.p) + '</td></tr>' +
+    '<tr><td>Mean of χ² under independence</td><td>' + fmt(mean, 4) + '</td><td>' + A.df + '</td></tr>' +
+    '<tr><td>Fraction above the asymptotic critical value</td><td>' + pct(rate) + ' (± ' + (100 * 1.96 * se).toFixed(1) + '% Monte Carlo)</td><td>' + pct(CUR.alpha) + '</td></tr></tbody></table></div>' +
+    '<p class="note">' + Bm + ' shuffles in ' + res.ms.toFixed(0) + ' ms (fixed seed). The two p-values estimate different things only when the approximation is poor: when the histogram follows the curve and the rejection rate is close to α, the χ² approximation is trustworthy for this table. A Monte Carlo p-value has its own random error (shown above) and a resolution of 1/(B + 1).</p>';
+}
+// Status text when no result exists for the selected B (possibly while a run with another B is in progress).
+function jobMessage(kind, B, hint) {
+  const j = JOB[kind], same = j && j.key === mcKey(kind);
+  if (same && j.B === B) return '<p class="note">Running… ' + j.b + ' / ' + j.B + ' permutations.</p>';
+  if (same) return '<p class="placeholder">Not run for B = ' + B + '. A run with B = ' + j.B + ' is in progress (' + j.b + ' / ' + j.B + '); its result will be stored for B = ' + j.B + ' and shown when that B is selected.</p>';
+  return '<p class="placeholder">Not run for B = ' + B + '. ' + hint + '</p>';
+}
+// Runs a permutation test in batches on the UI thread, cancelled automatically if the data or variables change.
+function runAsyncPermutation(kind) {
+  if (!CUR) return;
+  const key = mcKey(kind); if (!key) return;
+  const B = curB(); let entry = MC_CACHE.get(key); if (!entry) { entry = {}; MC_CACHE.set(key, entry); }
+  if (entry[B]) { refreshAll(); return; } // already computed for this B
+  if (JOB[kind]) return; // one run of each kind at a time
+  const {tab, x, f} = CUR, ri = new Map(tab.rows.map((l, i) => [l, i])), ci = new Map(tab.cols.map((l, j) => [l, j]));
+  const recs = kind === 'strata' ? CUR.P.zValid : CUR.P.valid, xs = [], fs = [], zs = [];
+  for (const r of recs) { const i = ri.get(r[x]), j = ci.get(r[f]); if (i !== undefined && j !== undefined) { xs.push(i); fs.push(j); zs.push(kind === 'strata' ? r[CUR.z] : 0); } }
+  let groups = null, observed = CUR.A.chi2;
+  if (kind === 'strata') { const m = new Map(); zs.forEach((zv, k) => { if (!m.has(zv)) m.set(zv, []); m.get(zv).push(k); }); groups = [...m.values()]; observed = CUR.strataRes.sumChi; }
+  const R = tab.rows.length, C = tab.cols.length, rng = mulberry32(99 + (kind === 'strata' ? 1 : 0)), fArr = Int32Array.from(fs), stats = new Float64Array(B), chunk = Math.max(1, Math.floor(150000 / Math.max(1, xs.length)));
+  const job = {key, B, b: 0}; JOB[kind] = job; let ge = 0; const t0 = performance.now(); updateButtons();
+  const step = () => {
+    if (JOB[kind] !== job || mcKey(kind) !== key) { if (JOB[kind] === job) JOB[kind] = null; if (CUR) { updateButtons(); refreshAll(); } return; } // data or variables changed: abandon
+    const end = Math.min(B, job.b + chunk);
+    for (; job.b < end; job.b++) { stats[job.b] = permStatistic(xs, fArr, R, C, rng, groups); if (stats[job.b] >= observed - 1e-9) ge++; }
+    if (job.b < B) { if (kind === 'overall') renderPermutation(); else renderStrataPerm(); setTimeout(step, 0); return; }
+    entry[B] = {stats, ge, B, p: (ge + 1) / (B + 1), ms: performance.now() - t0}; JOB[kind] = null;
+    refreshAll();
+  };
+  if (kind === 'overall') renderPermutation(); else renderStrataPerm(); setTimeout(step, 0);
+}
+function refreshAll() { if (!CUR) return; renderStrata(); renderTest(); renderPermutation(); renderConclusions(); updateButtons(); }
+function renderStrata() {
+  const {x, f, z, tab, P} = CUR;
+  if (!z) { $('strata').innerHTML = '<p class="note">Choose a control variable Z different from X and F in section 02 to see the stratified analysis.</p>'; CUR.strataRes = null; $('stratPermOut').innerHTML = ''; return; }
+  const zl = levelsOf(DS, z, P.zValid);
+  if (zl.length < 2) { $('strata').innerHTML = '<p class="note">Z = ' + esc(z) + ' takes fewer than two values among the valid rows: no stratification possible.</p>'; CUR.strataRes = null; renderStrataPerm(); return; }
+  if (zl.length > 8) { $('strata').innerHTML = '<p class="note">Z has more than 8 categories; choose a variable with fewer.</p>'; CUR.strataRes = null; renderStrataPerm(); return; }
+  const SR = computeStrata(P.zValid, x, f, z, tab.rows, tab.cols, zl); CUR.strataRes = SR;
+  let h = '<h3>Within each level of Z = ' + esc(z) + '</h3><p class="note">' + num(P.zValid.length) + ' rows used (' + num(P.excludedXF) + ' excluded for missing X or F, ' + num(P.excludedZ) + ' more for missing Z).</p><div class="table"><table class="ct"><thead><tr><th>' + esc(z) + '</th><th>n</th><th>χ²</th><th>df</th><th>asymptotic p</th><th>Cramér’s V</th><th>min E</th><th>χ² approx.</th><th>% ' + esc(f) + ' = ' + esc(tab.cols.at(-1)) + ' by ' + esc(x) + '</th></tr></thead><tbody>';
+  for (const s of SR.strata) {
+    if (!s.testable) { h += '<tr><td>' + esc(s.lv) + '</td><td>' + s.n + '</td><td colspan="7" style="text-align:left">fewer than two occurring categories of X or F: no test in this stratum</td></tr>'; continue; }
+    const S = s.S, sub = s.sub, j = sub.cols.indexOf(tab.cols.at(-1));
+    const rates = j < 0 ? '—' : sub.rows.map((r, i) => esc(short(r, 14)) + ' ' + pct(S.rowProf[i][j])).join(' · ');
+    h += '<tr><td>' + esc(s.lv) + '</td><td>' + S.n.toLocaleString('en-US') + '</td><td>' + fmt(S.chi2, 5) + '</td><td>' + S.df + '</td><td>' + pFmt(S.p) + '</td><td>' + S.V.toFixed(3) + '</td><td' + (S.ok ? '' : ' class="bad"') + '>' + S.minE.toFixed(2) + '</td><td' + (S.ok ? ' class="ok">ok' : ' class="bad">questionable') + '</td><td style="text-align:left">' + rates + '</td></tr>';
+  }
+  h += '</tbody></table></div>';
+  h += '<p class="note"><b>Test of conditional independence</b> (X ⫫ F given Z): sum of the within-stratum statistics χ² = ' + fmt(SR.sumChi, 5) + ' with ' + SR.sumDf + ' df, asymptotic p = ' + pFmt(SR.pSum) + '. Strata are disjoint groups, so their statistics add. ' + (SR.allValid ? 'All strata satisfy the rule of thumb, so the aggregated approximation is reasonable.' : '<b class="bad">At least one stratum has small expected counts, so the aggregated asymptotic p-value is not reliable;</b> use the stratified permutation test below, which shuffles F only within each stratum.') + (SR.anyUntestable ? ' Strata without a testable table contribute nothing to the sum.' : '') + '</p>';
+  // Simpson's paradox check on the last F category. Aggregate and strata use the SAME records (X, F and Z all present).
+  const lastF = tab.cols.at(-1), jF = tab.cols.length - 1, agg = buildTable(P.zValid, x, f, tab.rows, tab.cols), reversals = [];
+  const share = (T, i) => { const n = T.counts[i].reduce((a, b) => a + b, 0); return n > 0 ? T.counts[i][jF] / n : NaN; };
+  const K = SR.strata.length;
+  for (let a = 0; a < tab.rows.length; a++) for (let b = a + 1; b < tab.rows.length; b++) {
+    const oa = share(agg, a), ob = share(agg, b), d0 = oa - ob; if (!Number.isFinite(d0) || d0 === 0) continue;
+    const ds = SR.strata.map(s => share(s.full, a) - share(s.full, b)).filter(Number.isFinite);
+    if (ds.length >= 2 && ds.every(d => Math.sign(d) === -Math.sign(d0))) reversals.push({a: tab.rows[a], b: tab.rows[b], oa, ob, m: ds.length, K});
+  }
+  SR.reversals = reversals; SR.lastF = lastF;
+  if (reversals.length) h += '<div class="callout warn"><b>Simpson’s paradox in these data.</b> ' + reversals.map(v => 'Among the ' + num(P.zValid.length) + ' rows with ' + esc(z) + ' recorded, the share of ' + esc(f) + ' = ' + esc(lastF) + ' is ' + pct(v.oa) + ' for ' + esc(v.a) + ' and ' + pct(v.ob) + ' for ' + esc(v.b) + ', but the order is reversed ' + (v.m === v.K ? '<b>within every level of ' + esc(z) + '</b>' : '<b>within each of the ' + v.m + ' levels of ' + esc(z) + ' where both occur</b> (of ' + v.K + '; the others cannot be compared)')).join('; ') + '. Aggregate and strata are computed on the same records' + (P.excludedZ ? ' (so the aggregate shares here can differ from section 04, which also includes the ' + num(P.excludedZ) + ' rows without ' + esc(z) + ')' : '') + '. This is a descriptive reversal of observed shares, not a test result.</div>';
+  $('strata').innerHTML = h;
+  renderStrataPerm();
+}
+function renderStrataPerm() {
+  if (!CUR || !CUR.strataRes) { $('stratPermOut').innerHTML = ''; return; }
+  const B = curB(), r = mcResult('strata');
+  $('stratPermOut').innerHTML = r ? '<div class="callout"><b>Stratified permutation p-value</b> (F shuffled within each level of ' + esc(CUR.z) + '; statistic = sum of within-stratum χ²): ' + mcText(r.ge, r.B) + ' Computed in ' + r.ms.toFixed(0) + ' ms.</div>' : jobMessage('strata', B, 'Stratified permutation test (B is chosen in section 07).');
+}
+// p-value for conditional independence: asymptotic if every stratum is fine, otherwise stratified Monte Carlo if available.
+function conditionalDecision() {
+  const SR = CUR.strataRes; if (!SR || SR.sumDf === 0) return null;
+  if (SR.allValid) return {p: SR.pSum, method: 'asymptotic', reliable: true};
+  const r = mcResult('strata'); if (r) return {p: r.p, method: 'stratified permutation (B = ' + r.B + ')', reliable: true, mc: r};
+  return {p: SR.pSum, method: 'asymptotic, not reliable here', reliable: false};
+}
+function knownTruth() {
+  if (DS.key !== 'synth') return '';
+  const {x, f, z} = CUR;
+  if (!(x === 'Technique' && f === 'Outcome') && !(x === 'Outcome' && f === 'Technique')) return '';
+  if (DS.mode === 'confounded') return ' <b>Known from the generating model:</b> the outcome depends only on the target type, which also influences the choice of technique; any Technique–Outcome association is due to confounding by Target' + (z === 'Target' ? ', which is what the stratified analysis is designed to reveal.' : ' (choose Z = Target to see it).');
+  if (DS.mode === 'direct') return ' <b>Known from the generating model:</b> the technique directly changes the outcome probabilities (Technique → Outcome), and the target type affects neither; whichever variable is shown as rows, the association reflects this effect of Technique on Outcome — the χ² test itself cannot tell the direction.';
+  return ' <b>Known from the generating model:</b> all three variables are generated independently; any significant result here is a false positive (expected in a fraction α of seeds).';
+}
+function renderConclusions() {
+  if (!CUR) return;
+  const {A, alpha, x, f, z, tab} = CUR, D = decision(), C = conditionalDecision(), SR = CUR.strataRes;
+  const top = []; tab.rows.forEach((r, i) => tab.cols.forEach((c, j) => top.push({r, c, o: tab.counts[i][j], e: A.exp[i][j], k: (tab.counts[i][j] - A.exp[i][j]) ** 2 / A.exp[i][j]})));
+  top.sort((a, b) => b.k - a.k);
+  let t = '<b>Computed for ' + esc(DS.name) + ': X = ' + esc(x) + ', F = ' + esc(f) + ', n = ' + A.n.toLocaleString('en-US') + ' valid rows.</b> χ² = ' + fmt(A.chi2, 5) + ' with ' + A.df + ' df, Cramér’s V = ' + A.V.toFixed(3) + '. ';
+  if (!D.reliable) t += 'The expected counts are too small for the asymptotic p-value (' + pFmt(A.p) + ') to support a conclusion; <b>run the permutation test (section 07)</b> before deciding. ';
+  else if (D.p < alpha) t += 'Using the ' + D.method + ' p-value (' + pFmt(D.p) + '), independence is <b>rejected</b> at α = ' + alpha + ': in these data X and F are statistically associated. ';
+  else t += 'Using the ' + D.method + ' p-value (' + pFmt(D.p) + '), independence is <b>not rejected</b> at α = ' + alpha + ': there is insufficient evidence of association, which is not a demonstration of independence. ';
+  if (D.mc && D.mc.ge === 0) t += 'The Monte Carlo value equals its resolution 1/(B + 1) for B = ' + D.mc.B + ' (no permuted table reached the observed χ²). ';
+  if (D.check) t += 'Monte Carlo check with B = ' + D.check.B + ': p̂ = ' + D.check.p.toPrecision(3) + (D.check.ge === 0 ? ' (its minimum resolution; 0 exceedances)' : '') + '. ';
+  t += A.chi2 === 0 ? 'Every cell equals its expected count exactly (empirical independence). ' : 'Largest contributions to χ²: ' + top.slice(0, 3).map(c => esc(c.r) + ' / ' + esc(c.c) + ' (O = ' + c.o + ', E = ' + c.e.toFixed(1) + ', contribution ' + c.k.toFixed(1) + ')').join('; ') + '. ';
+  if (C) {
+    const cond = C.p < alpha;
+    t += 'Conditioning on ' + esc(z) + ' (' + C.method + ' p = ' + pFmt(C.p) + '): ';
+    if (!C.reliable) t += 'the strata are too small for the aggregated asymptotic test; run the stratified permutation test in section 08 before interpreting it. ';
+    else if (cond) t += 'the association is still detected within the levels of ' + esc(z) + ', so ' + esc(z) + ' alone does not account for it — other, unmeasured variables still could. ';
+    else t += '<b>insufficient evidence of conditional association</b> given ' + esc(z) + '. This is compatible with ' + esc(z) + ' accounting for the overall association, but it does not establish it: the within-stratum tests use smaller groups and have less power, and a non-rejection is not proof of conditional independence. ';
+    if (SR && SR.reversals && SR.reversals.length) t += 'The observed shares show a Simpson reversal (' + SR.reversals.map(v => esc(v.a) + ' vs ' + esc(v.b)).join(', ') + '). ';
+  }
+  t += knownTruth();
+  t += ' In all cases these are statements about association in these data; a causal reading requires a randomised design or explicit, defensible assumptions about confounding, selection and the direction of effects.';
+  $('auto').innerHTML = t;
+}
+function csvText() {
+  const {tab, A} = CUR, q = s => '"' + String(s).replace(/"/g, '""') + '"', rows = [['section', 'x_level', 'f_level', 'value']];
+  tab.rows.forEach((r, i) => tab.cols.forEach((c, j) => { rows.push(['observed', q(r), q(c), tab.counts[i][j]], ['joint_freq', q(r), q(c), A.joint[i][j]], ['row_profile', q(r), q(c), A.rowProf[i][j]], ['col_profile', q(r), q(c), A.colProf[i][j]], ['expected', q(r), q(c), A.exp[i][j]], ['pearson_residual', q(r), q(c), A.resid[i][j]], ['adjusted_residual', q(r), q(c), A.adj[i][j]]); }));
+  rows.push(['rows_total', '', '', CUR.P.total], ['rows_valid', '', '', CUR.P.valid.length], ['rows_excluded_missing_x_or_f', '', '', CUR.P.excludedXF], ['chi2', '', '', A.chi2], ['df', '', '', A.df], ['p_value_asymptotic', '', '', A.p], ['cramers_v', '', '', A.V], ['min_expected', '', '', A.minE]);
+  const B = curB(), mo = mcResult('overall'), ms = mcResult('strata');
+  rows.push(['monte_carlo_B_selected', '', '', B]);
+  if (mo) rows.push(['p_value_monte_carlo', '', '', mo.p], ['monte_carlo_exceedances', '', '', mo.ge]); else rows.push(['p_value_monte_carlo', '', '', '"not run for this B"']);
+  if (CUR.strataRes) {
+    for (const st of CUR.strataRes.strata) rows.push(st.testable ? ['stratum_chi2', q(CUR.z + '=' + st.lv), '', st.S.chi2] : ['stratum_untestable', q(CUR.z + '=' + st.lv), '', st.n]);
+    rows.push(['conditional_chi2_sum', q(CUR.z), '', CUR.strataRes.sumChi], ['conditional_df', q(CUR.z), '', CUR.strataRes.sumDf], ['conditional_p_asymptotic', q(CUR.z), '', CUR.strataRes.pSum]);
+    rows.push(ms ? ['conditional_p_monte_carlo', q(CUR.z), '', ms.p] : ['conditional_p_monte_carlo', q(CUR.z), '', '"not run for this B"']);
+  }
+  return rows.map(r => r.join(',')).join('\n') + '\n';
+}
+
+// ---------- Events ----------
+function showControls() { $('synthControls').hidden = $('ds').value !== 'synth'; $('csvControls').hidden = $('ds').value !== 'csv'; }
+function loadSynth() {
+  const nRaw = $('n').value.trim(), sRaw = $('seed').value.trim(), n = Number(nRaw);
+  if (!/^\d+$/.test(nRaw) || n < 20 || n > 200000) { DS = null; return invalidate('n must be a whole number between 20 and 200 000.'); }
+  if (!/^\d+$/.test(sRaw)) { DS = null; return invalidate('the seed must be a whole number.'); }
+  setDataset(syntheticDataset(n, Number(sRaw), $('mode').value));
+}
+function loadCSV() { let ds; try { ds = parseCSV($('csvText').value); } catch (e) { DS = null; $('xv').innerHTML = $('fv').innerHTML = $('zv').innerHTML = ''; return invalidate('CSV error: ' + e.message); } setDataset(ds); }
+function loadSelected() { showControls(); const v = $('ds').value; if (v === 'titanic') setDataset(titanicDataset()); else if (v === 'synth') loadSynth(); else if (v === 'indep') setDataset(independentExample()); else if (v === 'low') setDataset(lowExample()); else loadCSV(); }
+$('ds').onchange = loadSelected;
+$('regen').onclick = loadSynth; $('mode').onchange = loadSynth;
+$('csvLoad').onclick = loadCSV;
+$('csvFile').onchange = e => { const file = e.target.files[0]; if (!file) return; if (file.size > 5e6) { invalidate('file larger than 5 MB.'); return; } const rd = new FileReader(); rd.onload = () => { $('csvText').value = rd.result; loadCSV(); }; rd.readAsText(file); };
+for (const id of ['xv', 'fv', 'zv', 'alpha']) $(id).onchange = run;
+$('residType').onchange = () => { if (CUR) renderExpected(); };
+$('B').onchange = () => { updateButtons(); refreshAll(); }; // everything that depends on a Monte Carlo result is redrawn for the new B
+const VALID_CSV = $('csvText').value;
+$('csvBad').onclick = () => { $('csvText').value = 'asset,result,team\n"Web portal, public",Breach,Red\nWeb portal, public,Detected,Blue\n"VPN gateway,Blocked,Red\n'; loadCSV(); };
+$('csvGood').onclick = () => { $('csvText').value = VALID_CSV; loadCSV(); };
+$('permRun').onclick = () => runAsyncPermutation('overall');
+document.addEventListener('click', e => { if (e.target && e.target.id === 'verdictRun') { e.target.disabled = true; runAsyncPermutation('overall'); } });
+$('stratPermRun').onclick = () => runAsyncPermutation('strata');
+$('csv').onclick = () => { if (!CUR) return; const url = URL.createObjectURL(new Blob([csvText()], {type: 'text/csv;charset=utf-8'})), a = document.createElement('a'); a.href = url; a.download = 'homework6_independence.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+
+// ---------- Self-tests ----------
+function tests() {
+  const near = (a, b, tol) => Math.abs(a - b) <= tol, T = titanicDataset();
+  const tabOf = (ds, a, b) => prepare(ds, a, b, '').tab;
+  runChecks('testOut', [
+    ['Titanic records expand to the published totals: 2201 people, 711 survivors, 470 women, 109 children', () => T.records.length === 2201 && T.records.filter(r => r.Survived === 'Yes').length === 711 && T.records.filter(r => r.Sex === 'Female').length === 470 && T.records.filter(r => r.Age === 'Child').length === 109],
+    ['Table built from records matches the source counts (Class × Survived, 1st/Yes = 203, Crew/No = 673)', () => { const t = tabOf(T, 'Class', 'Survived'); return t.counts[0][1] === 203 && t.counts[3][0] === 673 && t.counts.flat().reduce((a, b) => a + b, 0) === 2201; }],
+    ['Expected counts reproduce the observed margins', () => { const A = analyze(tabOf(T, 'Class', 'Survived')); return A.exp.every((r, i) => near(r.reduce((a, b) => a + b, 0), A.rt[i], 1e-9)) && A.ct.every((c, j) => near(A.exp.reduce((a, r) => a + r[j], 0), c, 1e-9)); }],
+    ['Row profiles sum to 1 and the joint frequencies sum to 1', () => { const A = analyze(tabOf(T, 'Class', 'Survived')); return A.rowProf.every(r => near(r.reduce((a, b) => a + b, 0), 1, 1e-12)) && near(A.joint.flat().reduce((a, b) => a + b, 0), 1, 1e-12); }],
+    ['A perfectly proportional table (example dataset) gives χ² = 0 and V = 0', () => { const A = analyze(tabOf(independentExample(), 'Device', 'Browser')); return near(A.chi2, 0, 1e-12) && near(A.V, 0, 1e-6); }],
+    ['2×2 shortcut: χ² = n(ad − bc)²/(row and column totals product)', () => { const a = 30, b = 10, c = 15, d = 45, n = 100, A = analyze({counts: [[a, b], [c, d]]}); return near(A.chi2, n * (a * d - b * c) ** 2 / ((a + b) * (c + d) * (a + c) * (b + d)), 1e-10); }],
+    ['Perfect association (diagonal table) gives Cramér’s V = 1', () => near(analyze({counts: [[50, 0, 0], [0, 30, 0], [0, 0, 20]]}).V, 1, 1e-12)],
+    ['χ² survival equals exp(−x/2) for df = 2 (closed form)', () => [0.5, 3, 9.21034, 40].every(x => near(chiSqSurvival(x, 2), Math.exp(-x / 2), 1e-14))],
+    ['Published critical values: 3.841 (df 1), 5.991 (df 2), 7.815 (df 3), 18.307 (df 10) at α = 0.05; 6.635 (df 1) at 0.01', () => near(chiSqCritical(0.05, 1), 3.841459, 1e-5) && near(chiSqCritical(0.05, 2), 5.991465, 1e-5) && near(chiSqCritical(0.05, 3), 7.814728, 1e-5) && near(chiSqCritical(0.05, 10), 18.307038, 1e-5) && near(chiSqCritical(0.01, 1), 6.634897, 1e-5)],
+    ['Density integrates to the survival function (numerical check, df = 3, 7)', () => [3, 7].every(k => { let s = 0; const hh = 1e-3; for (let x = hh / 2; x < 8; x += hh) s += chiSqDensity(x, k) * hh; return near(1 - s, chiSqSurvival(8, k), 1e-5); })],
+    ['Titanic Class × Survived: χ² ≈ 190.4 with 3 df (known textbook value)', () => { const A = analyze(tabOf(T, 'Class', 'Survived')); return near(A.chi2, 190.4, 0.1) && A.df === 3; }],
+    ['Permutation test under true independence rejects at a rate close to α (synthetic independent data)', () => { const d = syntheticDataset(1500, 7, 'independent'), t = tabOf(d, 'Technique', 'Outcome'), xs = d.records.map(r => TECH.indexOf(r.Technique)), fs = d.records.map(r => OUT.indexOf(r.Outcome)); const P = permutationTest(xs, fs, 4, 3, 1000, 5, analyze(t).chi2), crit = chiSqCritical(0.05, 6), rate = P.stats.filter(s => s >= crit).length / 1000; return Math.abs(rate - 0.05) < 3 * Math.sqrt(0.05 * 0.95 / 1000) + 0.005; }],
+    ['Confounded scenario: X–F associated overall but not within Z (by construction)', () => { const d = syntheticDataset(20000, 3, 'confounded'), A = analyze(tabOf(d, 'Technique', 'Outcome')); const within = TARGET.map(lv => analyze(buildTable(d.records.filter(r => r.Target === lv), 'Technique', 'Outcome', TECH, OUT))); return A.p < 1e-10 && within.every(S => S.p > 0.001); }],
+    ['Titanic Simpson reversal: 3rd class survives more than crew overall, less within each sex', () => { const sv = (recs, c) => { const g = recs.filter(r => r.Class === c); return g.filter(r => r.Survived === 'Yes').length / g.length; }; const R = T.records, M = R.filter(r => r.Sex === 'Male'), Fm = R.filter(r => r.Sex === 'Female'); return sv(R, '3rd') > sv(R, 'Crew') && sv(M, '3rd') < sv(M, 'Crew') && sv(Fm, '3rd') < sv(Fm, 'Crew'); }],
+    // --- regression tests for the revision ---
+    ['Missing data: rows with X or F missing are excluded before building categories; Z exclusions counted separately', () => { const d = parseCSV('a,b,z\nx,u,1\nx,,1\n,v,2\ny,v,\ny,NA,2\nx,v,2\n'), P = prepare(d, 'a', 'b', 'z'); return P.total === 6 && P.valid.length === 3 && P.excludedXF === 3 && P.excludedZ === 1 && P.tab.rows.join() === 'x,y' && P.tab.cols.join() === 'u,v' && !P.tab.rows.includes(''); }],
+    ['Zero margins are removed before the degrees of freedom are computed', () => { const c = compactTable({rows: ['a', 'b', 'c'], cols: ['u', 'v', 'w'], counts: [[5, 0, 3], [0, 0, 0], [2, 0, 4]]}); return c.rows.join() === 'a,c' && c.cols.join() === 'u,w' && analyze(c).df === 1; }],
+    ['CSV: BOM, CRLF, escaped quotes "", separators and line breaks inside quoted fields; repeated rows kept', () => { const d = parseCSV('﻿name,val\r\n"a ""b"", c",1\r\n"line1\nline2",2\r\nx,3\r\nx,3\r\n'); return d.vars.join() === 'name,val' && d.records.length === 4 && d.records[0].name === 'a "b", c' && d.records[1].name === 'line1\nline2' && d.records[2].val === '3' && d.records[3].val === '3'; }],
+    ['CSV: semicolon separator and quoted semicolons', () => { const d = parseCSV('a;b\n"x;1";u\ny;v\n'); return d.records.length === 2 && d.records[0].a === 'x;1' && d.records[1].b === 'v'; }],
+    ['CSV errors: unclosed quote, duplicate header, empty header, wrong field count', () => { const bad = s => { try { parseCSV(s); return false; } catch (e) { return true; } }; return bad('a,b\n"x,1\ny,2\n') && bad('a,a\n1,2\n3,4\n') && bad('a,,c\n1,2,3\n4,5,6\n') && bad('a,b\n1,2,3\n4,5\n'); }],
+    ['Invalid input after a valid analysis clears the state, outputs and buttons', () => {
+      const saved = $('ds').value; $('ds').value = 'titanic'; loadSelected(); const ok1 = CUR !== null && !$('csv').disabled;
+      $('fv').value = $('xv').value; run();
+      const ok2 = CUR === null && $('csv').disabled && $('permRun').disabled && $('stratPermRun').disabled && /No valid analysis/.test($('obsTable').textContent) && /No valid analysis/.test($('status').textContent);
+      $('ds').value = saved; loadSelected(); return ok1 && ok2; }],
+    ['Monte Carlo with ge = 0: p̂ = 1/(B + 1) reported as a value, with B and zero exceedances, no “<”', () => { const xs = [], fs = []; for (let i = 0; i < 60; i++) { xs.push(i < 30 ? 0 : 1); fs.push(i < 30 ? 0 : 1); } const P = permutationTest(xs, fs, 2, 2, 200, 1, analyze({counts: [[30, 0], [0, 30]]}).chi2), t = mcText(P.ge, P.B); return P.ge === 0 && near(P.p, 1 / 201, 1e-15) && t.includes('0.00498') && t.includes('B = 200') && t.includes('0 permuted') && !t.includes('<'); }],
+    ['Small expected counts are flagged overall and within strata (low-count example)', () => { const d = lowExample(), P = prepare(d, 'Severity', 'Patched', 'Team'), A = analyze(P.tab), SR = computeStrata(P.zValid, 'Severity', 'Patched', 'Team', P.tab.rows, P.tab.cols, ['A', 'B']); return !A.ok && SR.strata.every(s => !s.testable || !s.S.ok) && !SR.allValid; }],
+    ['Cramér’s V = 1 does not imply that X determines F: [[10,0,0],[0,5,5]]', () => near(analyze({counts: [[10, 0, 0], [0, 5, 5]]}).V, 1, 1e-12)],
+    ['CSV headers constructor, toString, __proto__ are ordinary columns (null-prototype records, own-key order lookup)', () => { const d = parseCSV('constructor,toString,__proto__\na,x,p\nb,y,q\na,y,p\nb,x,\n'); const P = prepare(d, 'constructor', '__proto__', 'toString'); return d.vars.join() === 'constructor,toString,__proto__' && Object.keys(d.records[0]).includes('__proto__') && d.records[0].__proto__ === 'p' && P.valid.length === 3 && P.tab.rows.join() === 'a,b' && P.tab.cols.join() === 'p,q' && levelsOf(d, 'constructor', d.records).join() === 'a,b' && P.zValid.length === 3; }],
+    ['Changing B never reuses a result computed with another B (permutation output, verdict, CSV)', () => {
+      $('ds').value = 'titanic'; loadSelected(); $('B').value = '500';
+      const key = mcKey('overall'), xs = [], fs = [], ri = new Map(CUR.tab.rows.map((l, i) => [l, i])), ci = new Map(CUR.tab.cols.map((l, j) => [l, j]));
+      for (const r of CUR.P.valid) { xs.push(ri.get(r[CUR.x])); fs.push(ci.get(r[CUR.f])); }
+      MC_CACHE.set(key, {500: {...permutationTest(xs, fs, CUR.tab.rows.length, CUR.tab.cols.length, 500, 9, CUR.A.chi2), ms: 0}});
+      $('B').dispatchEvent(new Event('change')); const at500 = /Monte Carlo p-value/.test($('permOut').textContent) && /p_value_monte_carlo,,,0\.00199/.test(csvText()) && decision().check && decision().check.B === 500;
+      $('B').value = '2000'; $('B').dispatchEvent(new Event('change'));
+      const at2000 = /Not run for B = 2000/.test($('permOut').textContent) && /not run for this B/.test(csvText()) && !decision().check && !/B = 500/.test($('auto').textContent) && !/B = 500/.test($('verdict').textContent);
+      return at500 && at2000; }],
+    ['Changing alpha keeps the cached Monte Carlo result; changing Z keeps the overall one and drops the stratified one', () => {
+      $('B').value = '500'; const okBefore = !!mcResult('overall');
+      const sk = mcKey('strata'); MC_CACHE.set(sk, {500: {stats: new Float64Array(1), ge: 0, B: 500, p: 1 / 501, ms: 0}});
+      $('alpha').value = '0.01'; run(); const keepAlpha = !!mcResult('overall') && !!mcResult('strata');
+      $('zv').value = 'Age'; run(); const afterZ = !!mcResult('overall') && !mcResult('strata');
+      $('alpha').value = '0.05'; $('zv').value = 'Sex'; $('B').value = '2000'; run(); return okBefore && keepAlpha && afterZ; }],
+    ['Low-count example: no decision without a Monte Carlo result for the selected B', () => {
+      $('ds').value = 'low'; loadSelected(); $('B').value = '2000'; $('B').dispatchEvent(new Event('change'));
+      const none = !decision().reliable && /No firm conclusion/.test($('verdict').textContent);
+      MC_CACHE.get(mcKey('overall')) || MC_CACHE.set(mcKey('overall'), {}); MC_CACHE.get(mcKey('overall'))[500] = {stats: new Float64Array(500), ge: 10, B: 500, p: 11 / 501, ms: 0};
+      const still = !decision().reliable; $('B').value = '500'; $('B').dispatchEvent(new Event('change'));
+      const now = decision().reliable && decision().mc.B === 500 && /B = 500/.test($('verdict').textContent);
+      $('B').value = '2000'; $('ds').value = 'titanic'; loadSelected(); return none && still && now; }],
+    ['Simpson check claims “every level” only when every stratum is comparable', () => {
+      const d = fromCounts('t', 'Simpson test', ['X', 'F', 'Z'], {X: ['a', 'b'], F: ['no', 'yes'], Z: ['s1', 's2', 's3']}, [['a', 'yes', 's1', 72], ['a', 'no', 's1', 18], ['b', 'yes', 's1', 9], ['b', 'no', 's1', 1], ['a', 'yes', 's2', 1], ['a', 'no', 's2', 9], ['b', 'yes', 's2', 18], ['b', 'no', 's2', 72], ['a', 'yes', 's3', 3], ['a', 'no', 's3', 2]], ['X', 'F', 'Z']);
+      setDataset(d); const t = $('strata').textContent, partial = /within each of the 2 levels of Z where both occur/.test(t) && !/within every level/.test(t);
+      $('ds').value = 'titanic'; loadSelected(); const full = /within every level of Sex/.test($('strata').textContent);
+      return partial && full; }],
+    ['Cell detail explains the undefined share of χ² when χ² = 0', () => { $('ds').value = 'indep'; loadSelected(); const ok = /share of χ² undefined/.test($('cellInfo').textContent); $('ds').value = 'titanic'; loadSelected(); return ok; }],
+    ['Stratified permutation shuffles F only within strata (each stratum keeps its F counts)', () => { const xs = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1], fs = [0, 0, 0, 0, 1, 1, 1, 0, 1, 1], groups = [[0, 1, 2, 3], [4, 5, 6, 7, 8, 9]], f = Int32Array.from(fs), rng = mulberry32(4); for (let b = 0; b < 30; b++) permStatistic(xs, f, 2, 2, rng, groups); return groups.every(g => g.map(i => f[i]).sort().join() === g.map(i => fs[i]).sort().join()); }]
+  ]);
+}
+$('source').textContent = [isMissing, parseCSV, prepare, buildTable, compactTable, chi2Stat, analyze, computeStrata, logGamma, gammaQ, chiSqCritical, permStatistic, mcText].map(f => f.toString()).join('\n\n');
+
+showControls();
+setDataset(titanicDataset());
+setTimeout(tests, 50);
+</script>
+</body>
+</html>

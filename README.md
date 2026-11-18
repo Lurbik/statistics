@@ -10,6 +10,7 @@ Ludovico Toto · MSc Cybersecurity, Sapienza University of Rome · 2026/2027
 | HMWK 3 — Penetration scores: LLN, variance scaling and CLT with n systems and m attackers | https://lurbik.github.io/statistics/HMWK3.html |
 | HMWK 4 — Welford's recurrences and sampling mean & variance (overview of Ex. 1 and Ex. 2) | https://lurbik.github.io/statistics/HMWK4.html |
 | HMWK 5 — Riemann vs Lebesgue integration and the normal CDF (overview of Ex. 1 and Ex. 2) | https://lurbik.github.io/statistics/HMWK5.html |
+| HMWK 6 — Statistical independence: contingency tables and the chi-square test | https://lurbik.github.io/statistics/HMWK6.html |
 
 ## Files
 - `hmwk1.html` — HMWK 1, exercise 1. Toy curve y² = x³ + 7 (mod 17): point addition, scalar multiplication Q = kG (repeated addition and double-and-add), step-by-step canvas visualisation, statistical exploration and discussion. Plain HTML/CSS/JavaScript, no libraries.
@@ -23,5 +24,6 @@ Ludovico Toto · MSc Cybersecurity, Sapienza University of Rome · 2026/2027
 - `HMWK5.html` — HMWK 5 overview page linking the two exercises.
 - `HMWK5_ex1.html` — HMWK 5, exercise 1. Riemann (left, midpoint, trapezoid, Simpson) and Lebesgue (lower, upper, mid-level, sampled) sums for nine functions including 1/√x, sin x / x, the Dirichlet and Thomae functions; accuracy, empirical order of convergence, cost to reach a tolerance and discussion of where the approaches differ.
 - `HMWK5_ex2.html` — HMWK 5, exercise 2. Standard normal CDF: Liouville's theorem and why Φ is not elementary, the error function, seven numerical methods (trapezoid, Simpson, two erf series, continued fraction, hybrid, Abramowitz & Stegun 26.2.17), accuracy against Wikipedia and mpmath reference values, tail behaviour, convergence and benchmark.
+- `HMWK6.html` — HMWK 6. Contingency table built from raw records (Titanic, synthetic penetration attempts or any pasted CSV), joint, marginal and conditional frequencies, expected counts under independence, Pearson residuals and mosaic plots, chi-square statistic with p-value, Cramér's V, permutation test, stratified analysis and discussion of association versus causality (confounding, Simpson's paradox).
 
 All wallet examples use the public test mnemonic `test test … junk`; no real wallet is involved. All other data is synthetic and generated in the browser.
