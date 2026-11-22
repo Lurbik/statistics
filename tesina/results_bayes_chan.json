@@ -1,0 +1,150 @@
+{
+ "section5": [
+  {
+   "h": 3.0,
+   "attack": 1.2,
+   "attacks_per_day": 1.0,
+   "detection": 1.0,
+   "false_alarms_per_day": 239.3018181818182,
+   "P_attack_given_alarm": 0.004161433348970235
+  },
+  {
+   "h": 3.0,
+   "attack": 1.2,
+   "attacks_per_day": 0.1,
+   "detection": 1.0,
+   "false_alarms_per_day": 239.3018181818182,
+   "P_attack_given_alarm": 0.0004177077716429586
+  },
+  {
+   "h": 3.0,
+   "attack": 1.5,
+   "attacks_per_day": 1.0,
+   "detection": 1.0,
+   "false_alarms_per_day": 245.93454545454546,
+   "P_attack_given_alarm": 0.004049656147378032
+  },
+  {
+   "h": 3.0,
+   "attack": 1.5,
+   "attacks_per_day": 0.1,
+   "detection": 1.0,
+   "false_alarms_per_day": 245.93454545454546,
+   "P_attack_given_alarm": 0.00040644698822781726
+  },
+  {
+   "h": 4.0,
+   "attack": 1.2,
+   "attacks_per_day": 1.0,
+   "detection": 0.77,
+   "false_alarms_per_day": 9.25090909090909,
+   "P_attack_given_alarm": 0.07683933593395628
+  },
+  {
+   "h": 4.0,
+   "attack": 1.2,
+   "attacks_per_day": 0.1,
+   "detection": 0.77,
+   "false_alarms_per_day": 9.25090909090909,
+   "P_attack_given_alarm": 0.008254797430974497
+  },
+  {
+   "h": 4.0,
+   "attack": 1.5,
+   "attacks_per_day": 1.0,
+   "detection": 1.0,
+   "false_alarms_per_day": 10.123636363636363,
+   "P_attack_given_alarm": 0.08989865969271003
+  },
+  {
+   "h": 4.0,
+   "attack": 1.5,
+   "attacks_per_day": 0.1,
+   "detection": 1.0,
+   "false_alarms_per_day": 10.123636363636363,
+   "P_attack_given_alarm": 0.009781255557531569
+  },
+  {
+   "h": 5.0,
+   "attack": 1.2,
+   "attacks_per_day": 1.0,
+   "detection": 0.2,
+   "false_alarms_per_day": 0.2618181818181818,
+   "P_attack_given_alarm": 0.43307086614173235
+  },
+  {
+   "h": 5.0,
+   "attack": 1.2,
+   "attacks_per_day": 0.1,
+   "detection": 0.2,
+   "false_alarms_per_day": 0.2618181818181818,
+   "P_attack_given_alarm": 0.07096774193548389
+  },
+  {
+   "h": 5.0,
+   "attack": 1.5,
+   "attacks_per_day": 1.0,
+   "detection": 1.0,
+   "false_alarms_per_day": 0.3490909090909091,
+   "P_attack_given_alarm": 0.7412398921832883
+  },
+  {
+   "h": 5.0,
+   "attack": 1.5,
+   "attacks_per_day": 0.1,
+   "detection": 1.0,
+   "false_alarms_per_day": 0.3490909090909091,
+   "P_attack_given_alarm": 0.22267206477732795
+  },
+  {
+   "h": 6.0,
+   "attack": 1.2,
+   "attacks_per_day": 1.0,
+   "detection": 0.03,
+   "false_alarms_per_day": 0.0,
+   "P_attack_given_alarm": 1.0
+  },
+  {
+   "h": 6.0,
+   "attack": 1.2,
+   "attacks_per_day": 0.1,
+   "detection": 0.03,
+   "false_alarms_per_day": 0.0,
+   "P_attack_given_alarm": 1.0
+  },
+  {
+   "h": 6.0,
+   "attack": 1.5,
+   "attacks_per_day": 1.0,
+   "detection": 0.98,
+   "false_alarms_per_day": 0.0,
+   "P_attack_given_alarm": 1.0
+  },
+  {
+   "h": 6.0,
+   "attack": 1.5,
+   "attacks_per_day": 0.1,
+   "detection": 0.98,
+   "false_alarms_per_day": 0.0,
+   "P_attack_given_alarm": 1.0
+  }
+ ],
+ "section5_per_second": {
+  "prior": 0.001,
+  "sens": 0.99,
+  "fpr": 0.01,
+  "posterior": 0.09016393442622951
+ },
+ "section7": {
+  "sensors": 8,
+  "n": 80000,
+  "var_merged": 3600.7634453957144,
+  "var_single_pass": 3600.7634453957066,
+  "var_exact": 3600.7634453957157,
+  "rel_err_merged": 3.7887577824748365e-16,
+  "rel_err_single": 2.525838521649891e-15,
+  "mean_merged": 1000.1064461214729,
+  "mean_exact": 1000.1064461214737,
+  "memory_per_sensor": "3 numbers (n, mean, M2)"
+ }
+}

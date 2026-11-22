@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Online statistics for network anomaly detection</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg);overflow-x:clip}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+table.wraptext td,table.wraptext th{white-space:normal;min-width:110px}
+/* On narrow screens wide charts and tables scroll inside their box: say so. */
+@media(max-width:760px){.chart::before,.table::before{display:block;font-size:.75rem;color:var(--muted);padding:2px 4px;position:sticky;left:0}.chart::before{content:"← swipe sideways to see the whole chart →"}.table::before{content:"← swipe sideways to see all columns →"}}
+
+figure{margin:14px 0}figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{color:var(--muted);font-size:.88rem;margin-top:6px}
+ol.refs li{margin:4px 0}
+.summary li{margin:4px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow">Statistics · Course project</p>
+<h1>Online statistics for network anomaly detection</h1>
+<p class="lead">Numerical stability of one-pass mean and variance, adaptive baselines on drifting traffic, what an alarm really means when attacks are rare, and how an attacker can teach the detector that an attack is normal.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#s1">1 · Problem</a><a href="#s2">2 · Numerics</a><a href="#s3">3 · Drift</a><a href="#s4">4 · Detector</a><a href="#s5">5 · Bayes</a><a href="#s6">6 · Poisoning</a><a href="#s7">7 · Sensors</a><a href="#s8">8 · Conclusions</a><a href="#repro">Code</a>
+</div></nav>
+<main class="wrap">
+
+<section id="s1">
+<h2><small>1</small>The problem</h2>
+<div class="panel">
+<p>A network intrusion detection system (IDS) watches quantities such as packets per second for every host, port or link, and must decide <b>every second</b> whether the current value is abnormal. It cannot store the history: there may be millions of streams, so each one gets a few numbers of memory and every observation is read <b>once</b>. The standard tool is a z-score, z = (x − m)/s, where m and s are a running mean and standard deviation of normal traffic.</p>
+<p>This project studies five questions, each with a reproducible experiment: (2) are the one-pass formulas numerically safe; (3) how should the baseline follow traffic that changes during the day; (4) how often does the detector find attacks and how often does it raise false alarms; (5) what an alarm is worth when attacks are rare (Bayes); (6) whether an attacker can exploit the adaptation; and (7) how the statistics of several sensors are combined exactly.</p>
+</div>
+</section>
+
+<section id="s2">
+<h2><small>2</small>Numerical foundations: naive formula versus Welford</h2>
+<div class="panel">
+<p>The variance can be computed in one pass in two ways. The <b>naive</b> formula keeps Σx and Σx²; <b>Welford’s</b> recurrences (derived in <a href="../HMWK4.html">HMWK 4</a>) keep the running mean and the sum of squared deviations:</p>
+<div class="math">naive: s² = (Σx² − (Σx)²/n)/(n − 1) &nbsp;&nbsp;&nbsp; Welford: d = x − M; &nbsp;M ← M + d/n; &nbsp;S ← S + d·(x − M); &nbsp;s² = S/(n − 1)</div>
+<p><b>Experiment.</b> 10 000 draws from N(0, 1) (seed 42) are shifted by an offset c = 1, 10, …, 10¹⁵. The variance does not depend on c, so the exact answer is the two-pass variance of the unshifted data; the plot shows the relative error of each method.</p>
+<figure><img src="fig/cancellazione.png" alt="Relative error of the variance versus offset, naive formula and Welford"><figcaption>Figure 1 — The naive error grows by about two decades for each decade of the offset; Welford stays below 10⁻¹² up to c = 10⁶.</figcaption></figure>
+<div class="table"><table><thead><tr><th>offset c</th><th>naive</th><th>Welford</th></tr></thead><tbody>
+<tr><td>10⁴</td><td>2.2e-7</td><td>1.7e-14</td></tr>
+<tr><td>10⁷</td><td>9.7e-1</td><td>1.5e-10</td></tr>
+<tr><td>10¹⁰</td><td>1.5e5</td><td>6.2e-9</td></tr>
+<tr><td>10¹⁵</td><td>1.8e17</td><td>1.3e-2</td></tr>
+</tbody></table></div>
+<p><b>Why.</b> The naive formula subtracts two numbers of size about n·c² whose difference is only (n − 1)σ²; each carries a rounding error proportional to its size, so the relative error grows like (c/σ)². At c = 10⁷ it is already 97%, and beyond that the result is meaningless (it can even be negative). Welford never forms c² — it works with deviations x − M of size σ.</p>
+<p><b>Limit of Welford.</b> For c ≥ 10¹³ Welford also degrades. Part of the error is in the data: a double near 10¹⁵ has spacing 0.125, so x + c is rounded before any algorithm sees it; the two-pass method on the same rounded data has error 8.9e-4. The rest comes from the running mean M ≈ c, which is rounded at every update. Subtracting a fixed reference K (the first value) before updating removes that part:</p>
+<div class="table"><table><thead><tr><th>offset c</th><th>Welford</th><th>Welford on x − K</th><th>two-pass, same data</th></tr></thead><tbody>
+<tr><td>10¹³</td><td>4.1e-4</td><td>1.0e-5</td><td>7.2e-5</td></tr>
+<tr><td>10¹⁴</td><td>1.5e-2</td><td>2.2e-5</td><td>7.3e-4</td></tr>
+<tr><td>10¹⁵</td><td>1.4e-2</td><td>7.4e-4</td><td>8.9e-4</td></tr>
+</tbody></table></div>
+<p class="note">For packet rates (mean ≈ 1000, σ ≈ 60, c/σ ≈ 17) both methods are fine. The problem is real for byte counters (10⁹–10¹²) and timestamps (Unix time in nanoseconds ≈ 1.8·10¹⁸): there the naive formula is useless and Welford should be used with a shift. The shift costs one extra number of memory.</p>
+</div>
+</section>
+
+<section id="s3">
+<h2><small>3</small>Traffic that changes: exponentially weighted baselines</h2>
+<div class="panel">
+<p><b>Traffic model</b> (used in sections 3–6). One value per second for 3 hours: x<sub>t</sub> ~ Poisson(λ(t)·G<sub>t</sub>), with λ(t) = 1000·(1 + 0.3 sin(2πt/7200)) packets per second — a slow drift with period 2 hours — and G<sub>t</sub> ~ Gamma with mean 1 and coefficient of variation 0.05, which makes the counts more variable than Poisson (σ ≈ 59 at λ = 1000).</p>
+<p>A baseline that weighs all the past equally cannot follow the drift. The exponentially weighted moving average (EWMA) gives weight α(1 − α)<sup>k</sup> to the observation k steps ago; its mean and variance are updated in O(1) (Finch, 2009):</p>
+<div class="math boxed">d = x − m; &nbsp; m ← m + α·d; &nbsp; v ← (1 − α)·(v + α·d²) &nbsp;&nbsp;&nbsp; memory ≈ 1/α samples, half-life ln 2/α</div>
+<p>The first 300 seconds initialise m and v with Welford; afterwards the detector raises an alarm when z = (x − m)/√v &gt; h, computed before the update, and the update is skipped during an alarm so that an attack is not learnt as normal.</p>
+<figure><img src="fig/s3_baselines.png" alt="Static and EWMA baselines on drifting traffic"><figcaption>Figure 2 — The static baseline (Welford on the warm-up, then frozen) cannot follow the drift; EWMA with α = 0.001 lags by minutes; α = 0.01 and 0.1 follow it.</figcaption></figure>
+<div class="table"><table><thead><tr><th>baseline (h = 4, no attacks, 50 series)</th><th>memory</th><th>false alarms / hour</th><th>error of m (RMSE, pps)</th><th>estimated SD / true SD</th></tr></thead><tbody>
+<tr><td>static (frozen after warm-up)</td><td>—</td><td>282</td><td>207</td><td>1.08</td></tr>
+<tr><td>EWMA α = 0.001</td><td>1000 s</td><td>0.31</td><td>128</td><td>2.27</td></tr>
+<tr><td>EWMA α = 0.01</td><td>100 s</td><td>0.36</td><td>19</td><td>1.04</td></tr>
+<tr><td>EWMA α = 0.1</td><td>10 s</td><td>2.80</td><td>15</td><td>0.96</td></tr>
+</tbody></table></div>
+<p>The static baseline is useless (282 false alarms per hour). With α = 0.001 the false-alarm rate looks good, but for a bad reason: the lag behind the drift enters the variance, the estimated SD is 2.27 times the true one, and the detector becomes blind. With α = 0.1 the variance is estimated from about 20 effective samples and is too noisy. α = 0.01 (memory ≈ 100 s) is the compromise used from now on.</p>
+</div>
+</section>
+
+<section id="s4">
+<h2><small>4</small>The detector: attacks found, false alarms, and how far to trust the baseline</h2>
+<div class="panel">
+<p><b>Experiment.</b> In each of 100 series a 10-minute flood multiplies the traffic by 1.2, 1.5 or 2, starting at a random time after the first hour. An attack counts as detected if at least one alarm falls inside it; false alarms are counted as episodes (consecutive alarm seconds count once) outside the attack.</p>
+<figure><img src="fig/s4_detection.png" alt="Detection rate and false alarms versus threshold"><figcaption>Figure 3 — Detection rate (left) and false alarms per hour (right, log scale) as the threshold h grows; α = 0.01.</figcaption></figure>
+<div class="table"><table><thead><tr><th>attack</th><th>h = 3</th><th>h = 4</th><th>h = 5</th><th>h = 6</th></tr></thead><tbody>
+<tr><td>×1.2</td><td>100%</td><td>77%</td><td>20%</td><td>3%</td></tr><tr><td>×1.5</td><td>100%</td><td>100%</td><td>100%</td><td>98%</td></tr><tr><td>×2.0</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><td>false alarms per hour</td><td>10.04</td><td>0.45</td><td>0.02</td><td>none observed</td></tr>
+</tbody></table></div>
+<p>Floods of ×1.5 and ×2 are caught within the first second for every h ≤ 5. A ×1.2 flood is a jump of about 3.4σ and is caught 77% of the times at h = 4 and 20% at h = 5. Detection is <b>now or never</b>: when the first seconds of the attack are not flagged, the baseline absorbs it — mean and variance — within about 1/α = 100 s. A smaller α does not simply help: for the ×1.2 flood at h = 4, α = 0.003 detects 63% and α = 0.03 detects 53%, against 77% for α = 0.01. At h = 6 no false alarm was observed in about 275 hours of simulated traffic; by the rule of three the rate is below 0.011 per hour with 95% confidence, not zero.</p>
+<h3>How far to trust the baseline (link with HMWK 7)</h3>
+<p>On stationary traffic the EWMA mean is a weighted average of past values with weights α(1 − α)<sup>k</sup>, whose squares sum to α/(2 − α). Its standard deviation is therefore</p>
+<div class="math boxed">SD(m) = σ·√(α/(2 − α)) = σ/√n<sub>eff</sub>, &nbsp; n<sub>eff</sub> = (2 − α)/α</div>
+<p>— the σ/√n law of <a href="../HMWK7_ex1.html#sqrtn">HMWK 7</a> with an effective sample size. Simulated over 200 series:</p>
+<div class="table"><table><thead><tr><th>α</th><th>n<sub>eff</sub></th><th>SD of m, simulated</th><th>σ·√(α/(2 − α))</th><th>as a fraction of σ</th></tr></thead><tbody>
+<tr><td>0.001</td><td>1999</td><td>1.35</td><td>1.32</td><td>0.02σ</td></tr><tr><td>0.01</td><td>199</td><td>4.12</td><td>4.20</td><td>0.07σ</td></tr><tr><td>0.1</td><td>19</td><td>13.62</td><td>13.59</td><td>0.23σ</td></tr>
+</tbody></table></div>
+<p>With α = 0.01 the baseline wobbles by ±0.07σ, negligible against a 4σ threshold; with α = 0.1 it wobbles by ±0.23σ, which moves the effective threshold and is one reason for its higher false-alarm rate.</p>
+</div>
+</section>
+
+<section id="s5">
+<h2><small>5</small>What an alarm is worth: Bayes and the base rate</h2>
+<div class="panel">
+<p>The analyst sees alarms, and needs P(attack | alarm). By Bayes’ theorem with natural frequencies, if a attacks per day are detected with probability d and the detector produces f false alarms per day,</p>
+<div class="math boxed">P(attack | alarm) = a·d / (a·d + f)</div>
+<p>This is the base-rate effect of <a href="../HMWK7_ex2.html#alert">HMWK 7</a>: there, a detector with sensitivity 0.99 and false-positive rate 0.01 on events that are attacks with probability 0.001 gives P(attack | alert) = 9.0% (Axelsson, 2000). With the false-alarm rates measured in section 4:</p>
+<div class="table"><table><thead><tr><th>h</th><th>attack</th><th>detected</th><th>false alarms / day</th><th>P(attack | alarm), 1 attack/day</th><th>1 attack every 10 days</th></tr></thead><tbody>
+<tr><td>4</td><td>×1.2</td><td>77%</td><td>9.25</td><td>7.7%</td><td>0.8%</td></tr><tr><td>4</td><td>×1.5</td><td>100%</td><td>10.12</td><td>9.0%</td><td>1.0%</td></tr><tr><td>5</td><td>×1.2</td><td>20%</td><td>0.26</td><td>43.3%</td><td>7.1%</td></tr><tr><td>5</td><td>×1.5</td><td>100%</td><td>0.35</td><td>74.1%</td><td>22.3%</td></tr>
+</tbody></table></div>
+<p>At h = 4 only about 9% of the alarms are real even with one attack per day — almost exactly the 9% of HMWK 7. Raising h to 5 cuts false alarms about 29-fold while ×1.5 floods are still all detected; the price is the small ×1.2 floods. When attacks are rare the threshold should be chosen for the <b>precision</b> of the alarms, not for sensitivity alone.</p>
+</div>
+</section>
+
+<section id="s6">
+<h2><small>6</small>The careful attacker: poisoning the baseline</h2>
+<div class="panel">
+<p>An adaptive baseline follows whatever the traffic does — including an attacker who increases the traffic slowly. In this experiment the traffic is multiplied by 1 + s·t for one hour starting at minute 60, with slope s from 0.005% to 0.5% of the base rate per second (50 series each, α = 0.01, h = 4).</p>
+<p><b>Expected:</b> an EWMA behind a linear ramp of slope s (pps per second) lags by s(1 − α)/α. If the SD estimate stayed at σ ≈ 59, the ramp would be caught when the lag exceeds hσ, so ramps slower than hασ/(1 − α) ≈ 2.4 pps per second (0.24% of the base per second) would pass unseen and faster ones would be caught.</p>
+<p><b>Observed:</b> no slope is reliably caught. The z-score fires in 32%–42% of the ramp hours — about the same as in an hour with <b>no ramp at all</b> (32%, chance false alarms) — even when the traffic ends at 19 times its normal level. The reason is that the variance adapts too: the deviations d contain the lag, so v ≈ σ² + lag² and z ≈ lag/√(σ² + lag²) stays below 1. The attacker poisons both the mean and the variance.</p>
+<figure><img src="fig/s6_poisoning.png" alt="Slow ramp attack followed by the EWMA baseline"><figcaption>Figure 4 — A ramp of 0.02% of the base per second from minute 60: the baseline follows the attack to more than twice the normal rate; the single isolated z-score alarm is no more frequent than chance alarms on clean traffic. The dotted line is the guard described below.</figcaption></figure>
+<p><b>Countermeasure:</b> compare the baseline with a reference the attacker cannot move — the average traffic per 5-minute slot on a previous clean day — and raise an alarm when the baseline exceeds it by more than 25%.</p>
+<div class="table"><table><thead><tr><th>ramp slope (of base, per s)</th><th>level after 1 h</th><th>caught by z-score</th><th>caught by guard</th><th>guard delay</th></tr></thead><tbody>
+<tr><td>no ramp</td><td>×1.00</td><td>32%</td><td>0%</td><td>—</td></tr><tr><td>0.005%</td><td>×1.18</td><td>32%</td><td>0%</td><td>—</td></tr><tr><td>0.020%</td><td>×1.72</td><td>42%</td><td>100%</td><td>1200 s</td></tr><tr><td>0.100%</td><td>×4.60</td><td>38%</td><td>100%</td><td>300 s</td></tr><tr><td>0.500%</td><td>×19.00</td><td>32%</td><td>100%</td><td>108 s</td></tr>
+</tbody></table></div>
+<p>The guard catches every ramp that goes beyond its 25% margin, never fired before the ramp in these runs, and its delay is the time the ramp needs to cross the margin. A ramp that stops below the margin (×1.18) is never caught: the guard does not remove the attacker’s gain, it caps it at the margin. A narrower margin catches more, but also flags legitimate changes such as a new service or a holiday.</p>
+</div>
+</section>
+
+<section id="s7">
+<h2><small>7</small>Several sensors: combining statistics exactly</h2>
+<div class="panel">
+<p>When traffic is split across sensors, each one keeps (n, mean, M2) with Welford. Two summaries A and B merge without the raw data (Chan, Golub and LeVeque, 1979):</p>
+<div class="math boxed">n = n<sub>A</sub> + n<sub>B</sub>; &nbsp; δ = m<sub>B</sub> − m<sub>A</sub>; &nbsp; m = m<sub>A</sub> + δ·n<sub>B</sub>/n; &nbsp; M2 = M2<sub>A</sub> + M2<sub>B</sub> + δ²·n<sub>A</sub>n<sub>B</sub>/n</div>
+<p>The merge is exact in exact arithmetic and can be applied in any order, so summaries can be combined along a tree of collectors. <b>Check:</b> 80,000 values (N(1000, 60²), seed 7) split over 8 sensors: the merged variance has relative error 3.8e-16 against the exact rational result, against 2.5e-15 for one Welford pass over all the data. Each sensor sends three numbers.</p>
+</div>
+</section>
+
+<section id="s8">
+<h2><small>8</small>Conclusions</h2>
+<div class="panel summary"><ul>
+<li><b>Numerics:</b> the naive one-pass variance fails when the mean is large compared with the spread (relative error ≈ (c/σ)²); Welford is safe, and with a fixed shift it matches the two-pass method even at c = 10¹⁵.</li>
+<li><b>Drift:</b> a static baseline is useless on traffic with a daily pattern; an EWMA with memory ≈ 100 s (α = 0.01) follows it, while a long memory hides the lag inside an inflated variance.</li>
+<li><b>Detection:</b> large floods are caught at once; small ones are caught in their first seconds or never, because the baseline learns them. The baseline’s own uncertainty follows σ/√n<sub>eff</sub>.</li>
+<li><b>Bayes:</b> with rare attacks most alarms are false unless the false-alarm rate is far below the attack rate; the threshold must be chosen for precision.</li>
+<li><b>Poisoning:</b> an adaptive z-score cannot see a slow ramp, because both the mean and the variance adapt. A fixed reference caps what the attacker can gain.</li>
+<li><b>Scale:</b> Chan’s formula combines sensors exactly with three numbers each.</li>
+</ul>
+<p class="note"><b>Limits.</b> The traffic is synthetic (Poisson–Gamma counts with a sinusoidal profile), there is one feature (packets per second) and one attack shape per experiment. The next step would be a labelled public dataset, several features and attacks designed against the guard as well.</p></div>
+</section>
+
+<section id="refs">
+<h2><small>·</small>References</h2>
+<div class="panel"><ol class="refs">
+<li>B. P. Welford (1962), “Note on a method for calculating corrected sums of squares and products”, <i>Technometrics</i> 4(3), 419–420.</li>
+<li>T. F. Chan, G. H. Golub, R. J. LeVeque (1979), “Updating formulae and a pairwise algorithm for computing sample variances”, Stanford report STAN-CS-79-773; and (1983) “Algorithms for computing the sample variance: analysis and recommendations”, <i>The American Statistician</i> 37(3), 242–247.</li>
+<li>T. Finch (2009), “Incremental calculation of weighted mean and variance”, University of Cambridge.</li>
+<li>S. Axelsson (2000), “The base-rate fallacy and the difficulty of intrusion detection”, <i>ACM Transactions on Information and System Security</i> 3(3), 186–205.</li>
+<li>N. J. Higham (2002), <i>Accuracy and Stability of Numerical Algorithms</i>, 2nd ed., SIAM.</li>
+<li>Own homeworks: <a href="../HMWK4.html">HMWK 4</a> (Welford derivation), <a href="../HMWK7.html">HMWK 7</a> (convergence, √n, Bayes).</li>
+</ol></div>
+</section>
+
+<section id="repro">
+<h2><small>·</small>Reproducing the results</h2>
+<div class="panel"><p>Python 3 with numpy and matplotlib; every run uses fixed seeds and takes a few seconds.</p>
+<pre>python cancellazione.py > cancellazione.out   # section 2, figure 1
+python welford_shift.py                       # section 2, shifted Welford
+python anomalie.py                            # sections 3, 4, 6, figures 2-4
+python bayes_chan.py                          # sections 5 and 7
+python build_report.py                        # writes this page from the JSON results</pre>
+</div>
+</section>
+</main>
+<footer><div class="wrap">Ludovico Toto · Statistics · MSc Cybersecurity, Sapienza University of Rome · 2026/2027 · <a href="../">All homeworks</a><br>Prepared with AI assistance; every number in the text is written by build_report.py from the output of the scripts.</div></footer>
+</body>
+</html>

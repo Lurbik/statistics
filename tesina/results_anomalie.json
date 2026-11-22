@@ -1,0 +1,243 @@
+{
+ "section3": [
+  {
+   "detector": "static (Welford, frozen)",
+   "alpha": 0.0,
+   "memory_s": null,
+   "half_life_s": null,
+   "false_alarms_per_hour": 282.21257142857144,
+   "tracking_rmse_pps": 206.73514230594702,
+   "sd_estimate_over_true_sd": 1.0776683808058933
+  },
+  {
+   "detector": "EWMA alpha=0.001",
+   "alpha": 0.001,
+   "memory_s": 1000,
+   "half_life_s": 693.1,
+   "false_alarms_per_hour": 0.30857142857142855,
+   "tracking_rmse_pps": 128.04637829582174,
+   "sd_estimate_over_true_sd": 2.265878676489639
+  },
+  {
+   "detector": "EWMA alpha=0.01",
+   "alpha": 0.01,
+   "memory_s": 100,
+   "half_life_s": 69.3,
+   "false_alarms_per_hour": 0.3565714285714286,
+   "tracking_rmse_pps": 18.957514499232776,
+   "sd_estimate_over_true_sd": 1.0394919153018207
+  },
+  {
+   "detector": "EWMA alpha=0.1",
+   "alpha": 0.1,
+   "memory_s": 10,
+   "half_life_s": 6.9,
+   "false_alarms_per_hour": 2.7977142857142856,
+   "tracking_rmse_pps": 14.601239974084809,
+   "sd_estimate_over_true_sd": 0.9559955016698648
+  }
+ ],
+ "section4b": [
+  {
+   "alpha": 0.001,
+   "n_eff": 1999.0,
+   "sd_baseline_sim": 1.349693877239842,
+   "sd_theory": 1.3222039034386852,
+   "sigma": 59.11597162675011
+  },
+  {
+   "alpha": 0.01,
+   "n_eff": 199.0,
+   "sd_baseline_sim": 4.1228983472919625,
+   "sd_theory": 4.198103466191975,
+   "sigma": 59.2215372128904
+  },
+  {
+   "alpha": 0.1,
+   "n_eff": 19.0,
+   "sd_baseline_sim": 13.615352447622344,
+   "sd_theory": 13.588628615574727,
+   "sigma": 59.231458916595244
+  }
+ ],
+ "section4": [
+  {
+   "factor": 1.2,
+   "h": 3.0,
+   "alpha": 0.01,
+   "detected": 1.0,
+   "delay_s": 0.72,
+   "false_alarms_per_hour": 9.97090909090909,
+   "alarm_seconds_outside_attack_frac": 0.0026266666666666665
+  },
+  {
+   "factor": 1.2,
+   "h": 4.0,
+   "alpha": 0.01,
+   "detected": 0.77,
+   "delay_s": 2.1818181818181817,
+   "false_alarms_per_hour": 0.3854545454545454,
+   "alarm_seconds_outside_attack_frac": 0.00010095238095238095
+  },
+  {
+   "factor": 1.2,
+   "h": 5.0,
+   "alpha": 0.01,
+   "detected": 0.2,
+   "delay_s": 1.25,
+   "false_alarms_per_hour": 0.010909090909090908,
+   "alarm_seconds_outside_attack_frac": 2.8571428571428573e-06
+  },
+  {
+   "factor": 1.2,
+   "h": 6.0,
+   "alpha": 0.01,
+   "detected": 0.03,
+   "delay_s": 1.6666666666666667,
+   "false_alarms_per_hour": 0.0,
+   "alarm_seconds_outside_attack_frac": 0.0
+  },
+  {
+   "factor": 1.5,
+   "h": 3.0,
+   "alpha": 0.01,
+   "detected": 1.0,
+   "delay_s": 0.0,
+   "false_alarms_per_hour": 10.247272727272728,
+   "alarm_seconds_outside_attack_frac": 0.002746666666666667
+  },
+  {
+   "factor": 1.5,
+   "h": 4.0,
+   "alpha": 0.01,
+   "detected": 1.0,
+   "delay_s": 0.0,
+   "false_alarms_per_hour": 0.4218181818181818,
+   "alarm_seconds_outside_attack_frac": 0.00011523809523809524
+  },
+  {
+   "factor": 1.5,
+   "h": 5.0,
+   "alpha": 0.01,
+   "detected": 1.0,
+   "delay_s": 0.0,
+   "false_alarms_per_hour": 0.014545454545454545,
+   "alarm_seconds_outside_attack_frac": 3.8095238095238094e-06
+  },
+  {
+   "factor": 1.5,
+   "h": 6.0,
+   "alpha": 0.01,
+   "detected": 0.98,
+   "delay_s": 0.07142857142857142,
+   "false_alarms_per_hour": 0.0,
+   "alarm_seconds_outside_attack_frac": 0.0
+  },
+  {
+   "factor": 2.0,
+   "h": 3.0,
+   "alpha": 0.01,
+   "detected": 1.0,
+   "delay_s": 0.0,
+   "false_alarms_per_hour": 9.905454545454544,
+   "alarm_seconds_outside_attack_frac": 0.002696190476190476
+  },
+  {
+   "factor": 2.0,
+   "h": 4.0,
+   "alpha": 0.01,
+   "detected": 1.0,
+   "delay_s": 0.0,
+   "false_alarms_per_hour": 0.5345454545454547,
+   "alarm_seconds_outside_attack_frac": 0.00014761904761904763
+  },
+  {
+   "factor": 2.0,
+   "h": 5.0,
+   "alpha": 0.01,
+   "detected": 1.0,
+   "delay_s": 0.0,
+   "false_alarms_per_hour": 0.025454545454545455,
+   "alarm_seconds_outside_attack_frac": 6.666666666666667e-06
+  },
+  {
+   "factor": 2.0,
+   "h": 6.0,
+   "alpha": 0.01,
+   "detected": 1.0,
+   "delay_s": 0.0,
+   "false_alarms_per_hour": 0.0,
+   "alarm_seconds_outside_attack_frac": 0.0
+  },
+  {
+   "factor": 1.2,
+   "h": 4.0,
+   "alpha": 0.003,
+   "detected": 0.63,
+   "delay_s": 4.349206349206349,
+   "false_alarms_per_hour": 0.13818181818181816,
+   "alarm_seconds_outside_attack_frac": 3.619047619047619e-05
+  },
+  {
+   "factor": 1.2,
+   "h": 4.0,
+   "alpha": 0.03,
+   "detected": 0.53,
+   "delay_s": 0.5094339622641509,
+   "false_alarms_per_hour": 0.6945454545454547,
+   "alarm_seconds_outside_attack_frac": 0.0001819047619047619
+  }
+ ],
+ "section6": [
+  {
+   "slope_per_s": 0.0,
+   "final_multiplier": 1.0,
+   "caught_by_zscore": 0.32,
+   "delay_zscore_s": 2605.0,
+   "caught_by_guard": 0.0,
+   "delay_guard_s": null,
+   "guard_false_alarm_before_ramp": 0.0
+  },
+  {
+   "slope_per_s": 5e-05,
+   "final_multiplier": 1.18,
+   "caught_by_zscore": 0.32,
+   "delay_zscore_s": 2675.0,
+   "caught_by_guard": 0.0,
+   "delay_guard_s": null,
+   "guard_false_alarm_before_ramp": 0.0
+  },
+  {
+   "slope_per_s": 0.0002,
+   "final_multiplier": 1.7200000000000002,
+   "caught_by_zscore": 0.42,
+   "delay_zscore_s": 1696.857142857143,
+   "caught_by_guard": 1.0,
+   "delay_guard_s": 1200.0,
+   "guard_false_alarm_before_ramp": 0.0
+  },
+  {
+   "slope_per_s": 0.001,
+   "final_multiplier": 4.6,
+   "caught_by_zscore": 0.38,
+   "delay_zscore_s": 1439.5263157894738,
+   "caught_by_guard": 1.0,
+   "delay_guard_s": 300.0,
+   "guard_false_alarm_before_ramp": 0.0
+  },
+  {
+   "slope_per_s": 0.005,
+   "final_multiplier": 19.0,
+   "caught_by_zscore": 0.32,
+   "delay_zscore_s": 721.1875,
+   "caught_by_guard": 1.0,
+   "delay_guard_s": 108.14,
+   "guard_false_alarm_before_ramp": 0.0
+  }
+ ],
+ "section6_theory": {
+  "sigma_pps_at_base": 59.16079783099616,
+  "max_undetected_slope_pps_per_s": 2.390335265898835,
+  "as_fraction_of_base_per_s": 0.002390335265898835
+ }
+}
