@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 7 — Convergence and Bayesian Inference</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg);overflow-x:clip}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+table.wraptext td,table.wraptext th{white-space:normal;min-width:110px}
+/* On narrow screens wide charts and tables scroll inside their box: say so. */
+@media(max-width:760px){.chart::before,.table::before{display:block;font-size:.75rem;color:var(--muted);padding:2px 4px;position:sticky;left:0}.chart::before{content:"← swipe sideways to see the whole chart →"}.table::before{content:"← swipe sideways to see all columns →"}}
+
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}
+@media(max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{display:block;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:var(--teal);box-shadow:0 6px 20px rgba(20,90,80,.10)}
+.card h2{margin:6px 0 8px;font-size:1.3rem}
+.card .go{font-weight:650;color:var(--teal)}
+.card ul{padding-left:18px;margin:10px 0;color:var(--muted);font-size:.93rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow">Statistics · Homework 7</p>
+<h1>Modes of convergence and Bayesian inference</h1>
+<p class="lead">Exercise 1 compares almost-sure, in-probability, mean-square and in-distribution convergence, shows their role in the Law of Large Numbers and the Central Limit Theorem, and explains why √n appears whenever independent contributions add up. Exercise 2 develops conditional probability and Bayes’ theorem as an inferential engine — prior, likelihood, posterior — with interactive examples.</p>
+</div></header>
+<main class="wrap">
+<div class="cards">
+<a class="card" href="HMWK7_ex1.html">
+<span class="tag">Ex. 1</span>
+<h2>Modes of convergence, LLN, CLT and √n</h2>
+<p>Definitions, implications and counterexamples, each backed by a simulation.</p>
+<ul><li>a.s. ⇒ P ⇒ d and L² ⇒ P, with three counterexamples for the converses</li><li>Weak and strong LLN on the same simulated paths; Cauchy as the case with no LLN</li><li>CLT as convergence in distribution only, Berry–Esseen rate, variance additivity and what correlation does to the standard error</li></ul>
+<span class="go">Open exercise 1 →</span>
+</a>
+<a class="card" href="HMWK7_ex2.html">
+<span class="tag">Ex. 2</span>
+<h2>Conditional probability and Bayes’ theorem</h2>
+<p>Prior, likelihood and posterior, and how they drive statistical conclusions.</p>
+<ul><li>Intrusion alert: base rates, odds form, natural frequencies</li><li>Exploit success rate with Beta priors: sensitivity to the prior, sequential updating, credible vs confidence intervals</li><li>Normal mean, Bernstein–von Mises, and why a p-value is not P(H₀ | data)</li></ul>
+<span class="go">Open exercise 2 →</span>
+</a>
+</div>
+<div class="panel">
+<h3>The thread connecting the two exercises</h3>
+<p>Both exercises are about how evidence accumulates. In Exercise 1, independence makes variances add, so the uncertainty of an average shrinks like σ/√n and the sample mean converges to μ; in Exercise 2, in the Normal model with known variance σ² each conditionally independent observation adds the same precision 1/σ² to the posterior, whose standard deviation therefore shrinks like σ/√n; more generally, for a correctly specified regular model, a true parameter in the interior and a prior positive near it, the posterior also concentrates at rate 1/√n and the prior stops mattering (Bernstein–von Mises). The frequentist limit theorems and the Bayesian update describe the same phenomenon from two points of view.</p>
+<p class="note">Previous homeworks: <a href="HMWK6.html">HMWK 6</a> (independence and the χ² test) · <a href="HMWK3.html">HMWK 3</a> (LLN and CLT for penetration scores).</p>
+</div>
+<div class="panel">
+<h3>How to read and check the pages</h3>
+<ul>
+<li>Everything runs in the browser: no libraries, no network requests; simulations use fixed seeds and can be re-run with other settings.</li>
+<li>All numerical results are computed when the page opens; the only typed-in constants are published ones (Berry–Esseen constant, reference values in the self-tests).</li>
+<li>Each page ends with self-tests that compare formulas with independent computations (simulation, numerical integration, exact enumeration).</li>
+</ul>
+</div>
+</main>
+<footer><div class="wrap">Ludovico Toto · Statistics · MSc Cybersecurity, Sapienza University of Rome · 2026/2027 · <a href="./">All homeworks</a><br>Prepared with AI assistance; numerical results are reproduced by the self-tests on each page.</div></footer>
+</body>
+</html>

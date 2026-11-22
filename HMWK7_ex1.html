@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 7 · Ex. 1 — Modes of Convergence</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg);overflow-x:clip}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+table.wraptext td,table.wraptext th{white-space:normal;min-width:110px}
+/* On narrow screens wide charts and tables scroll inside their box: say so. */
+@media(max-width:760px){.chart::before,.table::before{display:block;font-size:.75rem;color:var(--muted);padding:2px 4px;position:sticky;left:0}.chart::before{content:"← swipe sideways to see the whole chart →"}.table::before{content:"← swipe sideways to see all columns →"}}
+
+.diagram svg{display:block;width:100%;max-width:760px;height:auto;margin:auto}
+@media(min-width:761px){.grid2 .chart svg{min-width:0}}
+.guide ol{margin:6px 0 0;padding-left:20px}
+details.adv{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fbfcfc}
+details.adv[open] summary{margin-bottom:8px}
+.lbl-mc{color:#147d71;font-weight:600}.lbl-th{color:#7353a8;font-weight:600}.lbl-ub{color:#ae7016;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow"><a href="HMWK7.html">HMWK 7</a> · Exercise 1</p>
+<h1>Modes of convergence, the LLN, the CLT and the √n</h1>
+<p class="lead">Four ways in which a sequence of random variables can converge — almost surely, in probability, in mean square and in distribution — how they are related, which one each limit theorem uses, and why the factor √n appears whenever independent contributions are added up. The claims are proved or referenced; the simulations in the page illustrate them.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#defs">01 · Definitions</a><a href="#relations">02 · Relations</a><a href="#lln">03 · LLN</a><a href="#clt">04 · CLT</a><a href="#sqrtn">05 · Why √n</a><a href="#other">06 · Other results</a><a href="#conclusions">07 · Conclusions</a><a href="#tests">08 · Tests</a><a href="HMWK7_ex2.html">Ex. 2 →</a>
+</div></nav>
+<main class="wrap">
+
+<div class="panel guide noPrint">
+<h3>How to use this page</h3>
+<ol>
+<li>Sections 01–02 give the definitions, the implications between modes and three counterexamples (each with a small simulation).</li>
+<li>Sections 03–05 contain simulations you can re-run with other settings (each runs in batches, with a progress indicator). Numbers are labelled <span class="lbl-mc">Monte Carlo</span> (estimated from simulated paths), <span class="lbl-th">theory</span> (exact value) or <span class="lbl-ub">upper bound</span>.</li>
+<li>Simulations use finite n and finite horizons: they <em>illustrate</em> the theorems, they do not prove them. Proofs and advanced remarks are in the collapsible “Details” boxes.</li>
+</ol>
+</div>
+
+<section id="defs">
+<h2><small>01</small>Four modes of convergence</h2>
+<div class="panel">
+<p>X<sub>1</sub>, X<sub>2</sub>, … and X are random variables on the same probability space (Ω, 𝓕, P); each ω ∈ Ω is one possible “world”, and X<sub>n</sub>(ω) is the value in that world. The modes differ in <b>what</b> is required to get close to the limit.</p>
+<div class="table"><table class="wraptext"><thead><tr><th>Mode</th><th style="text-align:left">Definition</th><th style="text-align:left">What it says</th></tr></thead><tbody>
+<tr><td>Almost surely (a.s.)</td><td style="text-align:left">P({ω : X<sub>n</sub>(ω) → X(ω)}) = 1</td><td style="text-align:left">Along almost every single path the numbers X<sub>n</sub>(ω) converge, as ordinary sequences. Equivalent: P(sup<sub>k≥n</sub> |X<sub>k</sub> − X| &gt; ε) → 0 for every ε — the path eventually enters the ε-band and <em>stays inside it forever</em>.</td></tr>
+<tr><td>In probability (→<sup>P</sup>)</td><td style="text-align:left">P(|X<sub>n</sub> − X| &gt; ε) → 0 for every ε &gt; 0</td><td style="text-align:left">At each <em>fixed</em> large n, a large deviation is unlikely; but a given path may still make rare excursions infinitely often.</td></tr>
+<tr><td>Mean square (L²)</td><td style="text-align:left">E[(X<sub>n</sub> − X)²] → 0</td><td style="text-align:left">The average squared error vanishes. It controls the size of deviations, including rare large ones; it needs finite second moments. (L<sup>p</sup>: E|X<sub>n</sub> − X|<sup>p</sup> → 0.)</td></tr>
+<tr><td>In distribution (→<sup>d</sup>)</td><td style="text-align:left">F<sub>n</sub>(x) → F(x) at every x where F is continuous</td><td style="text-align:left">Only the <em>laws</em> converge: histograms look alike. X<sub>n</sub> and X need not even be defined on the same space, and nothing is said about X<sub>n</sub>(ω) being close to X(ω).</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="relations">
+<h2><small>02</small>How the modes are related — with counterexamples</h2>
+<div class="panel diagram" id="diagram"></div>
+<details class="adv"><summary>Details: proofs of the arrows and partial converses</summary>
+<p>L² ⇒ P by Chebyshev–Markov: P(|X<sub>n</sub> − X| &gt; ε) ≤ E[(X<sub>n</sub> − X)²]/ε². a.s. ⇒ P because P(|X<sub>n</sub> − X| &gt; ε) ≤ P(sup<sub>k≥n</sub> |X<sub>k</sub> − X| &gt; ε) → 0. P ⇒ d because, for every ε, F(x − ε) − P(|X<sub>n</sub> − X| &gt; ε) ≤ F<sub>n</sub>(x) ≤ F(x + ε) + P(|X<sub>n</sub> − X| &gt; ε). If the limit is a <b>constant</b> c, convergence in distribution implies convergence in probability (so a LLN can be stated either way). Partial converses: convergence in probability implies a.s. convergence along a subsequence; convergence in probability plus uniform integrability implies L¹ convergence.</p>
+</details>
+<div class="panel"><h3>A · In probability and L², not a.s.</h3><p class="note">Independent X<sub>n</sub> ~ Bernoulli(1/n), limit 0. P(X<sub>n</sub> = 1) = 1/n → 0 and E[X<sub>n</sub>²] = 1/n → 0, but Σ 1/n = ∞ so, by the second Borel–Cantelli lemma (which needs the independence), X<sub>n</sub> = 1 infinitely often on almost every path.</p><div id="ceA"><p class="note">Simulating…</p></div></div>
+<div class="panel"><h3>B · Almost surely, not in L²</h3><p class="note">U ~ Uniform(0, 1) drawn once per path, X<sub>n</sub> = n · 1{U ≤ 1/n}. On each path X<sub>n</sub> = 0 as soon as n &gt; 1/U, so X<sub>n</sub> → 0 a.s.; yet E[X<sub>n</sub>²] = n → ∞ (and E[X<sub>n</sub>] = 1 for all n): rare but huge values.</p><div id="ceB"><p class="note">Simulating…</p></div></div>
+<div class="panel"><h3>C · In distribution, not in probability</h3><p class="note">Z ~ N(0, 1), X<sub>n</sub> = (−1)<sup>n</sup> Z. Every X<sub>n</sub> is N(0, 1), so X<sub>n</sub> →<sup>d</sup> Z trivially; but for odd n, |X<sub>n</sub> − Z| = 2|Z|, so P(|X<sub>n</sub> − Z| &gt; ε) does not go to 0.</p><div id="ceC"><p class="note">Simulating…</p></div></div>
+</section>
+
+<section id="lln">
+<h2><small>03</small>Law of Large Numbers: in probability, in L² and almost surely</h2>
+<div class="panel">
+<p>For i.i.d. X<sub>i</sub> with finite mean μ, the sample mean X̄<sub>n</sub> = S<sub>n</sub>/n converges to μ:</p>
+<div class="math boxed"><b>Weak LLN:</b> X̄<sub>n</sub> →<sup>P</sup> μ &nbsp;&nbsp; <b>(L² version:</b> E[(X̄<sub>n</sub> − μ)²] = σ²/n → 0 if σ² &lt; ∞) &nbsp;&nbsp; <b>Strong LLN:</b> X̄<sub>n</sub> → μ a.s. ⇔ E|X<sub>1</sub>| &lt; ∞</div>
+<p class="note">With finite variance the weak law is one line: L² convergence plus Chebyshev, P(|X̄<sub>n</sub> − μ| &gt; ε) ≤ σ²/(nε²). Khinchin’s weak law needs only E|X| &lt; ∞, and so does Kolmogorov’s strong law (Etemadi: pairwise independence suffices). The strong law is what justifies Monte Carlo and frequentist probability on a <em>single</em> long run.</p>
+<div class="controls noPrint"><label>Distribution<select id="llnDist"><option value="bern">Bernoulli(0.3)</option><option value="exp">Exponential(1)</option><option value="cauchy">Cauchy (location 0, no mean)</option></select></label><label>ε<select id="eps"><option>0.02</option><option selected>0.05</option><option>0.1</option></select></label><label>Paths m<select id="llnM"><option>500</option><option selected>1000</option><option>2000</option></select></label><button id="llnRun">Simulate</button></div>
+<p class="note" id="llnStatus" aria-live="polite"></p>
+<div id="llnChart"></div>
+<div id="llnTable"></div>
+<p class="note" id="llnNote"></p>
+</div>
+</section>
+
+<section id="clt">
+<h2><small>04</small>Central Limit Theorem: convergence in distribution only</h2>
+<div class="panel">
+<div class="math boxed">Z<sub>n</sub> = (S<sub>n</sub> − nμ)/(σ√n) = √n (X̄<sub>n</sub> − μ)/σ &nbsp;→<sup>d</sup>&nbsp; N(0, 1) &nbsp;&nbsp; for i.i.d. X<sub>i</sub> with 0 &lt; σ² &lt; ∞</div>
+<p class="note">The sum must be <b>centred</b>: S<sub>n</sub> − nμ. Without centring, S<sub>n</sub>/√n has mean √n·μ, which diverges when μ ≠ 0. The CLT says P(Z<sub>n</sub> ≤ z) → Φ(z) for every z; it says nothing about Z<sub>n</sub>(ω) settling down on a path. The <b>Berry–Esseen theorem</b> adds a rate when the third absolute moment ρ = E|X − μ|³ is <b>finite</b>: sup<sub>z</sub> |P(Z<sub>n</sub> ≤ z) − Φ(z)| ≤ C ρ/(σ³√n), with C ≤ 0.4748 (<a href="https://arxiv.org/abs/1111.6554">Shevtsova, 2011</a>).</p>
+<details class="adv"><summary>Details: why Z<sub>n</sub> does not converge in probability</summary>
+<p>Split the first 4n observations into the first n and the next 3n. With W<sub>n</sub> = (X<sub>n+1</sub> + … + X<sub>4n</sub> − 3nμ)/(σ√(3n)), which is independent of Z<sub>n</sub>,</p>
+<div class="math">Z<sub>4n</sub> = (√n Z<sub>n</sub> + √(3n) W<sub>n</sub>)/√(4n) = Z<sub>n</sub>/2 + (√3/2) W<sub>n</sub> &nbsp;⇒&nbsp; Z<sub>4n</sub> − Z<sub>n</sub> = −Z<sub>n</sub>/2 + (√3/2) W<sub>n</sub></div>
+<p>By the CLT, Z<sub>n</sub> →<sup>d</sup> N(0, 1) and W<sub>n</sub> →<sup>d</sup> N(0, 1); being independent, (Z<sub>n</sub>, W<sub>n</sub>) converges jointly to two independent N(0, 1), so Z<sub>4n</sub> − Z<sub>n</sub> →<sup>d</sup> N(0, 1/4 + 3/4) = N(0, 1). Hence P(|Z<sub>4n</sub> − Z<sub>n</sub>| &gt; ε) → 2(1 − Φ(ε)) &gt; 0. If Z<sub>n</sub> →<sup>P</sup> Z for some Z, the subsequence Z<sub>4n</sub> would also converge to Z in probability and Z<sub>4n</sub> − Z<sub>n</sub> →<sup>P</sup> 0 — a contradiction. The argument uses the structure of standardised sums of independent terms; it is <em>not</em> a property of every sequence converging in distribution (a constant sequence X<sub>n</sub> = X converges in every mode).</p>
+</details>
+<div class="controls noPrint"><label>Distribution<select id="cltDist"><option value="bern">Bernoulli(0.3)</option><option value="exp" selected>Exponential(1)</option><option value="unif">Uniform(0, 1)</option></select></label><label>n for the histogram<select id="cltN"><option>1</option><option>4</option><option selected>16</option><option>64</option><option>256</option><option>1024</option></select></label><button id="cltRun">Simulate (20 000 paths)</button></div>
+<p class="note" id="cltStatus" aria-live="polite"></p>
+<div class="grid2"><div id="cltHist"></div><div id="cltKS"></div></div>
+<div id="cltTable"></div>
+</div>
+</section>
+
+<section id="sqrtn">
+<h2><small>05</small>Why √n: additivity of variance and the role of independence</h2>
+<div class="panel">
+<p>For any random variables with finite variances, Var(S<sub>n</sub>) = Σ<sub>i</sub> Var(X<sub>i</sub>) + 2 Σ<sub>i&lt;j</sub> Cov(X<sub>i</sub>, X<sub>j</sub>). When the X<sub>i</sub> are <b>uncorrelated</b> (in particular, independent) with common variance σ², all covariances vanish and variances <b>add</b>:</p>
+<div class="math boxed">Var(S<sub>n</sub>) = nσ² &nbsp;⇒&nbsp; SD(S<sub>n</sub> − nμ) = σ√n, &nbsp; SD(X̄<sub>n</sub>) = σ/√n, &nbsp; Var((S<sub>n</sub> − nμ)/√n) = σ²</div>
+<p>Means add linearly (E[S<sub>n</sub>] = nμ) while random fluctuations add only “in quadrature” — independent errors partly cancel. So the centred sum divided by n has vanishing variance (LLN), the centred sum itself has growing variance, and only (S<sub>n</sub> − nμ)/√n keeps a stable, non-degenerate spread. This explains why √n is the <b>right scale</b> on which a limit law can exist; it does not by itself prove that the limit is normal — that is the content of the CLT, and the rate needs Berry–Esseen. In inference the same computation gives the <b>standard error</b> σ/√n: confidence intervals shrink like 1/√n, so halving their width needs four times the data.</p>
+<div class="controls noPrint"><label>Correlation between consecutive observations ρ (AR(1) model)<select id="rho"><option value="-0.5">−0.5</option><option value="0" selected>0 (independent)</option><option value="0.5">0.5</option><option value="0.8">0.8</option><option value="0.95">0.95</option></select></label><button id="rhoRun">Simulate (2000 series)</button></div>
+<p class="note" id="rhoStatus" aria-live="polite"></p>
+<div class="grid2"><div id="sqrtChart"></div><div id="covChart"></div></div>
+<div id="sqrtTable"></div>
+<p class="note">Model: X<sub>t</sub> = ρX<sub>t−1</sub> + √(1 − ρ²) ε<sub>t</sub>, ε<sub>t</sub> i.i.d. N(0, 1), stationary with mean μ = 0 and variance 1 (so here S<sub>n</sub> is already centred). Exact variance of the mean: Var(X̄<sub>n</sub>) = (1/n²)[n + 2 Σ<sub>k=1</sub><sup>n−1</sup> (n − k) ρ<sup>k</sup>] ≈ (1/n)(1 + ρ)/(1 − ρ). The 1/√n rate survives because the correlations decay geometrically, but the constant changes and the <b>effective sample size</b> is n(1 − ρ)/(1 + ρ). With <b>positive</b> correlation the naive standard error s/√n (which assumes independence) is too small and “95%” intervals cover μ less often than 95%; with <b>negative</b> correlation it is too large and they cover more often.</p>
+<details class="adv"><summary>Details: is independence necessary for a LLN?</summary><p>No. If X<sub>i</sub> = X<sub>1</sub> for all i, then Var(X̄<sub>n</sub>) = σ² never decreases and the mean does not concentrate — some restriction on dependence is needed. But independence is only one such restriction: the L² argument works whenever Var(X̄<sub>n</sub>) = (1/n²) Σ<sub>i,j</sub> Cov(X<sub>i</sub>, X<sub>j</sub>) → 0 (for instance uncorrelated variables, or covariances that decay with the lag as in this AR(1) model), and the ergodic theorem gives an almost-sure LLN for stationary ergodic sequences. Weak dependence changes the constants (and the CLT variance becomes σ² + 2Σ<sub>k</sub> Cov(X<sub>0</sub>, X<sub>k</sub>)), not necessarily the rate.</p></details>
+</div>
+</section>
+
+<section id="other">
+<h2><small>06</small>Summary and other results that rely on these modes</h2>
+<div class="panel">
+<div class="table"><table class="wraptext"><thead><tr><th>Mode</th><th>Implies</th><th style="text-align:left">Limit theorems</th><th style="text-align:left">Use in statistics</th></tr></thead><tbody>
+<tr><td>Almost sure</td><td>in probability</td><td style="text-align:left">Strong LLN; Glivenko–Cantelli (the empirical CDF converges uniformly a.s.); ergodic theorem</td><td style="text-align:left">Strong consistency; validity of one long simulation run (Monte Carlo, MCMC)</td></tr>
+<tr><td>Mean square (L²)</td><td>in probability (and L¹)</td><td style="text-align:left">L² LLN: E(X̄<sub>n</sub> − μ)² = σ²/n</td><td style="text-align:left">Mean squared error = variance + bias²; an estimator with MSE → 0 is consistent</td></tr>
+<tr><td>In probability</td><td>in distribution</td><td style="text-align:left">Weak LLN; Slutsky’s theorem (if Y<sub>n</sub> →<sup>d</sup> Y and A<sub>n</sub> →<sup>P</sup> a then A<sub>n</sub>Y<sub>n</sub> →<sup>d</sup> aY); continuous mapping</td><td style="text-align:left">(Weak) consistency of estimators: θ̂<sub>n</sub> →<sup>P</sup> θ</td></tr>
+<tr><td>In distribution</td><td>in probability only if the limit is constant</td><td style="text-align:left">CLT; delta method: √n(g(θ̂) − g(θ)) →<sup>d</sup> N(0, g′(θ)² σ²); Bernstein–von Mises (under regularity conditions, see <a href="HMWK7_ex2.html#beta">Ex. 2</a>)</td><td style="text-align:left">Approximate confidence intervals, z- and t-tests, χ² tests (HMWK 6), asymptotic normality of maximum-likelihood estimators</td></tr>
+</tbody></table></div>
+<p class="note">Typical combination: the CLT gives √n(X̄ − μ)/σ →<sup>d</sup> N(0, 1); the LLN gives s →<sup>P</sup> σ; Slutsky then gives √n(X̄ − μ)/s →<sup>d</sup> N(0, 1), which is why the usual interval X̄ ± 1.96 s/√n is asymptotically valid with an <em>estimated</em> σ (for i.i.d. data).</p>
+</div>
+</section>
+
+<section id="conclusions">
+<h2><small>07</small>Conclusions</h2>
+<div class="callout" id="auto">Simulations running…</div>
+<div class="panel">
+<p><b>Different questions, different modes.</b> Almost-sure convergence is a statement about individual paths, convergence in probability about one large n at a time, L² about average squared error, and convergence in distribution only about distribution functions. a.s. and L² each imply convergence in probability, which implies convergence in distribution; none of the converses holds in general (counterexamples A, B, C).</p>
+<p><b>LLN and CLT.</b> The LLN states that X̄<sub>n</sub> converges to a <em>constant</em> μ — in probability and in L² (weak law, finite variance) and almost surely (strong law, finite mean). The CLT describes the centred fluctuations magnified by √n; for standardised sums of i.i.d. terms they converge only in distribution, to N(0, 1). Without a finite mean (Cauchy) the sample mean has the same Cauchy law for every n: it converges in distribution trivially, but never concentrates around a constant.</p>
+<p><b>√n.</b> Uncorrelated terms make variances add, so the spread of a centred sum grows like √n while its mean grows like n. This fixes the scale of the standard error σ/√n and of the CLT; the normal shape and the 1/√n Berry–Esseen rate need the theorems themselves. When observations are correlated the variance no longer adds term by term: positive correlation makes naive inference overconfident, negative correlation makes it conservative.</p>
+</div>
+</section>
+
+<section id="tests">
+<h2><small>08</small>Self-tests</h2>
+<div class="panel"><div class="controls noPrint" style="margin-bottom:10px"><button id="testRun" disabled>Run self-tests</button></div><div id="testOut" role="status">Not run yet. The tests run their own simulations (a few million random draws, a few seconds); the button becomes available when the page’s first simulations have finished.</div>
+<details class="noPrint"><summary>Inspect the core functions</summary><pre id="source"></pre></details></div>
+</section>
+</main>
+<footer><div class="wrap">Ludovico Toto · Statistics · HMWK 7, Ex. 1 · <a href="HMWK7.html">HMWK 7 overview</a> · <a href="HMWK7_ex2.html">Ex. 2 — Bayes</a><br>Sources: P. Billingsley, <i>Probability and Measure</i> (modes of convergence, Borel–Cantelli, LLN, CLT); <a href="https://en.wikipedia.org/wiki/Convergence_of_random_variables">Convergence of random variables</a> (overview and counterexamples); <a href="https://arxiv.org/abs/1111.6554">I. Shevtsova (2011), Berry–Esseen constant 0.4748</a>; <a href="https://en.wikipedia.org/wiki/Berry%E2%80%93Esseen_theorem">Berry–Esseen theorem</a>. Plain HTML/CSS/JavaScript, no external libraries, no network requests; simulations use fixed seeds and run in the browser. Prepared with AI assistance; computed values are checked by the self-tests, which do not replace the proofs.</div></footer>
+
+<script>
+'use strict';
+// ---------- Shared helpers: formatting and small SVG charts (no libraries) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Up to `sig` significant digits; exponent notation for extreme magnitudes.
+const fmt = (x, sig = 6) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : !Number.isFinite(x) ? 'N/A' : x === 0 ? '0' : (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4) ? x.toExponential(Math.max(1, sig - 3)) : Number(x.toPrecision(sig)).toLocaleString('en-US', {maximumFractionDigits: 15});
+const fmtErr = x => !Number.isFinite(x) ? (Number.isNaN(x) ? 'N/A' : '∞') : x === 0 ? '0' : x.toExponential(1);
+const errClass = (e, tol = 1e-6) => !Number.isFinite(e) ? 'bad' : e <= tol ? 'ok' : e <= 1e-2 ? 'mid' : 'bad';
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = []; for (let t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(Math.abs(t) < step * 1e-9 ? 0 : t);
+  return out;
+}
+function logTicks(lo, hi) {
+  const out = [], dec = Math.log10(hi / lo), every = dec > 12 ? 4 : dec > 7 ? 2 : 1;
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) {
+    if (dec > 2.5) { if (e % every === 0 && 10 ** e >= lo * 0.999 && 10 ** e <= hi * 1.001) out.push(10 ** e); continue; }
+    for (const k of [1, 2, 5]) { const v = k * 10 ** e; if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v); }
+  }
+  return out;
+}
+// Keeps sign and mantissa: 2e-5 stays 2e-5, −5e-5 stays −5e-5.
+const tickLabel = v => v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(Math.abs(v / 10 ** Math.floor(Math.log10(Math.abs(v))) - Math.round(v / 10 ** Math.floor(Math.log10(Math.abs(v))))) < 1e-9 ? 0 : 1).replace('e+', 'e') : fmt(v, 3);
+// series: [{name, color, dash, points:[[x,y],…]}]; points with non-positive y are skipped on a log y axis.
+function lineChart(series, {title, xLabel, yLabel, logX = false, logY = false, height = 300, yFloor = 1e-17}) {
+  const W = 900, H = height, L = 66, R = 18, T = 26, B = 42;
+  const ok = p => Number.isFinite(p[0]) && Number.isFinite(p[1]) && (!logY || p[1] > 0) && (!logX || p[0] > 0);
+  const clean = series.map(s => ({...s, points: (s.points || []).map(p => logY && p[1] === 0 ? [p[0], yFloor] : p).filter(ok)}));
+  const pts = clean.flatMap(s => s.points);
+  if (!pts.length) return '<p class="note">No finite values to plot.</p>';
+  let xmin = Math.min(...pts.map(p => p[0])), xmax = Math.max(...pts.map(p => p[0])), ymin = Math.min(...pts.map(p => p[1])), ymax = Math.max(...pts.map(p => p[1]));
+  if (logY) { ymin /= 2; ymax *= 2; } else { const pad = (ymax - ymin || Math.abs(ymax) || 1) * 0.08; ymin -= pad; ymax += pad; }
+  if (xmax === xmin) { xmax = xmin * (logX ? 10 : 1) + (logX ? 0 : 1); }
+  const fx = v => logX ? Math.log10(v) : v, fy = v => logY ? Math.log10(v) : v;
+  const X = v => L + (fx(v) - fx(xmin)) / (fx(xmax) - fx(xmin)) * (W - L - R), Y = v => T + (fy(ymax) - fy(v)) / (fy(ymax) - fy(ymin)) * (H - T - B);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><title>' + esc(title) + '</title>';
+  for (const t of (logY ? logTicks(ymin, ymax) : niceTicks(ymin, ymax))) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 7) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of (logX ? logTicks(xmin, xmax) : niceTicks(xmin, xmax, 8))) s += '<text x="' + X(t) + '" y="' + (H - B + 17) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + L + '" y="14" font-size="11" fill="#526575">' + esc(yLabel) + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">' + esc(xLabel) + '</text>';
+  for (const se of clean) {
+    if (!se.points.length) continue;
+    s += '<polyline fill="none" stroke="' + se.color + '" stroke-width="2" ' + (se.dash ? 'stroke-dasharray="6 4"' : '') + ' points="' + se.points.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ') + '"/>';
+    if (!se.dash && se.points.length <= 40) for (const q of se.points) s += '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="2.8" fill="' + se.color + '"><title>' + esc(se.name) + ': (' + fmt(q[0], 4) + ', ' + fmt(q[1], 4) + ')</title></circle>';
+  }
+  const legend = '<div class="legend">' + clean.map(se => '<span class="' + (se.dash ? 'dash' : '') + '" style="--c:' + se.color + '">' + esc(se.name) + '</span>').join('') + '</div>';
+  return legend + '<div class="chart">' + s + '</svg></div>';
+}
+// Least-squares slope of log10(err) against log10(N): the empirical order of convergence is −slope.
+function logSlope(points) {
+  const p = points.filter(q => q[1] > 1e-14 && Number.isFinite(q[1]) && q[0] > 0).map(q => [Math.log10(q[0]), Math.log10(q[1])]);
+  if (p.length < 3) return NaN;
+  const n = p.length, mx = p.reduce((a, q) => a + q[0], 0) / n, my = p.reduce((a, q) => a + q[1], 0) / n;
+  let sxy = 0, sxx = 0; for (const q of p) { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) ** 2; }
+  return sxy / sxx;
+}
+function runChecks(target, list) {
+  const out = list.map(([name, fn]) => { let ok = false, msg = ''; try { ok = !!fn(); } catch (e) { msg = ' (' + e.message + ')'; } return [ok, name + msg]; });
+  const pass = out.filter(r => r[0]).length;
+  $(target).innerHTML = '<pre>' + out.map(r => (r[0] ? 'PASS — ' : 'FAIL — ') + esc(r[1])).join('\n') + '\n\n' + pass + ' passed, ' + (out.length - pass) + ' failed.</pre>';
+}
+
+
+// ---------- Random numbers ----------
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gaussian(rng) { let u = 0; while (u === 0) u = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng()); } // Box–Muller
+// Distributions: sampler, centre (mean, or location for Cauchy), variance, third absolute central moment ρ.
+const DISTS = {
+  bern: {name: 'Bernoulli(0.3)', draw: r => r() < 0.3 ? 1 : 0, centre: 0.3, hasMean: true, v: 0.21, rho: 0.3 * 0.7 * (0.09 + 0.49)},
+  exp: {name: 'Exponential(1)', draw: r => -Math.log(1 - r()), centre: 1, hasMean: true, v: 1, rho: 12 / Math.E - 2},
+  unif: {name: 'Uniform(0, 1)', draw: r => r(), centre: 0.5, hasMean: true, v: 1 / 12, rho: 1 / 32},
+  cauchy: {name: 'Cauchy (location 0)', draw: r => Math.tan(Math.PI * (r() - 0.5)), centre: 0, hasMean: false, v: NaN, rho: NaN} // no mean, no variance
+};
+// Standard normal CDF: Φ(z) = ½ erfc(−z/√2), series for small |x|, continued fraction for the tail (as in HMWK 5).
+function Phi(z) {
+  const x = Math.abs(z) / Math.SQRT2; let tail;
+  if (x < 1.5) { let t = x, s = x, n = 0; while (t > 1e-17 * s && n < 200) { t *= 2 * x * x / (2 * n + 3); s += t; n++; } tail = 0.5 * (1 - 2 / Math.sqrt(Math.PI) * Math.exp(-x * x) * s); }
+  else { let f = x, C = f, D = 0; for (let k = 1; k < 500; k++) { const a = k / 2; D = 1 / (x + a * D); C = x + a / C; const d = C * D; f *= d; if (Math.abs(d - 1) < 1e-16) break; } tail = 0.5 * Math.exp(-z * z / 2) / (Math.sqrt(Math.PI) * f); }
+  return z < 0 ? tail : 1 - tail;
+}
+const BE_C = 0.4748;
+const pct = x => (100 * x).toFixed(1) + '%';
+const sigfmt = (x, d = 3) => !Number.isFinite(x) ? (x > 0 ? '∞' : 'N/A') : x === 0 ? '0' : Math.abs(x) < 1e-3 || Math.abs(x) >= 1e5 ? x.toExponential(2) : x.toPrecision(d);
+const CP = [10, 30, 100, 300, 1000, 3000, 10000];
+
+// ---------- Chunked runner: long simulations run in batches, with progress, one at a time per section ----------
+const JOBS = {};
+function runChunked(name, total, chunk, step, done, statusId, button) {
+  const token = {}; JOBS[name] = token; if (button) $(button).disabled = true;
+  let i = 0;
+  const tick = () => {
+    if (JOBS[name] !== token) return; // superseded
+    const end = Math.min(total, i + chunk); for (; i < end; i++) step(i);
+    if (statusId) $(statusId).textContent = i < total ? 'Simulating… ' + Math.round(100 * i / total) + '%' : '';
+    if (i < total) { setTimeout(tick, 0); return; }
+    JOBS[name] = null; if (button) $(button).disabled = false; done();
+  };
+  setTimeout(tick, 0);
+}
+
+// ---------- Diagram of implications ----------
+function renderDiagram() {
+  const box = (x, y, w, t, sub) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="54" rx="10" fill="#eef8f4" stroke="#147d71" stroke-width="2"/><text x="' + (x + w / 2) + '" y="' + (y + 24) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#1b3041">' + t + '</text><text x="' + (x + w / 2) + '" y="' + (y + 43) + '" text-anchor="middle" font-size="11.5" fill="#526575">' + sub + '</text>';
+  const arrow = (x1, y1, x2, y2, label, dash, lx, ly) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (dash ? '#ae7016' : '#1b3041') + '" stroke-width="2" marker-end="url(#ah' + (dash ? 'd' : '') + ')"' + (dash ? ' stroke-dasharray="6 4"' : '') + '/>' + (label ? '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" font-size="11.5" fill="' + (dash ? '#ae7016' : '#526575') + '">' + label + '</text>' : '');
+  let s = '<svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Implications between modes of convergence"><defs><marker id="ah" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b3041"/></marker><marker id="ahd" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ae7016"/></marker></defs>';
+  s += box(20, 20, 180, 'Almost surely', 'pathwise: strong LLN') + box(20, 190, 180, 'Mean square (L²)', 'E(Xₙ − X)² → 0') + box(300, 105, 180, 'In probability', 'weak LLN, consistency') + box(570, 105, 170, 'In distribution', 'CLT, Slutsky');
+  s += arrow(200, 55, 298, 115, 'always', false, 268, 72) + arrow(200, 205, 298, 148, 'Chebyshev', false, 272, 196) + arrow(480, 125, 568, 125, 'always', false, 524, 116) + arrow(568, 150, 482, 150, 'only if X = constant', true, 525, 170);
+  s += '<text x="110" y="120" text-anchor="middle" font-size="11.5" fill="#b13d4a">no implication</text><text x="110" y="137" text-anchor="middle" font-size="11.5" fill="#b13d4a">either way (A, B)</text><text x="655" y="185" text-anchor="middle" font-size="11.5" fill="#b13d4a">d ⇏ P in general (C)</text>';
+  $('diagram').innerHTML = s + '</svg>';
+}
+
+// ---------- Counterexamples (pure core, used by the page and by the tests) ----------
+// A: last index k ≤ N with X_k = 1 on one path (X_1 = 1 always since P = 1/1).
+function lastOneOnPath(N, rng, hitsAt) { let last = 1; for (let k = 2; k <= N; k++) if (rng() < 1 / k) { last = k; if (hitsAt) { const c = CP.indexOf(k); if (c >= 0) hitsAt[c]++; } } return last; }
+function counterexamples(done) {
+  const N = 10000, m = 2000, rng = mulberry32(11), lastOne = new Int32Array(m), hits = CP.map(() => 0);
+  runChunked('ce', m, 100, j => { lastOne[j] = lastOneOnPath(N, rng, hits); }, () => {
+    let h = '<div class="table"><table><thead><tr><th>n</th><th><span class="lbl-th">theory</span> P(Xₙ = 1) = E[Xₙ²] = 1/n</th><th><span class="lbl-mc">Monte Carlo</span></th><th><span class="lbl-th">theory</span> P(some Xₖ = 1, n ≤ k ≤ ' + N.toLocaleString('en-US') + ')</th><th><span class="lbl-mc">Monte Carlo</span></th></tr></thead><tbody>';
+    CP.slice(0, 5).forEach((n, c) => { const ever = lastOne.filter(l => l >= n).length / m; h += '<tr><td>' + n + '</td><td>' + sigfmt(1 / n) + '</td><td>' + sigfmt(hits[c] / m) + '</td><td>' + pct(1 - (n - 1) / N) + '</td><td>' + pct(ever) + '</td></tr>'; });
+    $('ceA').innerHTML = h + '</tbody></table></div><p class="note">P(no 1 for k = n…N) = Π(1 − 1/k) = (n − 1)/N → 0 as N → ∞: with probability 1 a later 1 always comes. Fixed-n probabilities vanish, path-wise convergence fails. ' + m + ' paths, finite horizon N = ' + N.toLocaleString('en-US') + '.</p>';
+    const U = Float64Array.from({length: 200000}, () => rng());
+    let hb = '<div class="table"><table><thead><tr><th>n</th><th><span class="lbl-th">theory</span> P(Xₙ ≠ 0) = 1/n</th><th><span class="lbl-mc">Monte Carlo</span> fraction of paths already 0 for good</th><th><span class="lbl-th">theory</span> E[Xₙ²] = n</th><th><span class="lbl-mc">Monte Carlo</span> mean of Xₙ²</th></tr></thead><tbody>';
+    for (const n of [10, 100, 1000, 10000]) { let nz = 0, sq = 0; for (const u of U) if (u <= 1 / n) { nz++; sq += n * n; } hb += '<tr><td>' + n + '</td><td>' + sigfmt(1 / n) + '</td><td>' + pct(1 - nz / U.length) + '</td><td>' + n + '</td><td>' + sigfmt(sq / U.length) + '</td></tr>'; }
+    $('ceB').innerHTML = hb + '</tbody></table></div><p class="note">Once n &gt; 1/U the path stays at 0, so here “Xₙ = 0” and “0 from now on” coincide. The sample mean of Xₙ² over 200 000 paths is driven by a handful of huge values: exactly what L² convergence forbids.</p>';
+    const Z = Float64Array.from({length: 100000}, () => gaussian(rng)), far = Z.filter(z => 2 * Math.abs(z) > 0.1).length / Z.length;
+    let ks = 0; const s = [...Z].map(z => -z).sort((a, b) => a - b); s.forEach((v, i) => { ks = Math.max(ks, Math.abs((i + 1) / s.length - Phi(v)), Math.abs(i / s.length - Phi(v))); });
+    $('ceC').innerHTML = '<div class="table"><table><tbody><tr><td><span class="lbl-mc">Monte Carlo</span> KS distance of X<sub>odd</sub> = −Z from N(0,1)</td><td>' + sigfmt(ks) + '</td></tr><tr><td>typical Monte Carlo level ≈ 0.87/√m</td><td>' + sigfmt(0.87 / Math.sqrt(Z.length)) + '</td></tr><tr><td><span class="lbl-mc">Monte Carlo</span> P(|X<sub>n</sub> − Z| &gt; 0.1), n odd</td><td>' + pct(far) + '</td></tr><tr><td><span class="lbl-th">theory</span> P(|Z| &gt; 0.05)</td><td>' + pct(2 * (1 - Phi(0.05))) + '</td></tr></tbody></table></div><p class="note">Same distribution (KS at noise level), yet X<sub>n</sub> and Z are far apart for every odd n: the probability of a deviation stays at about ' + pct(far) + '.</p>';
+    done({lastOne, far});
+  }, null, null);
+}
+
+// ---------- LLN ----------
+let LLN = null;
+// One path: running mean at the checkpoints, last time outside the ε-band, and a thinned trace for plotting.
+function llnPath(D, N, eps, rng, grid) {
+  let s = 0, lastOut = 0, gi = 0; const at = new Float64Array(CP.length), trace = grid ? [] : null;
+  for (let k = 1; k <= N; k++) { s += D.draw(rng); const xb = s / k; if (Math.abs(xb - D.centre) > eps) lastOut = k; const c = CP.indexOf(k); if (c >= 0) at[c] = xb; if (trace && grid[gi] === k) { trace.push([k, xb]); gi++; } }
+  return {at, lastOut, trace};
+}
+function simulateLLN() {
+  const D = DISTS[$('llnDist').value], eps = Number($('eps').value), m = Number($('llnM').value), N = 10000, rng = mulberry32(2026);
+  const grid = []; for (let k = 1; k <= N; k = Math.max(k + 1, Math.round(k * 1.03))) grid.push(k);
+  const at = CP.map(() => new Float64Array(m)), supAfter = CP.map(() => new Uint8Array(m)), paths = [];
+  $('llnChart').innerHTML = ''; $('llnTable').innerHTML = ''; $('llnNote').textContent = '';
+  runChunked('lln', m, 50, j => { const P = llnPath(D, N, eps, rng, j < 20 ? grid : null); CP.forEach((n, c) => { at[c][j] = P.at[c]; supAfter[c][j] = P.lastOut >= n ? 1 : 0; }); if (P.trace) paths.push(P.trace); },
+    () => { LLN = {D, eps, m, N, at, supAfter, paths}; renderLLN(); }, 'llnStatus', 'llnRun');
+}
+function renderLLN() {
+  const {D, eps, m, N, at, supAfter, paths} = LLN, c0 = D.centre, centreName = D.hasMean ? 'μ' : 'location 0';
+  const W = 900, H = 320, L = 60, R = 18, T = 20, B = 40;
+  const lo = D.hasMean ? c0 - 4 * eps : -3, hi = D.hasMean ? c0 + 4 * eps : 3;
+  let clipped = 0; for (const p of paths) for (const q of p) if (q[1] < lo || q[1] > hi) clipped++;
+  const X = k => L + Math.log10(k) / Math.log10(N) * (W - L - R), Y = v => T + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (H - T - B);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Running means">';
+  s += '<rect x="' + L + '" y="' + Y(c0 + eps) + '" width="' + (W - L - R) + '" height="' + (Y(c0 - eps) - Y(c0 + eps)) + '" fill="#147d71" opacity=".12"/><line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(c0) + '" y2="' + Y(c0) + '" stroke="#1b3041" stroke-dasharray="6 4"/>';
+  for (const t of niceTicks(lo, hi, 6)) s += '<text x="' + (L - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + fmt(t, 3) + '</text>';
+  for (const t of [1, 10, 100, 1000, 10000]) s += '<text x="' + X(t) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="11" fill="#526575">' + t + '</text>';
+  paths.forEach((p, j) => s += '<polyline fill="none" stroke="hsla(' + ((j * 137.5 + 160) % 360) + ',50%,40%,.6)" stroke-width="1.2" points="' + p.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ') + '"/>');
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">n (log scale)</text><text x="' + L + '" y="13" font-size="11" fill="#526575">running mean X̄ₙ (20 paths; band ' + centreName + ' ± ε)</text>';
+  $('llnChart').innerHTML = '<div class="chart">' + s + '</svg></div>' + (clipped ? '<p class="note">' + clipped + ' plotted points lie outside the vertical range [' + fmt(lo, 3) + ', ' + fmt(hi, 3) + '] and are drawn on its edge (clipped).</p>' : '');
+  const thP = n => D.hasMean ? NaN : 1 - 2 * Math.atan(eps) / Math.PI; // Cauchy: X̄ₙ ~ Cauchy(0,1) exactly
+  let h = '<div class="table"><table class="wraptext"><thead><tr><th>n</th><th><span class="lbl-mc">Monte Carlo</span> P(|X̄ₙ − ' + (D.hasMean ? 'μ' : '0') + '| &gt; ε)</th><th>' + (D.hasMean ? '<span class="lbl-ub">upper bound</span> Chebyshev σ²/(nε²)' : '<span class="lbl-th">theory</span> P(|Cauchy| &gt; ε), same for every n') + '</th><th><span class="lbl-mc">Monte Carlo</span> P(|X̄ₖ − ' + (D.hasMean ? 'μ' : '0') + '| &gt; ε for some n ≤ k ≤ ' + N.toLocaleString('en-US') + ')</th><th><span class="lbl-mc">Monte Carlo</span> average of (X̄ₙ − ' + (D.hasMean ? 'μ' : '0') + ')²</th><th>' + (D.hasMean ? '<span class="lbl-th">theory</span> E(X̄ₙ − μ)² = σ²/n' : '<span class="lbl-th">theory</span> E(X̄ₙ²)') + '</th></tr></thead><tbody>';
+  CP.forEach((n, c) => {
+    const out = at[c].filter(v => Math.abs(v - c0) > eps).length / m, ever = supAfter[c].reduce((a, b) => a + b, 0) / m, mse = at[c].reduce((a, v) => a + (v - c0) ** 2, 0) / m;
+    h += '<tr><td>' + n.toLocaleString('en-US') + '</td><td>' + pct(out) + '</td><td>' + (D.hasMean ? (D.v / (n * eps * eps) >= 1 ? '≥ 1 (uninformative)' : pct(D.v / (n * eps * eps))) : pct(thP(n))) + '</td><td>' + pct(ever) + '</td><td>' + sigfmt(mse) + '</td><td>' + (D.hasMean ? sigfmt(D.v / n) : 'infinite') + '</td></tr>';
+  });
+  $('llnTable').innerHTML = h + '</tbody></table></div>';
+  const i300 = CP.indexOf(300), outP = at[i300].filter(v => Math.abs(v - c0) > eps).length / m, ever = supAfter[i300].reduce((a, b) => a + b, 0) / m;
+  $('llnNote').innerHTML = D.hasMean ? 'Both Monte Carlo probability columns decrease towards 0, as the weak and the strong law predict; the “for some k ≥ n” column is never smaller (it asks more), and its decrease illustrates almost-sure convergence. With a finite horizon N = 10 000 it only approximates the supremum over all k ≥ n, so the simulation illustrates rather than proves the strong law. The average squared deviation follows σ²/n: L² convergence.' : '<b>Cauchy (location 0, scale 1):</b> there is no mean (E|X| = ∞) and no variance, so neither law applies; 0 is the location (median), not a mean. The average of n independent standard Cauchy variables is again standard Cauchy for <em>every</em> n: X̄ₙ converges in distribution (trivially, to Cauchy(0, 1)) but does not concentrate around any constant, so P(|X̄ₙ| &gt; ε) stays at ' + pct(thP()) + '. The last-but-one column is a finite empirical average of a quantity whose theoretical expectation is infinite: it is dominated by a few extreme values and must not be read as an estimate of a moment.';
+  LLN.summary = {n: 300, outP, ever};
+  renderConclusions();
+}
+
+// ---------- CLT ----------
+let CLT = null;
+const CLT_NS = [1, 4, 16, 64, 256, 1024];
+function cltPath(D, rng, out, j) { const sd = Math.sqrt(D.v); let s = 0, c = 0; for (let k = 1; k <= CLT_NS.at(-1); k++) { s += D.draw(rng); if (k === CLT_NS[c]) { out[c][j] = (s - k * D.centre) / (sd * Math.sqrt(k)); c++; } } }
+function ksToNormal(z) { const s = Float64Array.from(z).sort(); let d = 0; for (let i = 0; i < s.length; i++) { const F = Phi(s[i]); d = Math.max(d, Math.abs((i + 1) / s.length - F), Math.abs(i / s.length - F)); } return d; }
+function simulateCLT() {
+  const key = $('cltDist').value, D = DISTS[key], m = 20000, rng = mulberry32(77), Z = CLT_NS.map(() => new Float64Array(m));
+  runChunked('clt', m, 500, j => cltPath(D, rng, Z, j), () => { CLT = {key, D, m, Z, ks: Z.map(ksToNormal)}; renderCLT(); }, 'cltStatus', 'cltRun');
+}
+function corr(a, b) { const n = a.length; let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; } return sab / Math.sqrt(saa * sbb); }
+function renderCLT() {
+  const {D, m, Z, ks} = CLT, n = Number($('cltN').value), c = CLT_NS.indexOf(n), z = Z[c];
+  const W = 440, H = 260, L = 34, R = 10, T = 14, B = 28, lo = -4, hi = 4, bins = 48, w = (hi - lo) / bins, cnt = new Array(bins).fill(0);
+  let outside = 0; for (const v of z) { if (v >= lo && v < hi) cnt[Math.floor((v - lo) / w)]++; else outside++; }
+  const dens = cnt.map(k => k / (m * w)), ymax = Math.max(0.45, ...dens) * 1.1, X = v => L + (v - lo) / (hi - lo) * (W - L - R), Y = v => T + (ymax - Math.min(v, ymax)) / ymax * (H - T - B);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto" role="img" aria-label="Histogram of Z_n">';
+  dens.forEach((d, i) => s += '<rect x="' + (X(lo + i * w) + 0.4) + '" y="' + Y(d) + '" width="' + (X(w) - X(0) - 0.8) + '" height="' + (Y(0) - Y(d)) + '" fill="#147d71" opacity=".55"/>');
+  const pts = []; for (let i = 0; i <= 160; i++) { const v = lo + (hi - lo) * i / 160; pts.push(X(v).toFixed(1) + ',' + Y(Math.exp(-v * v / 2) / Math.sqrt(2 * Math.PI)).toFixed(1)); }
+  s += '<polyline fill="none" stroke="#ae7016" stroke-width="2.2" points="' + pts.join(' ') + '"/>';
+  for (const t of [-4, -2, 0, 2, 4]) s += '<text x="' + X(t) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#526575">' + t + '</text>';
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#829b9c"/><text x="' + L + '" y="11" font-size="10" fill="#526575">density of Zₙ, n = ' + n + ' (' + D.name + ')</text>';
+  $('cltHist').innerHTML = '<div class="legend"><span style="--c:#147d71">Monte Carlo Zₙ</span><span style="--c:#ae7016">N(0, 1)</span></div>' + s + '</svg>' + (outside ? '<p class="note">' + outside + ' of ' + m.toLocaleString('en-US') + ' values (' + pct(outside / m) + ') lie outside [−4, 4] and are not shown.</p>' : '');
+  const be = CLT_NS.map(k => BE_C * D.rho / (D.v ** 1.5 * Math.sqrt(k)));
+  $('cltKS').innerHTML = lineChart([{name: 'Monte Carlo sup |Fₙ − Φ|', color: '#147d71', points: CLT_NS.map((k, i) => [k, ks[i]])}, {name: 'upper bound (Berry–Esseen)', color: '#b13d4a', dash: true, points: CLT_NS.map((k, i) => [k, be[i]])}, {name: 'Monte Carlo noise ≈ 0.87/√m', color: '#7c8795', dash: true, points: CLT_NS.map(k => [k, 0.87 / Math.sqrt(m)])}], {title: 'Distance to the normal CDF', xLabel: 'n (log)', yLabel: 'KS distance (log)', logX: true, logY: true, height: 280});
+  const c16 = CLT_NS.indexOf(16), c64 = CLT_NS.indexOf(64), r = corr(Z[c16], Z[c64]), diff = Z[c64].map((v, i) => v - Z[c16][i]), gap = diff.filter(v => Math.abs(v) > 0.5).length / m, mean = diff.reduce((a, b) => a + b, 0) / m, vd = diff.reduce((a, v) => a + (v - mean) ** 2, 0) / (m - 1);
+  $('cltTable').innerHTML = '<div class="table"><table><thead><tr><th>n</th>' + CLT_NS.map(k => '<th>' + k + '</th>').join('') + '</tr></thead><tbody><tr><td><span class="lbl-mc">Monte Carlo</span> KS distance to Φ</td>' + ks.map(d => '<td>' + sigfmt(d) + '</td>').join('') + '</tr><tr><td><span class="lbl-ub">upper bound</span> Berry–Esseen (ρ = ' + sigfmt(D.rho) + ', finite)</td>' + be.map(d => '<td>' + (d >= 1 ? '≥ 1' : sigfmt(d)) + '</td>').join('') + '</tr></tbody></table></div><div class="callout"><b>No convergence in probability (illustration of the proof in “Details”):</b> on the same paths, Z<sub>64</sub> − Z<sub>16</sub> has <span class="lbl-mc">Monte Carlo</span> variance ' + vd.toFixed(3) + ' (theory 1 in the limit) and P(|Z<sub>64</sub> − Z<sub>16</sub>| &gt; 0.5) = ' + pct(gap) + ' (<span class="lbl-th">limit</span> 2(1 − Φ(0.5)) = ' + pct(2 * (1 - Phi(0.5))) + '); corr(Z<sub>16</sub>, Z<sub>64</sub>) = ' + r.toFixed(3) + '. Once the KS distance reaches the Monte Carlo noise floor (≈ ' + sigfmt(0.87 / Math.sqrt(m)) + ' with m = ' + m.toLocaleString('en-US') + ') the simulation can no longer resolve it; for Bernoulli Zₙ is discrete, so a jump of order 1/√n always remains.</div>';
+  CLT.summary = {r, gap, vd};
+  renderConclusions();
+}
+
+// ---------- √n and dependence ----------
+const SQ_NS = [10, 30, 100, 300, 1000, 2000];
+function exactVarMean(n, rho) { let s = n, p = 1; for (let k = 1; k < n; k++) { p *= rho; s += 2 * (n - k) * p; } return s / (n * n); }
+// One AR(1) series: sums at the checkpoints and whether the naive 95% interval covers μ = 0.
+function arPath(rho, N, rng, out, j) {
+  const a = Math.sqrt(1 - rho * rho); let x = gaussian(rng), s = 0, q = 0, c = 0;
+  for (let k = 1; k <= N; k++) { if (k > 1) x = rho * x + a * gaussian(rng); s += x; q += x * x; if (k === SQ_NS[c]) { const xb = s / k, sd = Math.sqrt((q - k * xb * xb) / (k - 1)); out.sums[c][j] = s; if (Math.abs(xb) <= 1.96 * sd / Math.sqrt(k)) out.cover[c]++; c++; } }
+}
+function simulateAR(rho, m, seed) { const rng = mulberry32(seed), out = {sums: SQ_NS.map(() => new Float64Array(m)), cover: SQ_NS.map(() => 0)}; for (let j = 0; j < m; j++) arPath(rho, SQ_NS.at(-1), rng, out, j); return out; } // synchronous version for the tests
+let SQ = null;
+function simulateSqrt() {
+  const rho = Number($('rho').value), m = 2000, rng = mulberry32(5), out = {sums: SQ_NS.map(() => new Float64Array(m)), cover: SQ_NS.map(() => 0)};
+  runChunked('ar', m, 100, j => arPath(rho, SQ_NS.at(-1), rng, out, j), () => { SQ = {rho, m, ...out}; renderSqrt(); }, 'rhoStatus', 'rhoRun');
+}
+const variance = a => { const mu = a.reduce((s, x) => s + x, 0) / a.length; return a.reduce((s, x) => s + (x - mu) ** 2, 0) / (a.length - 1); };
+function renderSqrt() {
+  const {rho, m, sums, cover} = SQ, vS = sums.map(variance), rows = SQ_NS.map((n, c) => ({n, vS: vS[c], vRoot: vS[c] / n, vMean: vS[c] / (n * n), exact: exactVarMean(n, rho), cov: cover[c] / m}));
+  $('sqrtChart').innerHTML = lineChart([{name: 'Var(Sₙ)', color: '#b13d4a', points: rows.map(r => [r.n, r.vS])}, {name: 'Var(Sₙ/√n)', color: '#147d71', points: rows.map(r => [r.n, r.vRoot])}, {name: 'Var(Sₙ/n)', color: '#7353a8', points: rows.map(r => [r.n, r.vMean])}, {name: 'theory Var(Sₙ/n)', color: '#7353a8', dash: true, points: rows.map(r => [r.n, r.exact])}], {title: 'Three normalisations of the centred sum (μ = 0)', xLabel: 'n (log)', yLabel: 'Monte Carlo variance, 2000 series (log)', logX: true, logY: true, height: 280});
+  const lags = Array.from({length: 11}, (_, k) => k);
+  $('covChart').innerHTML = lineChart([{name: 'Corr(Xₜ, Xₜ₊ₖ) = ρᵏ', color: '#ae7016', points: lags.map(k => [k, rho ** k])}], {title: 'Autocorrelation', xLabel: 'lag k', yLabel: 'correlation', height: 280});
+  let h = '<div class="table"><table class="wraptext"><thead><tr><th>n</th><th><span class="lbl-mc">MC</span> Var(Sₙ)</th><th><span class="lbl-mc">MC</span> Var(Sₙ/√n)</th><th><span class="lbl-mc">MC</span> SD(X̄ₙ)</th><th><span class="lbl-th">theory</span> SD(X̄ₙ)</th><th>naive σ/√n</th><th>ratio theory/naive</th><th><span class="lbl-mc">MC</span> coverage of X̄ ± 1.96 s/√n</th></tr></thead><tbody>';
+  for (const r of rows) h += '<tr><td>' + r.n + '</td><td>' + sigfmt(r.vS, 4) + '</td><td>' + sigfmt(r.vRoot, 3) + '</td><td>' + sigfmt(Math.sqrt(r.vMean)) + '</td><td>' + sigfmt(Math.sqrt(r.exact)) + '</td><td>' + sigfmt(1 / Math.sqrt(r.n)) + '</td><td>' + (Math.sqrt(r.exact * r.n)).toFixed(2) + '</td><td class="' + (Math.abs(r.cov - 0.95) < 0.02 ? 'ok' : 'bad') + '">' + pct(r.cov) + '</td></tr>';
+  $('sqrtTable').innerHTML = h + '</tbody></table></div><p class="note">ρ = ' + rho + ': asymptotic factor on the standard error √((1 + ρ)/(1 − ρ)) = ' + Math.sqrt((1 + rho) / (1 - rho)).toFixed(2) + ', effective sample size ≈ n × ' + ((1 - rho) / (1 + rho)).toFixed(3) + '. ' + (rho === 0 ? 'Independent case: Var(Sₙ/√n) stays at σ² = 1 and the naive interval covers about 95% (within Monte Carlo error ≈ ±1%).' : rho > 0 ? '<b>Positive</b> correlation: Var(Sₙ/√n) settles near ' + ((1 + rho) / (1 - rho)).toFixed(2) + ' instead of 1; the naive standard error is too small and the interval under-covers.' : '<b>Negative</b> correlation: errors cancel more than under independence; Var(Sₙ/√n) settles near ' + ((1 + rho) / (1 - rho)).toFixed(2) + ', the naive standard error is too large and the interval over-covers (conservative).') + '</p>';
+  SQ.summary = rows.at(-1);
+  renderConclusions();
+}
+
+function renderConclusions() {
+  const parts = [];
+  if (LLN && LLN.summary) parts.push('LLN (' + LLN.D.name + ', ε = ' + LLN.eps + '): at n = 300 the Monte Carlo fraction of paths outside the band is ' + pct(LLN.summary.outP) + ', and ' + pct(LLN.summary.ever) + ' leave it again at some k between 300 and 10 000.');
+  if (CLT && CLT.summary) parts.push('CLT (' + CLT.D.name + '): Monte Carlo KS distance ' + sigfmt(CLT.ks[0]) + ' at n = 1 and ' + sigfmt(CLT.ks.at(-1)) + ' at n = 1024, while Var(Z₆₄ − Z₁₆) ≈ ' + CLT.summary.vd.toFixed(2) + ' shows that the variables themselves do not settle.');
+  if (SQ && SQ.summary) parts.push('√n (ρ = ' + SQ.rho + '): Monte Carlo Var(S₂₀₀₀/√2000) = ' + sigfmt(SQ.summary.vRoot) + ' and the naive 95% interval covers μ in ' + pct(SQ.summary.cov) + ' of the series.');
+  $('auto').innerHTML = '<b>Computed in this browser (Monte Carlo, fixed seeds).</b> ' + (parts.length ? parts.join(' ') : 'Simulations running…');
+}
+
+// ---------- Self-tests (they use their own small simulations and never change the page settings) ----------
+function tests(ce) {
+  const near = (a, b, t) => Math.abs(a - b) <= t;
+  runChecks('testOut', [
+    ['Φ matches reference values (Φ(1.96) = 0.9750021, Φ(−3) = 0.0013499, Φ(0) = 0.5)', () => near(Phi(1.96), 0.9750021048517795, 1e-12) && near(Phi(-3), 0.0013498980316300946, 1e-15) && Phi(0) === 0.5],
+    ['Exponential(1): E|X − 1|³ = 12/e − 2 (numerical integral)', () => { let s = 0; const h = 1e-4; for (let x = h / 2; x < 60; x += h) s += Math.abs(x - 1) ** 3 * Math.exp(-x) * h; return near(s, 12 / Math.E - 2, 1e-6); }],
+    ['Bernoulli(0.3) and Uniform third absolute moments by enumeration / integration', () => { let u = 0; const h = 1e-5; for (let x = h / 2; x < 1; x += h) u += Math.abs(x - 0.5) ** 3 * h; return near(DISTS.bern.rho, 0.7 * 0.3 ** 3 + 0.3 * 0.7 ** 3, 1e-15) && near(u, 1 / 32, 1e-9); }],
+    ['Samplers have the right mean and variance (200 000 draws, within 5 standard errors)', () => ['bern', 'exp', 'unif'].every(k => { const D = DISTS[k], r = mulberry32(3), n = 200000; let s = 0, q = 0; for (let i = 0; i < n; i++) { const x = D.draw(r); s += x; q += x * x; } const mu = s / n, v = q / n - mu * mu; return near(mu, D.centre, 5 * Math.sqrt(D.v / n)) && near(v, D.v, 0.02 * D.v + 0.002); })],
+    ['Cauchy: the mean of n standard Cauchy draws is standard Cauchy (P(|X̄₁₀₀| > 1) ≈ 1/2)', () => { const r = mulberry32(8), m = 4000; let c = 0; for (let j = 0; j < m; j++) { let s = 0; for (let k = 0; k < 100; k++) s += DISTS.cauchy.draw(r); if (Math.abs(s / 100) > 1) c++; } return near(c / m, 0.5, 4 * Math.sqrt(0.25 / m)) && !DISTS.cauchy.hasMean; }],
+    ['Counterexample A: P(no 1 between n and N) = (n − 1)/N matches the simulated paths', () => { const m = ce.lastOne.length; return [100, 1000].every(n => near(ce.lastOne.filter(l => l >= n).length / m, 1 - (n - 1) / 10000, 4 * Math.sqrt(0.25 / m))); }],
+    ['Counterexample C: P(|Xₙ − Z| > 0.1) for odd n equals P(|Z| > 0.05) (it does not shrink)', () => near(ce.far, 2 * (1 - Phi(0.05)), 0.01)],
+    ['CLT block decomposition: Z₄ₙ − Zₙ has variance ≈ 1 and P(|·| > 0.5) ≈ 2(1 − Φ(0.5)) (own simulation, n = 25)', () => { const r = mulberry32(21), m = 20000, n = 25; let s2 = 0, far = 0; for (let j = 0; j < m; j++) { let a = 0, b = 0; for (let k = 0; k < n; k++) a += DISTS.exp.draw(r) - 1; for (let k = 0; k < 3 * n; k++) b += DISTS.exp.draw(r) - 1; const d = (a + b) / Math.sqrt(4 * n) - a / Math.sqrt(n); s2 += d * d; if (Math.abs(d) > 0.5) far++; } return near(s2 / m, 1, 0.05) && near(far / m, 2 * (1 - Phi(0.5)), 0.03); }],
+    ['AR(1) exact variance of the mean: ρ = 0 gives 1/n; large n gives (1 + ρ)/((1 − ρ)n)', () => near(exactVarMean(50, 0), 1 / 50, 1e-15) && near(exactVarMean(20000, 0.5) * 20000, 3, 0.001)],
+    ['AR(1) exact formula agrees with a brute-force covariance sum (n = 7, ρ = 0.6)', () => { let s = 0; for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) s += 0.6 ** Math.abs(i - j); return near(exactVarMean(7, 0.6), s / 49, 1e-14); }],
+    ['Independent sums: Var(Sₙ/√n) ≈ σ² for all n (own simulation, page settings untouched)', () => { const before = $('rho').value, o = simulateAR(0, 1000, 99), ok = o.sums.every((a, c) => near(variance(a) / SQ_NS[c], 1, 0.13)); return ok && $('rho').value === before; }],
+    ['Negative correlation over-covers, positive under-covers (own simulation, ρ = ±0.5)', () => { const neg = simulateAR(-0.5, 800, 4), pos = simulateAR(0.5, 800, 4); return neg.cover.at(-1) / 800 > 0.97 && pos.cover.at(-1) / 800 < 0.9; }],
+    ['Berry–Esseen bound is respected by the simulated KS distance (up to Monte Carlo noise)', () => CLT.ks.every((d, i) => d <= BE_C * CLT.D.rho / (CLT.D.v ** 1.5 * Math.sqrt(CLT_NS[i])) + 2 / Math.sqrt(CLT.m))],
+    ['Weak-LLN fractions never exceed the “for some k ≥ n” fractions', () => CP.every((n, c) => LLN.at[c].filter(v => Math.abs(v - LLN.D.centre) > LLN.eps).length <= LLN.supAfter[c].reduce((a, b) => a + b, 0))]
+  ]);
+}
+$('source').textContent = [gaussian, Phi, lastOneOnPath, llnPath, cltPath, ksToNormal, exactVarMean, arPath].map(f => f.toString()).join('\n\n');
+
+// ---------- Start ----------
+$('llnRun').onclick = simulateLLN; $('cltRun').onclick = simulateCLT; $('rhoRun').onclick = simulateSqrt;
+$('cltN').onchange = () => { if (CLT) renderCLT(); };
+for (const id of ['llnDist', 'eps', 'llnM']) $(id).onchange = simulateLLN;
+$('cltDist').onchange = simulateCLT; $('rho').onchange = simulateSqrt;
+renderDiagram();
+// First runs one after another; the tests start when all three simulations have finished.
+counterexamples(ce => {
+  simulateLLN();
+  const wait = () => { if (LLN && CLT && SQ) { $('testRun').disabled = false; $('testRun').onclick = () => { $('testRun').disabled = true; $('testOut').textContent = 'Running…'; setTimeout(() => { tests(ce); $('testRun').disabled = false; }, 30); }; } else setTimeout(wait, 50); };
+  simulateCLT(); simulateSqrt(); wait();
+});
+</script>
+</body>
+</html>

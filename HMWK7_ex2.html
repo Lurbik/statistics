@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 7 · Ex. 2 — Bayes' Theorem and Inference</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg);overflow-x:clip}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+table.wraptext td,table.wraptext th{white-space:normal;min-width:110px}
+/* On narrow screens wide charts and tables scroll inside their box: say so. */
+@media(max-width:760px){.chart::before,.table::before{display:block;font-size:.75rem;color:var(--muted);padding:2px 4px;position:sticky;left:0}.chart::before{content:"← swipe sideways to see the whole chart →"}.table::before{content:"← swipe sideways to see all columns →"}}
+
+.tree{overflow-x:auto}
+@media(min-width:761px){.grid2 .chart svg{min-width:0}}
+.guide ol{margin:6px 0 0;padding-left:20px}
+details.adv{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fbfcfc}
+.tree svg{display:block;width:100%;min-width:560px;height:auto}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow"><a href="HMWK7.html">HMWK 7</a> · Exercise 2</p>
+<h1>Conditional probability, Bayes’ theorem and Bayesian inference</h1>
+<p class="lead">Conditional probability as the language of learning from data; Bayes’ theorem as the engine that turns a prior and a likelihood into a posterior; and three worked, interactive examples — an intrusion alert, the success rate of an exploit and the mean of a score — showing how priors and likelihoods shape the conclusions, when the prior matters and when the data overwhelm it.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#cond">01 · Conditional</a><a href="#bayes">02 · Bayes</a><a href="#alert">03 · Alert</a><a href="#beta">04 · Success rate</a><a href="#seq">05 · Sequential</a><a href="#normal">06 · Mean</a><a href="#pvalue">07 · p vs posterior</a><a href="#discussion">08 · Discussion</a><a href="#tests">09 · Tests</a><a href="HMWK7_ex1.html">← Ex. 1</a>
+</div></nav>
+<main class="wrap">
+<div class="panel guide noPrint">
+<h3>How to use this page</h3>
+<ol>
+<li>Sections 01–02 recall conditional probability and the three ingredients of Bayes’ theorem.</li>
+<li>Sections 03–06 are interactive examples: change the prior, the detector rates or the data and watch prior, likelihood and posterior change. Invalid inputs clear the corresponding results instead of leaving old ones on screen.</li>
+<li>Section 07 (collapsible) is an advanced remark on p-values; section 08 discusses advantages and limitations. Self-tests are at the bottom.</li>
+</ol>
+</div>
+
+<section id="cond">
+<h2><small>01</small>Conditional probability</h2>
+<div class="grid2">
+<div class="panel"><h3>In probability theory</h3>
+<div class="math boxed">P(A | B) = P(A ∩ B) / P(B), &nbsp; P(B) &gt; 0</div>
+<p>Conditioning on B restricts the sample space to B and renormalises. Two consequences are used constantly:</p>
+<div class="math">multiplication rule: P(A ∩ B) = P(A | B) P(B)</div><div class="math">total probability: P(B) = Σ<sub>i</sub> P(B | H<sub>i</sub>) P(H<sub>i</sub>)</div>
+<p class="note">for a partition H<sub>1</sub>, H<sub>2</sub>, … of Ω. Independence (HMWK 6) is the special case P(A | B) = P(A). Conditional probability is <b>not symmetric</b>: P(A | B) and P(B | A) can be very different — confusing them is the “prosecutor’s fallacy”.</p></div>
+<div class="panel"><h3>In statistics</h3>
+<p>Data x are modelled by a density or mass function f(x | θ) that depends on an unknown parameter θ. Read as a function of x for fixed θ it is a probability model; read as a function of θ for the observed x it is the <b>likelihood</b> L(θ) = f(x | θ) — not a probability distribution over θ (it need not integrate to 1).</p>
+<p>Frequentist inference conditions on θ: p-values and confidence intervals are probabilities of data-dependent events given θ. Bayesian inference also treats θ as uncertain, gives it a distribution, and <b>conditions on the observed data</b>: the answer is P(θ | x). Moving from P(x | θ) to P(θ | x) is exactly what Bayes’ theorem does.</p></div>
+</div>
+</section>
+
+<section id="bayes">
+<h2><small>02</small>Bayes’ theorem and its three components</h2>
+<div class="panel">
+<div class="math boxed">P(H | D) = P(D | H) · P(H) / P(D), &nbsp; P(D) = Σ<sub>H′</sub> P(D | H′) P(H′) &nbsp;&nbsp;&nbsp; continuous θ: π(θ | x) = f(x | θ) π(θ) / ∫ f(x | θ′) π(θ′) dθ′</div>
+<div class="table"><table class="wraptext"><thead><tr><th>Component</th><th style="text-align:left">What it is</th><th style="text-align:left">Where it comes from</th></tr></thead><tbody>
+<tr><td>Prior P(H), π(θ)</td><td style="text-align:left">Uncertainty about the hypothesis or parameter <em>before</em> seeing the data</td><td style="text-align:left">Base rates, previous studies, expert knowledge, or a deliberately vague (“non-informative”) choice</td></tr>
+<tr><td>Likelihood P(D | H), f(x | θ)</td><td style="text-align:left">How probable the observed data are under each hypothesis / parameter value</td><td style="text-align:left">The statistical model of how data are generated (Binomial, Normal, …)</td></tr>
+<tr><td>Evidence P(D)</td><td style="text-align:left">Normalising constant: average likelihood weighted by the prior</td><td style="text-align:left">Law of total probability; also used to compare models (Bayes factors)</td></tr>
+<tr><td>Posterior P(H | D), π(θ | x)</td><td style="text-align:left">Updated uncertainty <em>after</em> the data: prior reweighted by the likelihood</td><td style="text-align:left">Bayes’ theorem; summarised by posterior mean, mode, credible intervals, P(θ &gt; c | x)</td></tr>
+</tbody></table></div>
+<p><b>Odds form</b> — the clearest view of the update:</p><div class="math">posterior odds = likelihood ratio × prior odds: &nbsp; P(H|D)/P(H̄|D) = [P(D|H)/P(D|H̄)] · [P(H)/P(H̄)]</div><p>The data act only through the likelihood ratio; the prior sets the starting point. Because yesterday’s posterior is today’s prior, updating can be repeated as data arrive, and with conditionally independent data the order does not matter. This is why Bayes’ theorem works as an <b>inferential engine</b>: one rule turns any model plus any prior into a coherent, updatable statement of uncertainty.</p>
+</div>
+</section>
+
+<section id="alert">
+<h2><small>03</small>Example A — an intrusion alert and the base rate</h2>
+<div class="panel">
+<p>A detector raises an alert. It catches attacks with sensitivity P(alert | attack) and wrongly fires on benign events with false-positive rate P(alert | benign). Only a small fraction of events — the <b>prior</b> or base rate — are attacks. How likely is an attack, given the alert?</p>
+<div class="controls noPrint">
+<label>Prior P(attack)<select id="prior"><option>0.0001</option><option selected>0.001</option><option>0.01</option><option>0.05</option><option>0.2</option></select></label>
+<label>Sensitivity P(alert | attack)<select id="sens"><option>0.9</option><option selected>0.99</option><option>0.999</option></select></label>
+<label>False-positive rate P(alert | benign)<select id="fpr"><option>0.05</option><option selected>0.01</option><option>0.001</option><option>0.0001</option></select></label>
+</div>
+<div id="alertOut"></div><div class="tree" id="tree"></div>
+<div id="alertChart"></div>
+<p class="note" id="alertNote"></p>
+</div>
+</section>
+
+<section id="beta">
+<h2><small>04</small>Example B — the success rate of an exploit (Beta–Binomial)</h2>
+<div class="panel">
+<p>An exploit is tried n times and succeeds k times; θ is its unknown success probability. Model: k | θ ~ Binomial(n, θ), likelihood L(θ) ∝ θ<sup>k</sup>(1 − θ)<sup>n−k</sup>. With a Beta(a, b) prior, π(θ) ∝ θ<sup>a−1</sup>(1 − θ)<sup>b−1</sup>, the product is again of Beta form:</p>
+<div class="math boxed">posterior θ | k ~ Beta(a + k, b + n − k), &nbsp; E[θ | k] = (a + k)/(a + b + n) = w · (k/n) + (1 − w) · a/(a + b), &nbsp; w = n/(n + a + b)</div>
+<p class="note">The prior behaves like a + b “pseudo-observations” (a successes, b failures). The posterior mean is a weighted average of the data’s estimate k/n and the prior mean; the weight of the data grows with n. Beta is the <em>conjugate</em> prior of the Binomial: no numerical integration is needed.</p>
+<div class="controls noPrint">
+<label>Successes k<input id="k" value="3" inputmode="numeric" size="6"></label>
+<label>Trials n<input id="n" value="10" inputmode="numeric" size="6"></label>
+<label>Prior<select id="priorB"><option value="1,1">Uniform Beta(1, 1)</option><option value="0.5,0.5">Jeffreys Beta(½, ½)</option><option value="8,2">Optimistic expert Beta(8, 2)</option><option value="2,8">Sceptical Beta(2, 8)</option><option value="20,80">Strongly sceptical Beta(20, 80)</option><option value="custom">Custom…</option></select></label>
+<label id="customWrap" hidden>a, b<input id="customAB" value="3, 3" size="8"></label>
+<button id="betaRun">Update</button>
+</div>
+<p id="betaErr" class="bad" role="alert"></p>
+<div id="betaChart"></div>
+<div id="betaTable"></div>
+<h3 style="margin-top:18px">Same data, different priors</h3>
+<div id="sensTable"></div>
+<h3 style="margin-top:18px">How the influence of the prior fades as n grows (observed proportion fixed at 30%)</h3>
+<div id="fadeChart"></div>
+<p class="note">The curves are the theoretical posterior means (a + 0.3n)/(a + b + n) at sample sizes where k = 0.3 n is an integer. The <a href="https://en.wikipedia.org/wiki/Bernstein%E2%80%93von_Mises_theorem">Bernstein–von Mises theorem</a> is a statement about the <b>true parameter</b> θ: if θ lies strictly inside (0, 1), the Binomial model is correct and the prior has a continuous, positive density near θ, then as n → ∞ the posterior concentrates around the maximum-likelihood estimate and is approximately normal with standard deviation ≈ √(θ(1 − θ)/n) — the Bayesian counterpart of the CLT and of the √n in <a href="HMWK7_ex1.html#sqrtn">Ex. 1</a>. Two different “boundary” situations must not be confused. (i) <b>The true θ is 0 or 1</b>: the regularity conditions fail, the posterior piles up against the boundary and is not asymptotically normal. (ii) <b>The observed k is 0 (or n)</b> while θ is inside (0, 1): k = 0 happens with probability (1 − θ)<sup>n</sup> and gives the estimate k/n = 0; symmetrically, k = n happens with probability θ<sup>n</sup> and gives the estimate 1. In both cases the plug-in standard deviation √(θ̂(1 − θ̂)/n) is 0 and useless, and the posterior at that n is skewed; but k = 0 does not mean θ = 0 (nor k = n that θ = 1), and as n grows such samples become vanishingly rare. In both cases, a prior that gives zero probability to a region can never be corrected by data there.</p>
+</div>
+</section>
+
+<section id="seq">
+<h2><small>05</small>Sequential updating: yesterday’s posterior is today’s prior</h2>
+<div class="panel">
+<div class="controls noPrint"><label>True θ (unknown to the analyst)<select id="trueTheta"><option>0.1</option><option selected>0.3</option><option>0.6</option></select></label><label>Prior<select id="seqPrior"><option value="1,1">Uniform Beta(1, 1)</option><option value="8,2" selected>Optimistic Beta(8, 2)</option><option value="20,80">Strongly sceptical Beta(20, 80)</option></select></label><label>Seed<input id="seqSeed" value="7" inputmode="numeric" size="5"></label><button id="seqRun">Run 200 attempts</button></div>
+<p id="seqErr" class="bad" role="alert"></p><div id="seqChart"></div>
+<p class="note" id="seqNote"></p>
+</div>
+</section>
+
+<section id="normal">
+<h2><small>06</small>Example C — the mean penetration score (Normal–Normal)</h2>
+<div class="panel">
+<p>Scores X<sub>i</sub> ~ N(μ, σ²) with σ known; prior μ ~ N(μ<sub>0</sub>, τ<sub>0</sub>²). The posterior is normal and is best read in terms of <b>precision</b> (inverse variance), which simply adds:</p>
+<div class="math boxed">1/τ<sub>n</sub>² = 1/τ<sub>0</sub>² + n/σ², &nbsp;&nbsp; μ<sub>n</sub> = τ<sub>n</sub>² (μ<sub>0</sub>/τ<sub>0</sub>² + n x̄/σ²)</div>
+<p class="note">Each observation adds the same precision 1/σ² — the Bayesian face of “variances add” — so the posterior standard deviation behaves like σ/√n for large n, exactly the frequentist standard error.</p>
+<div class="controls noPrint"><label>Prior mean μ₀<input id="mu0" value="5" size="5"></label><label>Prior SD τ₀<input id="tau0" value="1" size="5"></label><label>σ (known)<input id="sigma" value="2" size="5"></label><label>Observed mean x̄<input id="xbar" value="6.2" size="5"></label><button id="normRun">Update</button></div>
+<p id="normErr" class="bad" role="alert"></p>
+<div id="normOut"></div>
+</div>
+</section>
+
+<section id="pvalue">
+<h2><small>07</small>A p-value is not the probability that H₀ is true</h2>
+<div class="panel">
+<p>A p-value is P(data at least this extreme | H<sub>0</sub>): it is computed assuming H<sub>0</sub>. The probability of H<sub>0</sub> given the data, P(H<sub>0</sub> | data), is a different quantity and needs a prior — exactly the asymmetry P(A | B) ≠ P(B | A) of section 01.</p>
+<details class="adv"><summary>Advanced: the Sellke–Bayarri–Berger calibration (assumptions and limits)</summary>
+<p><a href="https://econpapers.repec.org/RePEc:bes:amstat:v:55:y:2001:m:february:p:62-71">Sellke, Bayarri &amp; Berger (2001)</a> consider a <b>precise</b> null hypothesis (e.g. θ = θ<sub>0</sub>) and a p-value that is Uniform(0, 1) under H<sub>0</sub>. Under H<sub>1</sub> they take p ~ Beta(ξ, 1), with density ξ p<sup>ξ−1</sup> for some unknown 0 &lt; ξ &lt; 1 (their §3.1.1); the bound also holds for any mixture over ξ, because a mixture density cannot exceed the largest component, and the paper extends it to alternatives under which −ln p has a decreasing failure rate (§3.1.3). A merely decreasing density of p under H<sub>1</sub> is not, by itself, enough. Within that setting, for an observed p &lt; 1/e the Bayes factor in favour of H<sub>0</sub> is at least −e·p·ln p, so with prior P(H<sub>0</sub>) = π<sub>0</sub> the posterior probability of H<sub>0</sub> is at least 1/(1 + (1 − π<sub>0</sub>)/(π<sub>0</sub>·(−e p ln p))).</p>
+<div id="pTable"></div>
+<p class="note">Each row refers to an <b>observed p-value equal to</b> the value shown, not to the event “p &lt; value”: a report of “p &lt; 0.05” includes much smaller p-values, which carry stronger evidence. The numbers are <b>lower bounds</b> under the stated assumptions, not a universal conversion of p-values into posterior probabilities: with other alternatives or priors the posterior can be larger. The message is qualitative: an observed p = 0.05 is weaker evidence against H<sub>0</sub> than “5%” suggests — the same base-rate effect as in Example A.</p>
+</details>
+</div>
+</section>
+
+<section id="discussion">
+<h2><small>08</small>Applications, advantages and limitations</h2>
+<div class="callout" id="auto">Computing…</div>
+<div class="grid2">
+<div class="panel"><h3>Advantages</h3><ul>
+<li><b>Direct answers:</b> P(attack | alert), P(θ &gt; 0.5 | data), credible intervals with the reading people usually (wrongly) give to confidence intervals.</li>
+<li><b>Uses prior knowledge:</b> base rates, previous campaigns, expert judgement — essential when data are scarce (n = 10 attempts).</li>
+<li><b>Coherent updating:</b> results can be refreshed after each new observation; batch and sequential analyses agree.</li>
+<li><b>Whole distribution:</b> any quantity of interest (risk, expected loss, predictions for new attempts) follows from the posterior.</li>
+<li><b>Applications:</b> spam and intrusion filters (naive Bayes), medical and forensic testing, A/B testing, reliability, fraud scoring, machine learning (regularisation = prior), Kalman filters.</li>
+</ul></div>
+<div class="panel"><h3>Limitations and influence on conclusions</h3><ul>
+<li><b>Prior dependence:</b> with little data the conclusion can depend strongly on the prior (section 04 table); a sensitivity analysis over reasonable priors should always be reported.</li>
+<li><b>Subjectivity and misuse:</b> a prior can be chosen to favour a desired answer; “non-informative” priors are not unique (uniform vs Jeffreys) and can be improper.</li>
+<li><b>Wrong likelihood:</b> if the model is wrong (e.g. attempts are not independent, θ changes over time) the posterior is confidently wrong; more data do not fix a misspecified model.</li>
+<li><b>Computation:</b> without conjugacy the evidence integral is hard; MCMC and variational methods are needed and must be checked for convergence.</li>
+<li><b>Zero prior, zero posterior:</b> anything excluded by the prior can never be learned.</li>
+</ul></div>
+</div>
+<div class="panel"><p><b>Summary.</b> Conditional probability formalises learning: P(H | D) is what we should believe about H once D is known. Bayes’ theorem computes it from what we believed before (prior) and from how well each hypothesis explains the data (likelihood). With rare events the prior dominates (an alert with 99% sensitivity can still be mostly false alarms); with abundant, well-modelled data the likelihood dominates and Bayesian and frequentist answers converge. The value of the Bayesian approach lies in making the prior explicit and the update mechanical — and its responsibility in choosing and reporting that prior honestly.</p></div>
+</section>
+
+<section id="tests">
+<h2><small>09</small>Self-tests</h2>
+<div class="panel"><div class="controls noPrint" style="margin-bottom:10px"><button id="testRun">Run self-tests</button></div><div id="testOut" role="status">Not run yet. The tests take about a second (they include 2 million simulated events); press the button.</div>
+<details class="noPrint"><summary>Inspect the core functions</summary><pre id="source"></pre></details></div>
+</section>
+</main>
+<footer><div class="wrap">Ludovico Toto · Statistics · HMWK 7, Ex. 2 · <a href="HMWK7.html">HMWK 7 overview</a> · <a href="HMWK7_ex1.html">Ex. 1 — Modes of convergence</a><br>Sources: A. Gelman et al., <a href="http://www.stat.columbia.edu/~gelman/book/"><i>Bayesian Data Analysis</i></a> (conjugate models, Bernstein–von Mises); <a href="https://econpapers.repec.org/RePEc:bes:amstat:v:55:y:2001:m:february:p:62-71">T. Sellke, M. J. Bayarri, J. O. Berger, “Calibration of p values for testing precise null hypotheses”, <i>The American Statistician</i> 55 (2001)</a>; <a href="https://en.wikipedia.org/wiki/Base_rate_fallacy">Base rate fallacy</a>; <a href="https://en.wikipedia.org/wiki/Conjugate_prior">Conjugate prior</a>; <a href="https://en.wikipedia.org/wiki/Bernstein%E2%80%93von_Mises_theorem">Bernstein–von Mises theorem</a>. Plain HTML/CSS/JavaScript, no external libraries, no network requests. Prepared with AI assistance; numerical results are computed in the browser and checked by the self-tests.</div></footer>
+
+<script>
+'use strict';
+// ---------- Shared helpers: formatting and small SVG charts (no libraries) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Up to `sig` significant digits; exponent notation for extreme magnitudes.
+const fmt = (x, sig = 6) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : !Number.isFinite(x) ? 'N/A' : x === 0 ? '0' : (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4) ? x.toExponential(Math.max(1, sig - 3)) : Number(x.toPrecision(sig)).toLocaleString('en-US', {maximumFractionDigits: 15});
+const fmtErr = x => !Number.isFinite(x) ? (Number.isNaN(x) ? 'N/A' : '∞') : x === 0 ? '0' : x.toExponential(1);
+const errClass = (e, tol = 1e-6) => !Number.isFinite(e) ? 'bad' : e <= tol ? 'ok' : e <= 1e-2 ? 'mid' : 'bad';
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = []; for (let t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(Math.abs(t) < step * 1e-9 ? 0 : t);
+  return out;
+}
+function logTicks(lo, hi) {
+  const out = [], dec = Math.log10(hi / lo), every = dec > 12 ? 4 : dec > 7 ? 2 : 1;
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) {
+    if (dec > 2.5) { if (e % every === 0 && 10 ** e >= lo * 0.999 && 10 ** e <= hi * 1.001) out.push(10 ** e); continue; }
+    for (const k of [1, 2, 5]) { const v = k * 10 ** e; if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v); }
+  }
+  return out;
+}
+// Keeps sign and mantissa: 2e-5 stays 2e-5, −5e-5 stays −5e-5.
+const tickLabel = v => v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(Math.abs(v / 10 ** Math.floor(Math.log10(Math.abs(v))) - Math.round(v / 10 ** Math.floor(Math.log10(Math.abs(v))))) < 1e-9 ? 0 : 1).replace('e+', 'e') : fmt(v, 3);
+// series: [{name, color, dash, points:[[x,y],…]}]; points with non-positive y are skipped on a log y axis.
+function lineChart(series, {title, xLabel, yLabel, logX = false, logY = false, height = 300, yFloor = 1e-17}) {
+  const W = 900, H = height, L = 66, R = 18, T = 26, B = 42;
+  const ok = p => Number.isFinite(p[0]) && Number.isFinite(p[1]) && (!logY || p[1] > 0) && (!logX || p[0] > 0);
+  const clean = series.map(s => ({...s, points: (s.points || []).map(p => logY && p[1] === 0 ? [p[0], yFloor] : p).filter(ok)}));
+  const pts = clean.flatMap(s => s.points);
+  if (!pts.length) return '<p class="note">No finite values to plot.</p>';
+  let xmin = Math.min(...pts.map(p => p[0])), xmax = Math.max(...pts.map(p => p[0])), ymin = Math.min(...pts.map(p => p[1])), ymax = Math.max(...pts.map(p => p[1]));
+  if (logY) { ymin /= 2; ymax *= 2; } else { const pad = (ymax - ymin || Math.abs(ymax) || 1) * 0.08; ymin -= pad; ymax += pad; }
+  if (xmax === xmin) { xmax = xmin * (logX ? 10 : 1) + (logX ? 0 : 1); }
+  const fx = v => logX ? Math.log10(v) : v, fy = v => logY ? Math.log10(v) : v;
+  const X = v => L + (fx(v) - fx(xmin)) / (fx(xmax) - fx(xmin)) * (W - L - R), Y = v => T + (fy(ymax) - fy(v)) / (fy(ymax) - fy(ymin)) * (H - T - B);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><title>' + esc(title) + '</title>';
+  for (const t of (logY ? logTicks(ymin, ymax) : niceTicks(ymin, ymax))) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 7) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of (logX ? logTicks(xmin, xmax) : niceTicks(xmin, xmax, 8))) s += '<text x="' + X(t) + '" y="' + (H - B + 17) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + L + '" y="14" font-size="11" fill="#526575">' + esc(yLabel) + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">' + esc(xLabel) + '</text>';
+  for (const se of clean) {
+    if (!se.points.length) continue;
+    s += '<polyline fill="none" stroke="' + se.color + '" stroke-width="2" ' + (se.dash ? 'stroke-dasharray="6 4"' : '') + ' points="' + se.points.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ') + '"/>';
+    if (!se.dash && se.points.length <= 40) for (const q of se.points) s += '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="2.8" fill="' + se.color + '"><title>' + esc(se.name) + ': (' + fmt(q[0], 4) + ', ' + fmt(q[1], 4) + ')</title></circle>';
+  }
+  const legend = '<div class="legend">' + clean.map(se => '<span class="' + (se.dash ? 'dash' : '') + '" style="--c:' + se.color + '">' + esc(se.name) + '</span>').join('') + '</div>';
+  return legend + '<div class="chart">' + s + '</svg></div>';
+}
+// Least-squares slope of log10(err) against log10(N): the empirical order of convergence is −slope.
+function logSlope(points) {
+  const p = points.filter(q => q[1] > 1e-14 && Number.isFinite(q[1]) && q[0] > 0).map(q => [Math.log10(q[0]), Math.log10(q[1])]);
+  if (p.length < 3) return NaN;
+  const n = p.length, mx = p.reduce((a, q) => a + q[0], 0) / n, my = p.reduce((a, q) => a + q[1], 0) / n;
+  let sxy = 0, sxx = 0; for (const q of p) { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) ** 2; }
+  return sxy / sxx;
+}
+function runChecks(target, list) {
+  const out = list.map(([name, fn]) => { let ok = false, msg = ''; try { ok = !!fn(); } catch (e) { msg = ' (' + e.message + ')'; } return [ok, name + msg]; });
+  const pass = out.filter(r => r[0]).length;
+  $(target).innerHTML = '<pre>' + out.map(r => (r[0] ? 'PASS — ' : 'FAIL — ') + esc(r[1])).join('\n') + '\n\n' + pass + ' passed, ' + (out.length - pass) + ' failed.</pre>';
+}
+
+
+// ---------- Special functions ----------
+function logGamma(x) { // Lanczos, g = 7
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5; for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+// ln B(a, b). For a large argument, lnΓ(big) − lnΓ(big + small) is computed directly from Stirling's series, avoiding the
+// cancellation between two huge numbers (lnΓ(100 001) ≈ 1.05·10⁶) that would cost ~10⁻¹⁰ of accuracy.
+const stirlingCorr = z => { const z2 = z * z; return 1 / (12 * z) - 1 / (360 * z * z2) + 1 / (1260 * z * z2 * z2) - 1 / (1680 * z * z2 * z2 * z2); };
+function logBeta(a, b) {
+  const big = Math.max(a, b), small = Math.min(a, b);
+  if (big < 50) return logGamma(a) + logGamma(b) - logGamma(a + b);
+  const diff = -(big - 0.5) * Math.log1p(small / big) - small * Math.log(big + small) + small + stirlingCorr(big) - stirlingCorr(big + small); // lnΓ(big) − lnΓ(big + small)
+  return logGamma(small) + diff;
+}
+const betaPdf = (x, a, b) => x <= 0 || x >= 1 ? (x === 0 && a < 1 || x === 1 && b < 1 ? Infinity : (x === 0 && a === 1 || x === 1 && b === 1 ? Math.exp(-logBeta(a, b)) : 0)) : Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log1p(-x) - logBeta(a, b));
+// Regularised incomplete beta I_x(a, b) by continued fraction (modified Lentz), with the symmetry for x > (a+1)/(a+b+2).
+function betacf(x, a, b) {
+  const tiny = 1e-300; let c = 1, d = 1 - (a + b) * x / (a + 1); if (Math.abs(d) < tiny) d = tiny; d = 1 / d; let h = d;
+  for (let m = 1; m <= 1000; m++) {
+    const m2 = 2 * m; let aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny; c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));
+    d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny; c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < 1e-15) break;
+  }
+  return h;
+}
+function incBeta(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const front = Math.exp(a * Math.log(x) + b * Math.log1p(-x) - logBeta(a, b)); // log1p keeps b·ln(1 − x) accurate for small x and large b
+  return x < (a + 1) / (a + b + 2) ? front * betacf(x, a, b) / a : 1 - front * betacf(1 - x, b, a) / b;
+}
+// Beta quantiles, robust in the extreme tails. The equation I_x(a, b) = p is solved for t = ln x (so values like 1e-38 are
+// reachable), with safeguarded Newton steps inside a bisection bracket. The loop aims at a relative error in the probability
+// of 1e-13 (desired tolerance, not guaranteed when floating-point limits intervene) or stops when t no longer changes; relErr
+// is recomputed at the value actually returned, on the tail that was solved. For p > ½ the symmetry I_x(a, b) = 1 − I_{1−x}(b, a) is used, so that the
+// small tail probability is the one being matched. Returns x and c = 1 − x computed without cancellation; if c < 1.1e-16, x
+// itself rounds to 1 in double precision and only c carries the information.
+function betaLowerTail(p, a, b) {
+  if (!(p > 0)) return {x: 0, c: 1, relErr: 0};
+  let lo = -745, hi = 0, t = (Math.log(p) + Math.log(a) + logBeta(a, b)) / a, F = NaN; // start: I_x ≈ x^a/(a·B(a, b)) for small x
+  if (!Number.isFinite(t)) t = -1; t = Math.min(Math.max(t, lo + 1), -1e-12);
+  for (let it = 0; it < 400; it++) {
+    const x = Math.exp(t); F = incBeta(x, a, b);
+    if (F < p) lo = t; else hi = t;
+    if (Math.abs(F - p) <= 1e-13 * p) break;
+    let tn = NaN;
+    if (F > 0) { const g = x * betaPdf(x, a, b) / F; if (g > 0 && Number.isFinite(g)) tn = t - (Math.log(F) - Math.log(p)) / g; } // Newton on ln F(e^t)
+    if (!(tn > lo && tn < hi)) tn = 0.5 * (lo + hi);
+    if (Math.abs(tn - t) <= 1e-16 * Math.max(1, Math.abs(t))) { t = tn; break; }
+    t = tn;
+  }
+  const xr = Math.exp(t), Fr = incBeta(xr, a, b); // recompute at the returned value (the last Newton step may not have been evaluated)
+  return {x: xr, c: -Math.expm1(t), relErr: Math.abs(Fr - p) / p};
+}
+function betaQuantileC(p, a, b) {
+  if (p <= 0) return {x: 0, c: 1, relErr: 0}; if (p >= 1) return {x: 1, c: 0, relErr: 0};
+  if (p <= 0.5) return betaLowerTail(p, a, b);
+  const r = betaLowerTail(1 - p, b, a); return {x: r.c, c: r.x, relErr: r.relErr}; // y = 1 − x follows Beta(b, a)
+}
+const betaQuantile = (p, a, b) => betaQuantileC(p, a, b).x;
+// Display of a quantile: near 1 it is written as 1 − c, because x itself may round to 1.
+const qfmt = q => q.c === 0 ? '1' : q.x > 0.5 && q.c < 1e-4 ? '1 − ' + q.c.toExponential(3) : p4(q.x);
+function Phi(z) { // as in HMWK 5: series / continued fraction for erfc
+  const x = Math.abs(z) / Math.SQRT2; let tail;
+  if (x < 1.5) { let t = x, s = x, n = 0; while (t > 1e-17 * s && n < 200) { t *= 2 * x * x / (2 * n + 3); s += t; n++; } tail = 0.5 * (1 - 2 / Math.sqrt(Math.PI) * Math.exp(-x * x) * s); }
+  else { let f = x, C = f, D = 0; for (let k = 1; k < 500; k++) { const a = k / 2; D = 1 / (x + a * D); C = x + a / C; const d = C * D; f *= d; if (Math.abs(d - 1) < 1e-16) break; } tail = 0.5 * Math.exp(-z * z / 2) / (Math.sqrt(Math.PI) * f); }
+  return z < 0 ? tail : 1 - tail;
+}
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pct = (x, d = 1) => (100 * x).toFixed(d) + '%';
+const p4 = x => !Number.isFinite(x) ? 'N/A' : Math.abs(x) < 1e-3 && x !== 0 ? x.toExponential(2) : x.toFixed(4);
+
+// ---------- Example A: discrete Bayes ----------
+function posteriorAlert(prior, sens, fpr) { const ev = sens * prior + fpr * (1 - prior); return {evidence: ev, post: sens * prior / ev, lr: sens / fpr}; }
+function renderAlert() {
+  const prior = Number($('prior').value), sens = Number($('sens').value), fpr = Number($('fpr').value), A = posteriorAlert(prior, sens, fpr), A2 = posteriorAlert(A.post, sens, fpr), N = 1000000;
+  const att = prior * N, tp = att * sens, fp = (N - att) * fpr;
+  $('alertOut').innerHTML = '<div class="table"><table><tbody>' +
+    '<tr><td>Prior P(attack)</td><td>' + p4(prior) + '</td></tr><tr><td>Likelihood ratio P(alert|attack)/P(alert|benign)</td><td>' + A.lr.toFixed(1) + '</td></tr>' +
+    '<tr><td>Evidence P(alert) = ' + sens + '·' + prior + ' + ' + fpr + '·' + (1 - prior).toFixed(4) + '</td><td>' + p4(A.evidence) + '</td></tr>' +
+    '<tr><td><b>Posterior P(attack | alert)</b></td><td><b>' + pct(A.post, 2) + '</b></td></tr>' +
+    '<tr><td>Prior odds → posterior odds</td><td>1 : ' + ((1 - prior) / prior).toFixed(0) + ' → 1 : ' + ((1 - A.post) / A.post).toFixed(2) + '</td></tr>' +
+    '<tr><td>After a second alert from an independent detector (see note)</td><td>' + pct(A2.post, 2) + '</td></tr></tbody></table></div>';
+  // natural-frequency tree
+  const W = 760, H = 230, box = (x, y, t, sub, col) => '<rect x="' + x + '" y="' + y + '" width="150" height="44" rx="8" fill="' + col + '" opacity=".14" stroke="' + col + '"/><text x="' + (x + 75) + '" y="' + (y + 19) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#1b3041">' + t + '</text><text x="' + (x + 75) + '" y="' + (y + 35) + '" text-anchor="middle" font-size="11" fill="#526575">' + sub + '</text>';
+  const ln = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#829b9c"/>';
+  const f = v => Math.round(v).toLocaleString('en-US');
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Natural frequency tree">';
+  s += box(5, 93, f(N) + ' events', 'natural frequencies', '#526575') + box(205, 30, f(att) + ' attacks', 'prior ' + p4(prior), '#b13d4a') + box(205, 156, f(N - att) + ' benign', '', '#147d71') + box(405, 5, f(tp) + ' alerts', 'true positives', '#b13d4a') + box(405, 181, f(fp) + ' alerts', 'false positives', '#ae7016');
+  s += ln(155, 115, 205, 52) + ln(155, 115, 205, 178) + ln(355, 52, 405, 27) + ln(355, 178, 405, 203);
+  s += '<text x="660" y="110" text-anchor="middle" font-size="12" fill="#1b3041">P(attack | alert) =</text><text x="660" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#1b3041">' + f(tp) + ' / (' + f(tp) + ' + ' + f(fp) + ')</text>';
+  $('tree').innerHTML = s + '</svg>';
+  const priors = [1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 0.01, 0.03, 0.1, 0.3, 0.5];
+  $('alertChart').innerHTML = lineChart([0.05, 0.01, 0.001].map((q, i) => ({name: 'false-positive rate ' + q, color: ['#ae7016', '#147d71', '#7353a8'][i], points: priors.map(pr => [pr, posteriorAlert(pr, sens, q).post])})), {title: 'Posterior versus prior', xLabel: 'prior P(attack) (log scale)', yLabel: 'P(attack | alert) with sensitivity ' + sens, logX: true, height: 280});
+  // Monte Carlo check by counting simulated events
+  const r = mulberry32(1); let alerts = 0, trueAl = 0; for (let i = 0; i < 400000; i++) { const a = r() < prior, al = r() < (a ? sens : fpr); if (al) { alerts++; if (a) trueAl++; } }
+  $('alertNote').innerHTML = '<b>Base-rate effect.</b> ' + (A.post < 0.5 ? 'Although the detector is ' + pct(sens, 1) + ' sensitive, most alerts are false alarms: benign events are so much more numerous that even a ' + pct(fpr, 2) + ' false-positive rate produces more alerts than real attacks do.' : 'Here the prior is high enough, or the false-positive rate low enough, that most alerts are real.') + ' A second alert multiplies the odds by the likelihood ratio again (' + A.lr.toFixed(0) + '×) <b>only if</b> the two alerts are conditionally independent both given an attack and given a benign event — for example two detectors based on different signals. The same alert duplicated, re-sent or produced by correlated sensors is not a second independent observation and must not be counted twice. Counting 400 000 simulated events gives P(attack | alert) ≈ ' + (alerts ? pct(trueAl / alerts, 2) + ' (' + trueAl + ' of ' + alerts + ' alerts)' : 'no alerts in the sample') + ', matching the formula up to Monte Carlo error.';
+  STATE.alert = {prior, sens, fpr, post: A.post};
+  renderAuto();
+}
+
+// ---------- Example B: Beta–Binomial ----------
+const PRIORS = [['Uniform', 1, 1], ['Jeffreys', 0.5, 0.5], ['Optimistic', 8, 2], ['Sceptical', 2, 8], ['Strongly sceptical', 20, 80]];
+function betaSummary(a, b) { return {mean: a / (a + b), mode: a > 1 && b > 1 ? (a - 1) / (a + b - 2) : NaN, sd: Math.sqrt(a * b / ((a + b) ** 2 * (a + b + 1))), lo: betaQuantile(0.025, a, b), hi: betaQuantile(0.975, a, b), qlo: betaQuantileC(0.025, a, b), qhi: betaQuantileC(0.975, a, b)}; }
+function wilson(k, n, z = 1.959964) { const p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [k === 0 ? 0 : c - h, k === n ? 1 : c + h]; } // exact endpoints when k = 0 or k = n
+function readBeta() {
+  const kr = $('k').value.trim(), nr = $('n').value.trim();
+  if (!/^\d+$/.test(kr) || !/^\d+$/.test(nr)) throw new Error('k and n must be whole numbers.');
+  const k = Number(kr), n = Number(nr); if (n < 1 || n > 100000) throw new Error('n must be between 1 and 100 000.'); if (k > n) throw new Error('k cannot exceed n.');
+  let a, b; const v = $('priorB').value;
+  if (v === 'custom') { const parts = $('customAB').value.split(/[\s,;]+/).filter(Boolean).map(Number); if (parts.length !== 2 || !parts.every(x => Number.isFinite(x) && x >= 0.05 && x <= 10000)) throw new Error('Custom prior: enter two numbers a, b between 0.05 and 10 000 (smaller values make the density numerically degenerate at 0 or 1).'); [a, b] = parts; }
+  else [a, b] = v.split(',').map(Number);
+  return {k, n, a, b};
+}
+// Density plot with an adaptive grid: the view zooms to the posterior's bulk when it is concentrated, and extra points
+// are placed at posterior quantiles so that a narrow peak (e.g. k = 0, n = 100 000) is never missed. Clipping is reported.
+function densityChart(curves, title, focus) {
+  const [fa, fb] = focus, qlo = betaQuantile(1e-4, fa, fb), qhi = betaQuantile(1 - 1e-4, fa, fb);
+  let x0 = 0, x1 = 1, zoomed = false;
+  if (qhi - qlo < 0.3) { const pad = Math.max((qhi - qlo) * 0.6, 1e-300); x0 = Math.max(0, qlo - pad); x1 = Math.min(1, qhi + pad); zoomed = true; }
+  // Prudential display threshold: views narrower than 1e-12 next to θ = 1 are not drawn (doubles near 1 are spaced ≈ 1.1e-16).
+  if (x1 > 0.5 && x1 - x0 < 1e-12) { densityChart.last = {x0, x1, zoomed: true, unrepresentable: true, peakTrue: NaN, peakSampled: NaN, clipped: []}; return '<p class="note"><b>Not drawn:</b> the posterior lies within ' + (x1 - x0).toExponential(1) + ' of θ = 1, narrower than the prudential display threshold of 10⁻¹² used here (well above the spacing of double-precision numbers near 1, about 1.1·10⁻¹⁶, so that the drawn points stay distinguishable). The table reports its quantiles as 1 − c, with c computed separately.</p>'; }
+  const pts = new Set(); for (let i = 0; i <= 400; i++) pts.add(x0 + (x1 - x0) * i / 400);
+  for (let i = 0; i < 160; i++) { const q = betaQuantile((i + 0.5) / 160, fa, fb); if (q >= x0 && q <= x1) pts.add(q); }
+  const mode = fa > 1 && fb > 1 ? (fa - 1) / (fa + fb - 2) : fa <= 1 ? 0 : 1; if (mode >= x0 && mode <= x1) pts.add(mode);
+  const xs = [...pts].sort((u, v) => u - v), ys = curves.map(c => xs.map(x => c.f(x)));
+  const peakTrue = betaPdf(mode, fa, fb);
+  const finiteMax = Math.max(...curves.map((c, i) => c.dash ? 0 : Math.max(0, ...ys[i].filter(Number.isFinite))));
+  // With an infinite peak (a parameter < 1) the finite maximum depends only on how close to 0/1 we sample: use a scale
+  // based on the density at the median instead, and report the clipped part.
+  const base = Number.isFinite(peakTrue) ? finiteMax : Math.min(finiteMax, 4 * betaPdf(betaQuantile(0.5, fa, fb), fa, fb));
+  const ymax = Math.max(1e-12, base) * 1.1, W = 900, H = 300, L = 56, R = 18, T = 20, B = 40;
+  const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (ymax - Math.min(y, ymax)) / ymax * (H - T - B);
+  const clipped = curves.filter((c, i) => ys[i].some(y => !Number.isFinite(y) || y > ymax * 1.0001)).map(c => c.name.split(' ')[0]);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(title) + '">';
+  for (const t of niceTicks(0, ymax, 4)) if (t <= ymax) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  const xLab = t => x0 > 0.5 && 1 - t < 1e-3 ? (1 - t < 1e-15 ? '1' : '1 − ' + tickLabel(1 - t)) : tickLabel(t); // near 1, label the distance from 1
+  for (const t of niceTicks(x0, x1, 8)) if (t >= x0 - 1e-15 && t <= x1 + 1e-15) s += '<text x="' + X(t) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="11" fill="#526575">' + xLab(t) + '</text>';
+  curves.forEach((c, i) => { if (c.band) { const b0 = Math.max(x0, c.band[0]), b1 = Math.min(x1, c.band[1]); if (b1 > b0) s += '<rect x="' + X(b0) + '" y="' + T + '" width="' + (X(b1) - X(b0)) + '" height="' + (H - T - B) + '" fill="' + c.color + '" opacity=".08"/>'; } s += '<polyline fill="none" stroke="' + c.color + '" stroke-width="' + (c.width || 2.2) + '"' + (c.dash ? ' stroke-dasharray="6 4"' : '') + ' points="' + xs.map((x, j) => X(x).toFixed(2) + ',' + Y(ys[i][j]).toFixed(2)).join(' ') + '"/>'; });
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">θ (success probability)' + (zoomed ? ' — zoomed' : '') + '</text><text x="' + L + '" y="13" font-size="11" fill="#526575">density</text>';
+  const fi = curves.findIndex(c => c.focus);
+  densityChart.last = {x0, x1, zoomed, peakTrue, peakSampled: fi >= 0 ? Math.max(...ys[fi].filter(Number.isFinite)) : NaN, clipped};
+  const notes = [];
+  if (zoomed) notes.push('The horizontal axis is <b>zoomed</b> to [' + fmt(x0, 4) + ', ' + fmt(x1, 4) + '], which contains 99.98% of the posterior mass; outside it the posterior is practically 0.');
+  const med = betaQuantileC(0.5, fa, fb), medDist = Math.min(med.x, med.c);
+  if (medDist < (x1 - x0) / 1000) notes.push('Half of the posterior mass lies within ' + medDist.toExponential(2) + ' of θ = ' + (med.x < 0.5 ? '0' : '1') + ', less than one pixel at this scale: the chart cannot show that part of the distribution; the table gives its quantiles.');
+  if (clipped.length) notes.push('Values above the top of the chart are <b>clipped</b> for: ' + clipped.join(', ') + (curves.some(c => c.infinite) ? ' (a Beta density with a parameter below 1 is infinite at 0 or 1).' : '.'));
+  return '<div class="legend">' + curves.map(c => '<span class="' + (c.dash ? 'dash' : '') + '" style="--c:' + c.color + '">' + esc(c.name) + '</span>').join('') + '</div><div class="chart">' + s + '</svg></div>' + (notes.length ? '<p class="note">' + notes.join(' ') + '</p>' : '');
+}
+function renderBeta() {
+  let d; try { d = readBeta(); $('betaErr').textContent = ''; } catch (e) { $('betaErr').textContent = e.message; for (const id of ['betaChart', 'betaTable', 'sensTable']) $(id).innerHTML = '<p class="placeholder note">No valid input: previous results cleared.</p>'; STATE.beta = null; renderAuto(); return; }
+  const {k, n, a, b} = d, a1 = a + k, b1 = b + (n - k), P = betaSummary(a1, b1), Pr = betaSummary(a, b), mle = k / n, W = wilson(k, n), w = n / (n + a + b);
+  $('betaChart').innerHTML = densityChart([
+    {name: 'prior Beta(' + a + ', ' + b + ')', color: '#7c8795', dash: true, f: x => betaPdf(x, a, b), infinite: a < 1 || b < 1},
+    {name: 'likelihood θ^' + k + '(1−θ)^' + (n - k) + ' (scaled to area 1)', color: '#ae7016', f: x => betaPdf(x, k + 1, n - k + 1), width: 1.6},
+    {name: 'posterior Beta(' + a1 + ', ' + b1 + ') with 95% credible interval', color: '#147d71', f: x => betaPdf(x, a1, b1), band: [P.lo, P.hi], width: 3, focus: true, infinite: a1 < 1 || b1 < 1}
+  ], 'Prior, likelihood and posterior', [a1, b1]);
+  $('betaTable').innerHTML = '<div class="table"><table><thead><tr><th></th><th>Prior</th><th>Data alone</th><th>Posterior</th></tr></thead><tbody>' +
+    '<tr><td>Point estimate</td><td>mean ' + p4(Pr.mean) + '</td><td>MLE k/n = ' + p4(mle) + '</td><td>mean ' + qfmt({x: P.mean, c: b1 / (a1 + b1)}) + (Number.isFinite(P.mode) ? ', mode (MAP) ' + p4(P.mode) : '') + '</td></tr>' +
+    '<tr><td>95% interval</td><td>[' + qfmt(Pr.qlo) + ', ' + qfmt(Pr.qhi) + ']</td><td>Wilson [' + qfmt({x: W[0], c: 1 - W[0]}) + ', ' + qfmt({x: W[1], c: 1 - W[1]}) + ']</td><td>credible [' + qfmt(P.qlo) + ', ' + qfmt(P.qhi) + ']</td></tr>' +
+    '<tr><td>SD</td><td>' + p4(Pr.sd) + '</td><td>√(θ̂(1−θ̂)/n) = ' + p4(Math.sqrt(mle * (1 - mle) / n)) + '</td><td>' + p4(P.sd) + '</td></tr>' +
+    '<tr><td>P(θ &gt; 0.5)</td><td>' + pct(1 - incBeta(0.5, a, b)) + '</td><td>— (not defined)</td><td>' + pct(1 - incBeta(0.5, a1, b1)) + '</td></tr></tbody></table></div><p class="note">Posterior mean = ' + w.toFixed(3) + ' × ' + p4(mle) + ' (data) + ' + (1 - w).toFixed(3) + ' × ' + p4(Pr.mean) + ' (prior) = ' + qfmt({x: P.mean, c: b1 / (a1 + b1)}) + '. The credible interval is a probability statement about θ given these data; the Wilson interval is a statement about the procedure over repeated samples. “P(θ &gt; 0.5)” has no frequentist counterpart.' + (a === 1 && b === 1 ? ' With the uniform prior the posterior is exactly the scaled likelihood, so those two curves coincide in the chart.' : '') + '</p>';
+  let h = '<div class="table"><table><thead><tr><th>Prior</th><th>prior mean</th><th>weight of data n/(n+a+b)</th><th>posterior mean</th><th>95% credible interval</th><th>P(θ &gt; 0.5 | data)</th></tr></thead><tbody>';
+  for (const [name, pa, pb] of PRIORS) { const S = betaSummary(pa + k, pb + (n - k)); h += '<tr><td>' + name + ' Beta(' + pa + ', ' + pb + ')</td><td>' + p4(pa / (pa + pb)) + '</td><td>' + (n / (n + pa + pb)).toFixed(3) + '</td><td>' + qfmt({x: S.mean, c: (pb + (n - k)) / (pa + pb + n)}) + '</td><td>[' + qfmt(S.qlo) + ', ' + qfmt(S.qhi) + ']</td><td>' + pct(1 - incBeta(0.5, pa + k, pb + (n - k))) + '</td></tr>'; }
+  $('sensTable').innerHTML = h + '</tbody></table></div>';
+  const ns = [10, 20, 50, 100, 200, 500, 1000, 5000]; // k = 0.3 n is an integer for every n
+  $('fadeChart').innerHTML = lineChart(PRIORS.map(([name, pa, pb], i) => ({name, color: ['#7c8795', '#3f7cc0', '#147d71', '#ae7016', '#b13d4a'][i], points: ns.map(m => [m, (pa + 0.3 * m) / (pa + pb + m)])})).concat([{name: 'observed proportion 0.3', color: '#1b3041', dash: true, points: ns.map(m => [m, 0.3])}]), {title: 'Posterior mean versus n', xLabel: 'n (log scale), with k = 0.3 n', yLabel: 'posterior mean of θ', logX: true, height: 280});
+  STATE.beta = {k, n, a, b, P, mle, spread: PRIORS.map(([, pa, pb]) => (pa + k) / (pa + pb + n))};
+  renderAuto();
+}
+
+// ---------- Sequential updating ----------
+function renderSeq() {
+  const theta = Number($('trueTheta').value), [a, b] = $('seqPrior').value.split(',').map(Number), sr = $('seqSeed').value.trim();
+  if (!/^\d+$/.test(sr) || Number(sr) > 4294967295) { $('seqErr').textContent = 'The seed must be a whole number between 0 and 4 294 967 295.'; $('seqChart').innerHTML = '<p class="placeholder note">No valid input: previous results cleared.</p>'; $('seqNote').textContent = ''; STATE.seq = null; renderAuto(); return; }
+  $('seqErr').textContent = '';
+  const S = sequentialRun(theta, a, b, Number(sr), 200), {pts, lo, hi, k, N, sa, sb} = S;
+  $('seqChart').innerHTML = lineChart([{name: 'posterior mean', color: '#147d71', points: pts}, {name: '2.5% quantile', color: '#147d71', dash: true, points: lo}, {name: '97.5% quantile', color: '#147d71', dash: true, points: hi}, {name: 'true θ', color: '#b13d4a', dash: true, points: [[0, theta], [N, theta]]}], {title: 'Sequential posterior', xLabel: 'attempts observed', yLabel: 'θ', height: 300});
+  $('seqNote').innerHTML = 'After 200 simulated attempts: ' + k + ' successes; sequential posterior Beta(' + sa + ', ' + sb + ') = batch posterior Beta(' + (a + k) + ', ' + (b + N - k) + ') ' + (sa === a + k && sb === b + N - k ? '(identical, as it must be)' : '(MISMATCH)') + '. Posterior mean ' + p4(pts.at(-1)[1]) + ', 95% credible interval [' + p4(lo.at(-1)[1]) + ', ' + p4(hi.at(-1)[1]) + '] — ' + (lo.at(-1)[1] <= theta && theta <= hi.at(-1)[1] ? 'it contains' : 'it does not contain') + ' the true θ = ' + theta + '. A strong wrong prior (e.g. Beta(20, 80) when θ = 0.6) slows learning down: it acts like 100 extra fictitious attempts.';
+  STATE.seq = {theta, a, b, k, N, mean: pts.at(-1)[1]};
+  renderAuto();
+}
+// Pure simulation of sequential updating (also used by the self-tests).
+function sequentialRun(theta, a, b, seed, N) {
+  const rng = mulberry32(seed), pts = [], lo = [], hi = [], outcomes = []; let k = 0;
+  for (let t = 0; t <= N; t++) { if (t > 0) { const s = rng() < theta ? 1 : 0; outcomes.push(s); k += s; } const A = a + k, B = b + t - k; pts.push([t, A / (A + B)]); lo.push([t, betaQuantile(0.025, A, B)]); hi.push([t, betaQuantile(0.975, A, B)]); }
+  let sa = a, sb = b; for (const s of outcomes) { sa += s; sb += 1 - s; } // one observation at a time
+  return {pts, lo, hi, k, N, sa, sb};
+}
+
+// ---------- Example C: Normal–Normal ----------
+function normalPosterior(mu0, tau0, sigma, xbar, n) { const prec = 1 / (tau0 * tau0) + n / (sigma * sigma), v = 1 / prec; return {mean: v * (mu0 / (tau0 * tau0) + n * xbar / (sigma * sigma)), sd: Math.sqrt(v)}; }
+function renderNormal() {
+  const raw = ['mu0', 'tau0', 'sigma', 'xbar'].map(id => $(id).value.trim()), vals = raw.map(Number);
+  let err = '';
+  if (raw.some(v => v === '')) err = 'Fill in all four fields (an empty field is not 0).';
+  else if (!vals.every(Number.isFinite)) err = 'All four fields must be numbers.';
+  else if (vals[1] <= 0 || vals[2] <= 0) err = 'τ₀ and σ must be positive.';
+  else if (vals.some(v => Math.abs(v) > 1e6) || vals[1] < 1e-6 || vals[2] < 1e-6) err = 'Use values between 10⁻⁶ and 10⁶ in absolute value.';
+  if (err) { $('normErr').textContent = err; $('normOut').innerHTML = '<p class="placeholder note">No valid input: previous results cleared.</p>'; return; }
+  $('normErr').textContent = '';
+  const [mu0, tau0, sigma, xbar] = vals, ns = [1, 4, 16, 64, 256, 1024];
+  let h = '<div class="table"><table><thead><tr><th>n</th><th>posterior mean μₙ</th><th>posterior SD τₙ</th><th>σ/√n</th><th>weight of the data</th><th>95% credible interval</th></tr></thead><tbody>';
+  for (const n of ns) { const P = normalPosterior(mu0, tau0, sigma, xbar, n), wd = (n / sigma ** 2) / (1 / tau0 ** 2 + n / sigma ** 2); h += '<tr><td>' + n + '</td><td>' + fmt(P.mean, 6) + '</td><td>' + fmt(P.sd, 4) + '</td><td>' + fmt(sigma / Math.sqrt(n), 4) + '</td><td>' + pct(wd) + '</td><td>[' + fmt(P.mean - 1.959964 * P.sd, 5) + ', ' + fmt(P.mean + 1.959964 * P.sd, 5) + ']</td></tr>'; }
+  $('normOut').innerHTML = h + '</tbody></table></div><p class="note">With the same observed mean x̄ = ' + xbar + ', a small sample leaves the posterior between the prior mean ' + mu0 + ' and x̄; as n grows the data’s precision n/σ² dwarfs the prior’s 1/τ₀² and τₙ approaches σ/√n.</p>';
+}
+
+// ---------- p-value calibration ----------
+function sellke(p) { const bf = -Math.E * p * Math.log(p); return {bf, post: 1 / (1 + 1 / bf)}; }
+function renderP() {
+  let h = '<div class="table"><table><thead><tr><th>observed p</th><th>lower bound on the Bayes factor for H₀ (−e p ln p)</th><th>lower bound on P(H₀ | p) with π₀ = 0.5</th><th>with π₀ = 0.9</th></tr></thead><tbody>';
+  for (const p of [0.1, 0.05, 0.01, 0.005, 0.001]) { const S = sellke(p), post9 = 1 / (1 + 1 / (S.bf * 9)); h += '<tr><td>' + p + '</td><td>' + S.bf.toFixed(3) + '</td><td>' + pct(S.post) + '</td><td>' + pct(post9) + '</td></tr>'; }
+  $('pTable').innerHTML = h + '</tbody></table></div>';
+}
+
+// ---------- Summary ----------
+const STATE = {};
+function renderAuto() {
+  const parts = [];
+  if (STATE.alert) parts.push('<b>Alert:</b> with prior ' + STATE.alert.prior + ', sensitivity ' + STATE.alert.sens + ' and false-positive rate ' + STATE.alert.fpr + ', P(attack | alert) = ' + pct(STATE.alert.post, 2) + '.');
+  if (STATE.beta) { const B = STATE.beta; parts.push('<b>Success rate:</b> with k = ' + B.k + ' of n = ' + B.n + ' and prior Beta(' + B.a + ', ' + B.b + '), posterior mean ' + p4(B.P.mean) + ' (MLE ' + p4(B.mle) + '); across the five reference priors the posterior mean ranges from ' + p4(Math.min(...B.spread)) + ' to ' + p4(Math.max(...B.spread)) + ' — ' + (Math.max(...B.spread) - Math.min(...B.spread) > 0.1 ? 'the prior still matters a lot with these data.' : 'the data dominate the prior.')); }
+  if (STATE.seq) parts.push('<b>Sequential:</b> after ' + STATE.seq.N + ' attempts with true θ = ' + STATE.seq.theta + ' the posterior mean is ' + p4(STATE.seq.mean) + '.');
+  $('auto').innerHTML = '<b>Computed in this browser.</b> ' + parts.join(' ');
+}
+
+// ---------- Self-tests ----------
+function tests() {
+  const near = (a, b, t) => Math.abs(a - b) <= t;
+  const integrate = (f, n = 200000) => { let s = 0; for (let i = 0; i < n; i++) s += f((i + 0.5) / n); return s / n; };
+  runChecks('testOut', [
+    ['Bayes for the alert equals the odds form: posterior odds = LR × prior odds', () => [[0.001, 0.99, 0.01], [0.05, 0.9, 0.05]].every(([p, s, f]) => { const A = posteriorAlert(p, s, f); return near(A.post / (1 - A.post), (s / f) * (p / (1 - p)), 1e-9); })],
+    ['Counting 2 000 000 simulated events reproduces P(attack | alert) within Monte Carlo error', () => { const r = mulberry32(9), p = 0.01, s = 0.99, f = 0.01; let al = 0, tr = 0; for (let i = 0; i < 2000000; i++) { const a = r() < p; if (r() < (a ? s : f)) { al++; if (a) tr++; } } const q = posteriorAlert(p, s, f).post; return near(tr / al, q, 4 * Math.sqrt(q * (1 - q) / al)); }],
+    ['Two independent alerts in sequence = one update with the squared likelihood ratio', () => { const A1 = posteriorAlert(0.001, 0.99, 0.01), A2 = posteriorAlert(A1.post, 0.99, 0.01), odds = 0.001 / 0.999 * (99) ** 2; return near(A2.post, odds / (1 + odds), 1e-12); }],
+    ['ln B(a, b) with large arguments: ln B(1, b) = −ln b exactly, and the Stirling branch agrees with lnΓ at the switch (b = 60)', () => near(logBeta(1, 100001), -Math.log(100001), 1e-13) && near(logBeta(3, 60), logGamma(3) + logGamma(60) - logGamma(63), 1e-11)],
+    ['Incomplete beta: I_x(1,1) = x, I_x(a,1) = x^a, I_½(a,a) = ½', () => near(incBeta(0.37, 1, 1), 0.37, 1e-14) && near(incBeta(0.6, 3.5, 1), 0.6 ** 3.5, 1e-13) && near(incBeta(0.5, 7.3, 7.3), 0.5, 1e-13)],
+    ['Incomplete beta equals a binomial tail: I_x(2,3) = P(Bin(4, x) ≥ 2)', () => [0.1, 0.4, 0.8].every(x => near(incBeta(x, 2, 3), 1 - (1 - x) ** 4 - 4 * x * (1 - x) ** 3, 1e-13))],
+    ['Extreme lower tail: Beta(0.05, 100000.05) 2.5% quantile = 5.31568448155123e-38 (mpmath, 60 digits)', () => { const q = betaQuantileC(0.025, 0.05, 100000.05); return Math.abs(q.x - 5.3156844815512342e-38) <= 1e-9 * 5.3156844815512342e-38 && q.relErr <= 1e-12; }],
+    ['Same posterior: 97.5% quantile = 5.6717456380794921e-6 and the median = 5.5739021297915941e-12 (mpmath)', () => Math.abs(betaQuantile(0.975, 0.05, 100000.05) / 5.6717456380794921e-6 - 1) <= 1e-9 && Math.abs(betaQuantile(0.5, 0.05, 100000.05) / 5.5739021297915941e-12 - 1) <= 1e-9],
+    ['Its 95% credible interval contains 95% of the mass (it contained ≈ 91.99% with fixed-step bisection)', () => { const S = betaSummary(0.05, 100000.05); return Math.abs(incBeta(S.hi, 0.05, 100000.05) - incBeta(S.lo, 0.05, 100000.05) - 0.95) <= 1e-12; }],
+    ['Mirror case k = n: Beta(100000.05, 0.05); the 97.5% quantile rounds to 1, its distance from 1 is 5.3157e-38 and the upper-tail probability I_c(0.05, 100000.05) = 0.025', () => { const q = betaQuantileC(0.975, 100000.05, 0.05); return q.x === 1 && Math.abs(q.c / 5.3156844815512342e-38 - 1) <= 1e-9 && Math.abs(incBeta(q.c, 0.05, 100000.05) / 0.025 - 1) <= 1e-12 && qfmt(q).startsWith('1 − 5.316e-38'); }],
+    ['Mirror case: the 2.5% quantile is 1 − 5.6717e-6 (complement checked against mpmath)', () => { const q = betaQuantileC(0.025, 100000.05, 0.05); return Math.abs(q.c / 5.6717456380794921e-6 - 1) <= 1e-9; }],
+    ['Wilson interval has exact endpoints 0 and 1 when k = 0 or k = n', () => wilson(0, 50)[0] === 0 && wilson(50, 50)[1] === 1],
+    ['Beta quantile inverts the CDF', () => [[0.025, 4, 9], [0.975, 0.5, 0.5], [0.5, 23, 87]].every(([p, a, b]) => near(incBeta(betaQuantile(p, a, b), a, b), p, 1e-12))],
+    ['Conjugacy: posterior mean from numerical integration of prior × likelihood = (a + k)/(a + b + n)', () => { const a = 2, b = 8, k = 7, n = 12, un = t => betaPdf(t, a, b) * t ** k * (1 - t) ** (n - k), Z = integrate(un); return near(integrate(t => t * un(t)) / Z, (a + k) / (a + b + n), 1e-8); }],
+    ['Posterior density integrates to 1 and the 95% credible interval has 95% mass', () => { const a = 6, b = 14, I = betaSummary(a, b); return near(integrate(t => betaPdf(t, a, b)), 1, 1e-8) && near(incBeta(I.hi, a, b) - incBeta(I.lo, a, b), 0.95, 1e-10); }],
+    ['Posterior mean is the weighted average w·k/n + (1−w)·prior mean', () => { const a = 8, b = 2, k = 3, n = 10, w = n / (n + a + b); return near((a + k) / (a + b + n), w * k / n + (1 - w) * a / (a + b), 1e-15); }],
+    ['Normal–Normal posterior matches a numerical (grid) posterior', () => { const mu0 = 5, tau0 = 1, sig = 2, xb = 6.2, n = 9, P = normalPosterior(mu0, tau0, sig, xb, n); let s0 = 0, s1 = 0, s2 = 0; for (let m = 0; m <= 12; m += 1e-4) { const w = Math.exp(-((m - mu0) ** 2) / (2 * tau0 ** 2) - n * (xb - m) ** 2 / (2 * sig ** 2)); s0 += w; s1 += w * m; s2 += w * m * m; } const mean = s1 / s0; return near(mean, P.mean, 1e-6) && near(Math.sqrt(s2 / s0 - mean * mean), P.sd, 1e-5); }],
+    ['Posterior SD of the mean approaches σ/√n (ratio → 1)', () => near(normalPosterior(0, 1, 2, 0, 1e6).sd * Math.sqrt(1e6) / 2, 1, 1e-5)],
+    ['Sellke–Bayarri–Berger: p = 0.05 gives minimum P(H₀ | data) ≈ 0.289', () => near(sellke(0.05).post, 0.2893, 5e-4)],
+    ['Wilson interval matches a known value (k = 3, n = 10: [0.1078, 0.6032])', () => { const w = wilson(3, 10); return near(w[0], 0.1078, 5e-4) && near(w[1], 0.6032, 5e-4); }],
+    ['Sequential = batch update (pure function, three priors)', () => [[1, 1], [8, 2], [20, 80]].every(([a, b]) => { const S = sequentialRun(0.3, a, b, 7, 200); return S.sa === a + S.k && S.sb === b + S.N - S.k; })],
+    ['Beta CDF agrees with mpmath (30-digit reference) at six points, including extreme parameters', () => [[0.3, 4, 8, 0.43043766119999997], [0.02, 1.5, 300, 0.99305464298014806], [0.9, 50, 3, 0.096633285137252209], [0.5, 0.5, 0.5, 0.5], [1e-5, 1, 100001, 0.63212607700944542], [0.97, 200, 7, 0.57698578625405882]].every(([x, a, b, ref]) => near(incBeta(x, a, b), ref, 1e-11))],
+    ['Beta quantiles agree with mpmath at six points (relative error < 1e-9)', () => [[0.025, 4, 8, 0.1092634438190981], [0.975, 4, 8, 0.60974255957242118], [0.025, 1, 100001, 2.5317551603849152e-7], [0.975, 100001, 1, 0.99999974682448396], [0.5, 0.5, 0.5, 0.5], [0.975, 0.5, 10.5, 0.21719626750921052]].every(([p, a, b, ref]) => Math.abs(betaQuantile(p, a, b) - ref) <= 1e-9 * Math.max(ref, 1e-300) + 1e-16)],
+    ['Closed form I_x(1, b) = 1 − (1 − x)^b for b = 100 001', () => [1e-7, 1e-5, 4e-5].every(x => near(incBeta(x, 1, 100001), 1 - Math.pow(1 - x, 100001), 1e-11))],
+    ['Density chart, k = 0 of n = 100 000 (uniform prior): view zooms near 0 and the sampled peak reaches the true peak', () => { densityChart([{name: 'posterior', color: '#000', f: x => betaPdf(x, 1, 100001), focus: true}], 't', [1, 100001]); const L = densityChart.last; return L.zoomed && L.x1 < 1e-3 && L.peakSampled >= 0.95 * L.peakTrue; }],
+    ['Density chart, k = n = 100 000: view zooms near 1 and the peak is captured', () => { densityChart([{name: 'posterior', color: '#000', f: x => betaPdf(x, 100001, 1), focus: true}], 't', [100001, 1]); const L = densityChart.last; return L.zoomed && L.x0 > 0.999 && L.peakSampled >= 0.95 * L.peakTrue; }],
+    ['Density chart flags an infinite peak (Jeffreys prior, k = 0, n = 1000) as clipped', () => { densityChart([{name: 'posterior', color: '#000', f: x => betaPdf(x, 0.5, 1000.5), focus: true, infinite: true}], 't', [0.5, 1000.5]); const L = densityChart.last; return L.clipped.includes('posterior') && !Number.isFinite(L.peakTrue); }],
+    ['Invalid inputs clear old results and the page settings are restored afterwards', () => {
+      const keep = {k: $('k').value, seed: $('seqSeed').value, mu0: $('mu0').value};
+      $('k').value = 'abc'; renderBeta(); const b = /previous results cleared/.test($('betaChart').textContent) && STATE.beta === null;
+      $('seqSeed').value = '-1'; renderSeq(); const q = /previous results cleared/.test($('seqChart').textContent) && STATE.seq === null;
+      $('mu0').value = ''; renderNormal(); const nn = /previous results cleared/.test($('normOut').textContent) && /empty field/.test($('normErr').textContent);
+      $('k').value = keep.k; $('seqSeed').value = keep.seed; $('mu0').value = keep.mu0; renderBeta(); renderSeq(); renderNormal();
+      return b && q && nn && STATE.beta && STATE.seq && $('k').value === keep.k; }],
+    ['Custom prior outside [0.05, 10 000] is rejected', () => { const keep = [$('priorB').value, $('customAB').value]; $('priorB').value = 'custom'; $('customAB').value = '0.001, 2'; let bad = false; try { readBeta(); } catch (e) { bad = true; } $('priorB').value = keep[0]; $('customAB').value = keep[1]; return bad; }]
+  ]);
+}
+$('source').textContent = [posteriorAlert, incBeta, betaQuantile, betaSummary, normalPosterior, sellke].map(f => f.toString()).join('\n\n');
+
+// ---------- Start ----------
+for (const id of ['prior', 'sens', 'fpr']) $(id).onchange = renderAlert;
+$('priorB').onchange = () => { $('customWrap').hidden = $('priorB').value !== 'custom'; renderBeta(); };
+$('betaRun').onclick = renderBeta; for (const id of ['k', 'n', 'customAB']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') renderBeta(); });
+$('seqRun').onclick = renderSeq; for (const id of ['trueTheta', 'seqPrior']) $(id).onchange = renderSeq;
+$('normRun').onclick = renderNormal;
+renderAlert(); renderBeta(); renderSeq(); renderNormal(); renderP();
+$('testRun').onclick = () => { $('testRun').disabled = true; $('testOut').textContent = 'Running…'; setTimeout(() => { tests(); $('testRun').disabled = false; }, 30); };
+</script>
+</body>
+</html>
