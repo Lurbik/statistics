@@ -12,6 +12,7 @@ Ludovico Toto · MSc Cybersecurity, Sapienza University of Rome · 2026/2027
 | HMWK 5 — Riemann vs Lebesgue integration and the normal CDF (overview of Ex. 1 and Ex. 2) | https://lurbik.github.io/statistics/HMWK5.html |
 | HMWK 6 — Statistical independence: contingency tables and the chi-square test | https://lurbik.github.io/statistics/HMWK6.html |
 | HMWK 7 — Modes of convergence and Bayesian inference (overview of Ex. 1 and Ex. 2) | https://lurbik.github.io/statistics/HMWK7.html |
+| HMWK 8 — Correlation, regression and the two regression lines | https://lurbik.github.io/statistics/HMWK8.html |
 | Course project — Online statistics for network anomaly detection | https://lurbik.github.io/statistics/tesina/tesina.html |
 
 ## Files
@@ -30,6 +31,7 @@ Ludovico Toto · MSc Cybersecurity, Sapienza University of Rome · 2026/2027
 - `HMWK7.html` — HMWK 7 overview page linking the two exercises.
 - `HMWK7_ex1.html` — HMWK 7, exercise 1. Almost-sure, in-probability, mean-square and in-distribution convergence: definitions, implications with simulated counterexamples, weak and strong LLN, CLT and Berry–Esseen rate, why √n appears (additivity of variance, effect of correlation on standard errors).
 - `HMWK7_ex2.html` — HMWK 7, exercise 2. Conditional probability and Bayes' theorem: prior, likelihood and posterior in an intrusion-alert example (base rates), Beta–Binomial inference for an exploit's success rate with prior sensitivity and sequential updating, Normal–Normal model, and p-values versus posterior probabilities.
+- `HMWK8.html` — HMWK 8. Pearson correlation and its properties, the least-squares problem for y = a + b·x solved as the minimum of a functional of (a, b) (completing the square and normal equations with Sylvester's criterion), the two regression lines and the identity r = sign·√(b_yx·b_xy), an interactive lab for any dataset (synthetic, Anscombe's quartet, pasted CSV or clicked points), a proof that independence implies uncorrelation with exact counterexamples to the converse, and a simulation of √n·r for independent and dependent-but-uncorrelated pairs. Plain HTML/CSS/JavaScript, no libraries.
 - `tesina/` — Course project (mini thesis). `tesina.pdf` / `tesina.html` plus the Python scripts that produce every figure and number (`cancellazione.py`, `welford_shift.py`, `anomalie.py`, `bayes_chan.py`, `build_report.py`). Synthetic traffic only.
 
 All wallet examples use the public test mnemonic `test test … junk`; no real wallet is involved. All other data is synthetic and generated in the browser.

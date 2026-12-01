@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 8 — Correlation and Regression</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg);overflow-x:clip}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+table.wraptext td,table.wraptext th{white-space:normal;min-width:110px}
+/* On narrow screens wide charts and tables scroll inside their box: say so. */
+@media(max-width:760px){.chart::before,.table::before{display:block;font-size:.75rem;color:var(--muted);padding:2px 4px;position:sticky;left:0}.chart::before{content:"← swipe sideways to see the whole chart →"}.table::before{content:"← swipe sideways to see all columns →"}}
+
+@media(min-width:761px){.grid2 .chart svg{min-width:0}}
+.guide ol{margin:6px 0 0;padding-left:20px}
+textarea{font:.86rem/1.4 var(--mono);width:100%;min-height:110px;padding:8px;border:1px solid #b9c9ca;border-radius:7px;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+@media(max-width:760px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.kpis .panel{margin:0;padding:12px 14px}
+.chk{display:flex;align-items:center;gap:6px;flex-direction:row;font-size:.86rem;color:var(--ink)}
+.chk input{width:auto}
+svg.click{cursor:crosshair}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow">Statistics · Homework 8</p>
+<h1>Correlation, regression and the two regression lines</h1>
+<p class="lead">What the correlation coefficient measures and what it does not; the least-squares problem for the line y = a + b·x solved as the minimum of a functional of (a, b); the two regression lines of any dataset and the check that r is the geometric mean of the two regression coefficients; and a proof that independence implies uncorrelation — but not the other way round.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#corr">01 · Correlation</a><a href="#ls">02 · Least squares</a><a href="#two">03 · Two lines</a><a href="#lab">04 · Dataset lab</a><a href="#indep">05 · Independence</a><a href="#sim">06 · Simulation</a><a href="#discussion">07 · Discussion</a><a href="#tests">08 · Tests</a>
+</div></nav>
+<main class="wrap">
+<div class="panel guide noPrint">
+<h3>How to use this page</h3>
+<ol>
+<li>Sections 01–03 give the definitions and the proofs (least squares, the two regression lines, r as a geometric mean).</li>
+<li>Section 04 is the lab: pick a dataset, paste your own CSV or click on the chart to add points. Both regression lines are drawn and every identity is checked numerically on the data shown.</li>
+<li>Section 05 proves that independence implies uncorrelation and gives exact counterexamples to the converse; section 06 simulates the sample correlation of independent and of dependent-but-uncorrelated pairs.</li>
+<li>Self-tests are run from the button at the bottom. Assignment (as written on the board): <i>explore the concept of correlation; its relationship with regression; solve the regression problem (functional in a, b); given any dataset (X, Y) compute the two regression lines and verify that r is equal to the geometric average of the regression coefficients; prove that independence implies uncorrelation.</i></li>
+</ol>
+</div>
+
+<section id="corr">
+<h2><small>01</small>The concept of correlation</h2>
+<div class="grid2">
+<div class="panel"><h3>Definitions</h3>
+<p>For a dataset (x<sub>1</sub>, y<sub>1</sub>), …, (x<sub>n</sub>, y<sub>n</sub>) write x̃<sub>i</sub> = x<sub>i</sub> − x̄, ỹ<sub>i</sub> = y<sub>i</sub> − ȳ and</p>
+<div class="math">S<sub>xx</sub> = Σ x̃<sub>i</sub><sup>2</sup>, &nbsp; S<sub>yy</sub> = Σ ỹ<sub>i</sub><sup>2</sup>, &nbsp; S<sub>xy</sub> = Σ x̃<sub>i</sub> ỹ<sub>i</sub></div>
+<p>The sample covariance is s<sub>xy</sub> = S<sub>xy</sub>/(n − 1), the variances are s<sub>x</sub><sup>2</sup> = S<sub>xx</sub>/(n − 1), s<sub>y</sub><sup>2</sup> = S<sub>yy</sub>/(n − 1), and Pearson’s correlation coefficient is</p>
+<div class="math boxed">r = s<sub>xy</sub> / (s<sub>x</sub> s<sub>y</sub>) = S<sub>xy</sub> / √(S<sub>xx</sub> S<sub>yy</sub>)</div>
+<p class="note">The factor 1/(n − 1) (or 1/n) cancels, so r does not depend on that choice. For random variables: Cov(X, Y) = E[(X − μ<sub>X</sub>)(Y − μ<sub>Y</sub>)] = E[XY] − E[X]E[Y] and ρ = Cov(X, Y)/(σ<sub>X</sub>σ<sub>Y</sub>); r is its sample estimate.</p>
+</div>
+<div class="panel"><h3>What it measures</h3>
+<p>The covariance is positive when x̃ and ỹ tend to have the same sign (points in the upper-right and lower-left quadrants around (x̄, ȳ)), negative when they tend to have opposite signs. Dividing by s<sub>x</sub>s<sub>y</sub> removes the units:</p>
+<ul>
+<li><b>Geometric view.</b> r = ⟨x̃, ỹ⟩ / (‖x̃‖ ‖ỹ‖) is the cosine of the angle between the centred vectors x̃, ỹ ∈ ℝ<sup>n</sup>; hence −1 ≤ r ≤ 1 (Cauchy–Schwarz), and |r| = 1 exactly when ỹ = c·x̃ for some c ≠ 0, i.e. all points lie on a non-horizontal, non-vertical line (sign of r = sign of c).</li>
+<li><b>Invariance.</b> If x′ = αx + β and y′ = γy + δ with α, γ ≠ 0, then r′ = sign(αγ)·r: changing units or origin does not change the strength of the association.</li>
+<li><b>Linear only.</b> r measures how well a <em>straight line</em> fits. y = x<sup>2</sup> on a symmetric range has r ≈ 0 although y is a function of x (dataset “Nonlinear” in the lab).</li>
+<li><b>Fragile.</b> One outlier can create or destroy a large r, and very different scatter plots can share the same r (Anscombe’s quartet in the lab). Correlation is not causation: a common cause can correlate two variables that do not influence each other.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="ls">
+<h2><small>02</small>The regression problem: minimising a functional of (a, b)</h2>
+<div class="panel">
+<p>We look for the line y = a + b·x that best predicts y from x, in the sense of least squares: minimise the functional</p>
+<div class="math boxed">J(a, b) = Σ<sub>i=1</sub><sup>n</sup> (y<sub>i</sub> − a − b x<sub>i</sub>)<sup>2</sup>, &nbsp; (a, b) ∈ ℝ<sup>2</sup></div>
+<div class="grid2">
+<div><h3>Proof 1 — completing the square</h3>
+<p>Write y<sub>i</sub> − a − b x<sub>i</sub> = (ỹ<sub>i</sub> − b x̃<sub>i</sub>) + (ȳ − a − b x̄). Squaring and summing, the cross term is 2(ȳ − a − b x̄)·Σ(ỹ<sub>i</sub> − b x̃<sub>i</sub>) = 0 because Σx̃<sub>i</sub> = Σỹ<sub>i</sub> = 0. Then Σ(ỹ<sub>i</sub> − b x̃<sub>i</sub>)<sup>2</sup> = S<sub>yy</sub> − 2bS<sub>xy</sub> + b<sup>2</sup>S<sub>xx</sub>, and completing the square in b (S<sub>xx</sub> &gt; 0):</p>
+<div class="math">J(a, b) = n (ȳ − a − b x̄)<sup>2</sup> + S<sub>xx</sub> (b − S<sub>xy</sub>/S<sub>xx</sub>)<sup>2</sup> + S<sub>yy</sub> − S<sub>xy</sub><sup>2</sup>/S<sub>xx</sub></div>
+<p>The first two terms are ≥ 0 and vanish together only at one point, so the <b>unique global minimum</b> is</p>
+<div class="math boxed">b* = S<sub>xy</sub>/S<sub>xx</sub> = s<sub>xy</sub>/s<sub>x</sub><sup>2</sup> = r·s<sub>y</sub>/s<sub>x</sub>, &nbsp; a* = ȳ − b* x̄</div>
+<p>and the minimum value is J(a*, b*) = S<sub>yy</sub> − S<sub>xy</sub><sup>2</sup>/S<sub>xx</sub> = <b>S<sub>yy</sub>(1 − r<sup>2</sup>)</b>.</p>
+</div>
+<div><h3>Proof 2 — calculus (normal equations)</h3>
+<p>J is a quadratic polynomial in (a, b). Setting the gradient to zero:</p>
+<div class="math">∂J/∂a = −2 Σ (y<sub>i</sub> − a − b x<sub>i</sub>) = 0 &nbsp;⇒&nbsp; ȳ = a + b x̄</div>
+<div class="math">∂J/∂b = −2 Σ x<sub>i</sub>(y<sub>i</sub> − a − b x<sub>i</sub>) = 0 &nbsp;⇒&nbsp; Σ x<sub>i</sub>ỹ<sub>i</sub> = b Σ x<sub>i</sub>x̃<sub>i</sub></div>
+<p>The first equation says the line passes through the centroid (x̄, ȳ); substituting it into the second, and using Σx<sub>i</sub>ỹ<sub>i</sub> = S<sub>xy</sub> and Σx<sub>i</sub>x̃<sub>i</sub> = S<sub>xx</sub>, gives the same b*. The Hessian is</p>
+<div class="math">∇<sup>2</sup>J = 2 [[n, Σx<sub>i</sub>], [Σx<sub>i</sub>, Σx<sub>i</sub><sup>2</sup>]], &nbsp; det = 4(nΣx<sub>i</sub><sup>2</sup> − (Σx<sub>i</sub>)<sup>2</sup>) = 4nS<sub>xx</sub></div>
+<p>By Sylvester’s criterion it is positive definite iff its leading principal minors are positive: the first is 2n &gt; 0 always, the second is det = 4nS<sub>xx</sub>, positive iff S<sub>xx</sub> &gt; 0 (the x<sub>i</sub> are not all equal). Then J is strictly convex and the stationary point is the global minimum. If all x<sub>i</sub> are equal the problem has infinitely many solutions — no line “y on x” is defined.</p>
+</div>
+</div>
+<div class="callout"><p style="margin:0"><b>Link with correlation.</b> Since J(a*, b*) = S<sub>yy</sub>(1 − r<sup>2</sup>) ≥ 0, we get again |r| ≤ 1, and</p>
+<div class="math">r<sup>2</sup> = 1 − J(a*, b*)/S<sub>yy</sub> = 1 − (residual sum of squares)/(total sum of squares)</div>
+<p style="margin:0">is the fraction of the variability of y explained by the line. In standard units z<sub>x</sub> = x̃/s<sub>x</sub>, z<sub>y</sub> = ỹ/s<sub>y</sub> the fitted line is simply <b>ẑ<sub>y</sub> = r·z<sub>x</sub></b>: correlation <em>is</em> the regression slope once both variables are standardised. Because |r| &lt; 1 unless the fit is perfect, the prediction is pulled towards the mean (“regression to the mean”). The same algebra with expectations instead of sums gives the best linear predictor of a random variable: b = Cov(X, Y)/Var(X), a = E[Y] − b E[X].</p></div>
+</div>
+</section>
+
+<section id="two">
+<h2><small>03</small>The two regression lines and r as their geometric mean</h2>
+<div class="grid2">
+<div class="panel"><h3>Two different problems</h3>
+<p>Predicting y from x minimises <b>vertical</b> distances; predicting x from y minimises <b>horizontal</b> distances. Exchanging the roles of x and y in section 02:</p>
+<div class="math">y on x: &nbsp; y = a<sub>yx</sub> + b<sub>yx</sub> x, &nbsp; b<sub>yx</sub> = S<sub>xy</sub>/S<sub>xx</sub>, &nbsp; a<sub>yx</sub> = ȳ − b<sub>yx</sub> x̄</div>
+<div class="math">x on y: &nbsp; x = a<sub>xy</sub> + b<sub>xy</sub> y, &nbsp; b<sub>xy</sub> = S<sub>xy</sub>/S<sub>yy</sub>, &nbsp; a<sub>xy</sub> = x̄ − b<sub>xy</sub> ȳ</div>
+<p>Both lines pass through (x̄, ȳ). Drawn in the same (x, y) plane, the second has slope 1/b<sub>xy</sub>, so the ratio of the two slopes is b<sub>yx</sub>·b<sub>xy</sub> = r<sup>2</sup> ≤ 1: in absolute value the line “y on x” is never steeper than the line “x on y” (|b<sub>yx</sub>| ≤ |1/b<sub>xy</sub>|: it is never closer to vertical; with r &lt; 0 both slopes are negative). They <b>coincide iff |r| = 1</b>, and when r = 0 they are horizontal (y = ȳ) and vertical (x = x̄) — perpendicular.</p>
+</div>
+<div class="panel"><h3>Proof that r is the geometric mean</h3>
+<div class="math">b<sub>yx</sub> · b<sub>xy</sub> = (S<sub>xy</sub>/S<sub>xx</sub>)(S<sub>xy</sub>/S<sub>yy</sub>) = S<sub>xy</sub><sup>2</sup>/(S<sub>xx</sub>S<sub>yy</sub>) = r<sup>2</sup></div>
+<p>Both coefficients have the sign of S<sub>xy</sub>, which is also the sign of r. Therefore</p>
+<div class="math boxed">r = sign(b<sub>yx</sub>) · √(b<sub>yx</sub> · b<sub>xy</sub>)</div>
+<p>r is the geometric mean of the two regression coefficients, taken with their common sign (if S<sub>xy</sub> = 0 both coefficients and r are 0). Equivalently b<sub>yx</sub> = r·s<sub>y</sub>/s<sub>x</sub> and b<sub>xy</sub> = r·s<sub>x</sub>/s<sub>y</sub>: the units cancel in the product. It requires S<sub>xx</sub> &gt; 0 and S<sub>yy</sub> &gt; 0, the same conditions under which r is defined.</p>
+<p class="note">Since √(b<sub>yx</sub>b<sub>xy</sub>) ≤ (|b<sub>yx</sub>| + |b<sub>xy</sub>|)/2 (AM–GM), |r| never exceeds the arithmetic mean of the absolute coefficients.</p>
+</div>
+</div>
+</section>
+
+<section id="lab">
+<h2><small>04</small>Dataset lab: both regression lines on any dataset</h2>
+<div class="panel">
+<div class="controls noPrint">
+<label>Dataset<select id="ds">
+<option value="normal" selected>Synthetic bivariate normal (choose ρ)</option>
+<option value="ans1">Anscombe I</option><option value="ans2">Anscombe II</option><option value="ans3">Anscombe III</option><option value="ans4">Anscombe IV</option>
+<option value="nonlin">Nonlinear: y = x² + noise, x symmetric</option>
+<option value="outlier">Independent cloud + one outlier</option>
+<option value="line">Exact line y = 8 − 0.5x</option>
+<option value="click">Click on the chart to add points</option>
+<option value="csv">Paste your own CSV</option>
+</select></label>
+<label id="rhoL">ρ = <span id="rhoV">0.70</span><input type="range" id="rho" min="-1" max="1" step="0.05" value="0.7"></label>
+<label id="nL">n<input type="number" id="n" min="3" max="20000" value="60" style="width:90px"></label>
+<label id="seedL">seed<input type="number" id="seed" value="8" style="width:80px"></label>
+<label class="chk"><input type="checkbox" id="resV"> vertical residuals (y on x)</label>
+<label class="chk"><input type="checkbox" id="resH"> horizontal residuals (x on y)</label>
+</div>
+<div id="csvBox" hidden>
+<p class="note">Two numeric columns X and Y (separated by comma, semicolon, tab or spaces; with semicolons or tabs a decimal comma is accepted). Header or non-numeric lines are skipped and counted; extra columns are ignored. The data are processed only in this browser; the example below is loaded at once, edit it and press the button to use your own.</p>
+<textarea id="csv" spellcheck="false">x,y
+1,2.1
+2,3.9
+3,6.2
+4,7.8
+5,10.1
+6,11.7</textarea>
+<p><button id="useCsv">Use pasted data</button></p>
+</div>
+<div id="clickBox" hidden class="noPrint"><p class="note">Click inside the chart to add a point (axes fixed to [0, 10] × [0, 10]). <button class="ghost" id="undo">Undo</button> <button class="ghost" id="clear">Clear</button></p></div>
+<div id="labChart"></div>
+<div id="labOut"></div>
+</div>
+</section>
+
+<section id="indep">
+<h2><small>05</small>Independence implies uncorrelation</h2>
+<div class="panel">
+<p><b>Theorem.</b> Let X and Y be independent random variables with E|X| &lt; ∞ and E|Y| &lt; ∞. Then E|XY| &lt; ∞ and E[XY] = E[X]·E[Y]; hence Cov(X, Y) = 0, and if 0 &lt; Var X, Var Y &lt; ∞ also ρ(X, Y) = 0.</p>
+<div class="grid2">
+<div><h3>Proof (discrete case)</h3>
+<p>Independence means p(x, y) = P(X = x, Y = y) = p<sub>X</sub>(x) p<sub>Y</sub>(y) for all x, y. First, absolute convergence:</p>
+<div class="math">E|XY| = Σ<sub>x</sub>Σ<sub>y</sub> |x||y| p<sub>X</sub>(x)p<sub>Y</sub>(y)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = (Σ<sub>x</sub>|x|p<sub>X</sub>(x))(Σ<sub>y</sub>|y|p<sub>Y</sub>(y)) = E|X|·E|Y| &lt; ∞</div>
+<p>(series of non-negative terms can be rearranged freely). Because the double series converges absolutely, it can be summed in any order, and the same factorisation without absolute values gives</p>
+<div class="math">E[XY] = Σ<sub>x</sub>Σ<sub>y</sub> x y p<sub>X</sub>(x)p<sub>Y</sub>(y)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = Σ<sub>x</sub> x p<sub>X</sub>(x) · Σ<sub>y</sub> y p<sub>Y</sub>(y) = E[X]·E[Y]</div>
+<p>so Cov(X, Y) = E[XY] − E[X]E[Y] = 0. ∎</p>
+</div>
+<div><h3>Continuous and general case</h3>
+<p>With densities, independence is f(x, y) = f<sub>X</sub>(x) f<sub>Y</sub>(y). Tonelli’s theorem gives ∫∫|x||y| f<sub>X</sub>f<sub>Y</sub> dx dy = E|X|·E|Y| &lt; ∞, and then Fubini’s theorem allows the iterated integral:</p>
+<div class="math">E[XY] = ∫ x f<sub>X</sub>(x) dx · ∫ y f<sub>Y</sub>(y) dy = E[X]·E[Y]</div>
+<p>In general (no densities needed) independence means that the joint law of (X, Y) is the product measure P<sub>X</sub> ⊗ P<sub>Y</sub>, and the same Tonelli–Fubini argument applies. More generally E[g(X)h(Y)] = E[g(X)]E[h(Y)] for all integrable g(X), h(Y): independent variables are uncorrelated <em>after any transformation</em>.</p>
+</div>
+</div>
+<div class="callout warn"><b>The converse is false.</b> Uncorrelation is only the special case g(x) = x, h(y) = y: it says that there is no <em>linear</em> association. (Requiring Cov(g(X), h(Y)) = 0 for <em>all</em> bounded measurable g, h is instead equivalent to independence.) Exact counterexample: X uniform on {−1, 0, 1} and Y = X<sup>2</sup>.</div>
+<div id="exactOut"></div>
+<p>Two continuous examples, simulated in section 06: (i) X ~ N(0, 1), S = ±1 with probability ½ independent of X, Y = S·X: then Y ~ N(0, 1), Cov(X, Y) = E[S]E[X<sup>2</sup>] = 0, but |Y| = |X|; (ii) a point (cos U, sin U) uniform on the unit circle: Cov = E[cos U sin U] = ½E[sin 2U] = 0, but X<sup>2</sup> + Y<sup>2</sup> = 1. Example (i) also shows that two normal marginals are not enough: <b>only for a jointly normal pair</b> does ρ = 0 imply independence, because then the joint density factorises.</p>
+</div>
+</section>
+
+<section id="sim">
+<h2><small>06</small>Simulation: the sample correlation when ρ = 0</h2>
+<div class="panel">
+<p>Even for independent variables the <em>sample</em> r of a finite dataset is not exactly 0. If ρ = 0 and E[X̃<sup>2</sup>Ỹ<sup>2</sup>] &lt; ∞, the central limit theorem for the sample covariance (see <a href="https://lurbik.github.io/statistics/HMWK7_ex1.html#sqrtn">HMWK 7, why √n</a>) gives</p>
+<div class="math boxed">√n · r → N(0, τ<sup>2</sup>), &nbsp; τ<sup>2</sup> = E[X̃<sup>2</sup>Ỹ<sup>2</sup>] / (σ<sub>X</sub><sup>2</sup>σ<sub>Y</sub><sup>2</sup>), &nbsp; X̃ = X − μ<sub>X</sub>, Ỹ = Y − μ<sub>Y</sub></div>
+<p>Under independence E[X̃<sup>2</sup>Ỹ<sup>2</sup>] = σ<sub>X</sub><sup>2</sup>σ<sub>Y</sub><sup>2</sup>, so τ = 1 whatever the distributions. For dependent but uncorrelated pairs τ can be anything: Y = S·X gives τ<sup>2</sup> = E[X<sup>4</sup>] = 3, the circle gives τ<sup>2</sup> = (1/8)/(1/4) = ½, and Y = X<sup>2</sup> with X ~ N(0, 1) gives τ<sup>2</sup> = E[X<sup>2</sup>(X<sup>2</sup> − 1)<sup>2</sup>]/Var(X<sup>2</sup>) = (15 − 6 + 1)/2 = 5. The usual test “reject ρ = 0 if |√n·r| &gt; 1.96” assumes τ = 1, i.e. it is really a test calibrated under independence.</p>
+<div class="controls noPrint">
+<label>Pair (X, Y)<select id="pair">
+<option value="nn" selected>Independent: X, Y ~ N(0, 1)</option>
+<option value="eu">Independent: X ~ Exp(1), Y ~ U(0, 1)</option>
+<option value="bn">Independent: X ~ Bernoulli(0.3), Y ~ N(5, 4)</option>
+<option value="sx">Dependent, uncorrelated: Y = S·X</option>
+<option value="circ">Dependent, uncorrelated: (cos U, sin U)</option>
+<option value="sq">Dependent, uncorrelated: Y = X², X ~ N(0, 1)</option>
+</select></label>
+<label>n per sample<select id="simN"><option>20</option><option selected>100</option><option>500</option></select></label>
+<label>replicates M<select id="simM"><option>500</option><option selected>2000</option><option>5000</option></select></label>
+<label>seed<input type="number" id="simSeed" value="1" style="width:80px"></label>
+<button id="simRun">Run simulation</button>
+</div>
+<div id="simOut"><p class="note">Not run yet.</p></div>
+</div>
+</section>
+
+<section id="discussion">
+<h2><small>07</small>Discussion</h2>
+<div class="panel">
+<ul>
+<li><b>Correlation and regression are the same information, read differently.</b> r is symmetric in x and y and has no units; a regression coefficient is asymmetric (it depends on which variable is predicted) and has units of y per unit of x. In standard units both regression slopes equal r, and their product is r<sup>2</sup> in any units.</li>
+<li><b>Why two lines.</b> The regression line is a prediction rule, not “the” line through the cloud. Predicting y from x and x from y are different questions with different answers, unless the points lie exactly on a line. (A symmetric fit that minimises perpendicular distances — orthogonal regression — is a third, different problem.)</li>
+<li><b>Limits.</b> r and least squares only see linear structure and are sensitive to outliers (Anscombe III and IV, the outlier dataset). Always look at the scatter plot; rank correlations (Spearman) and robust regressions are common alternatives.</li>
+<li><b>Independence vs uncorrelation.</b> Independence is about the whole joint distribution; uncorrelation is one number. In security data this matters: a feature can be uncorrelated with the attack label and still be informative through a non-linear relation (e.g. traffic that is anomalous both when too low and when too high). Testing independence requires the whole table or distribution, as in the chi-square test of <a href="https://lurbik.github.io/statistics/HMWK6.html">HMWK 6</a>.</li>
+<li><b>Numerics.</b> The page computes means first and then the centred sums S<sub>xx</sub>, S<sub>yy</sub>, S<sub>xy</sub> (two passes). The one-pass formula Σx<sub>i</sub>y<sub>i</sub> − n x̄ ȳ loses accuracy by cancellation when the means are large compared with the spread — the same issue as the variance in <a href="https://lurbik.github.io/statistics/HMWK4.html">HMWK 4</a>.</li>
+</ul>
+</div>
+</section>
+
+<section id="tests">
+<h2><small>08</small>Self-tests</h2>
+<div class="panel">
+<p>The tests check the formulas numerically: closed form against the normal equations solved independently, the minimum against perturbations, r = ±√(b<sub>yx</sub>b<sub>xy</sub>) on many random datasets, invariances, the published values for Anscombe’s quartet, the CSV parser, the exact counterexample and the simulated limits of section 06. They test the code, not the interpretation.</p>
+<button id="runTests">Run self-tests</button>
+<div id="testOut"><p class="note">Not run yet.</p></div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">Ludovico Toto · Statistics · HMWK 8 · <a href="https://lurbik.github.io/statistics/">All homeworks</a><br>
+Sources: F. J. Anscombe, “Graphs in statistical analysis”, <i>The American Statistician</i> 27(1), 17–21 (1973) (quartet data); <a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient">Pearson correlation coefficient</a>; <a href="https://en.wikipedia.org/wiki/Simple_linear_regression">Simple linear regression</a>; <a href="https://en.wikipedia.org/wiki/Fubini%27s_theorem">Fubini’s theorem</a>. Plain HTML/CSS/JavaScript, no external libraries, no network requests; a pasted CSV is processed only in this browser. Prepared with AI assistance; all numbers are computed in the browser and the core functions are checked by the self-tests, which do not by themselves guarantee the correctness of every interpretation.</div></footer>
+
+<script>
+'use strict';
+// ---------- Shared helpers: formatting and small SVG charts (no libraries) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Up to `sig` significant digits; exponent notation for extreme magnitudes.
+const fmt = (x, sig = 6) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : !Number.isFinite(x) ? 'N/A' : x === 0 ? '0' : (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4) ? x.toExponential(Math.max(1, sig - 3)) : Number(x.toPrecision(sig)).toLocaleString('en-US', {maximumFractionDigits: 15});
+const fmtErr = x => !Number.isFinite(x) ? (Number.isNaN(x) ? 'N/A' : '∞') : x === 0 ? '0' : x.toExponential(1);
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = []; for (let t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(Math.abs(t) < step * 1e-9 ? 0 : t);
+  return out;
+}
+// Keeps sign and mantissa: 2e-5 stays 2e-5, −5e-5 stays −5e-5.
+const tickLabel = v => v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(Math.abs(v / 10 ** Math.floor(Math.log10(Math.abs(v))) - Math.round(v / 10 ** Math.floor(Math.log10(Math.abs(v))))) < 1e-9 ? 0 : 1).replace('e+', 'e') : fmt(v, 3);
+function runChecks(target, list) {
+  const out = list.map(([name, fn]) => { let ok = false, msg = ''; try { ok = !!fn(); } catch (e) { msg = ' (' + e.message + ')'; } return [ok, name + msg]; });
+  const pass = out.filter(r => r[0]).length;
+  $(target).innerHTML = '<pre>' + out.map(r => (r[0] ? 'PASS — ' : 'FAIL — ') + esc(r[1])).join('\n') + '\n\n' + pass + ' passed, ' + (out.length - pass) + ' failed.</pre>';
+}
+
+
+// ---------- Random numbers (seeded, reproducible) ----------
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function normalGen(u) { let spare = null; return () => { if (spare !== null) { const s = spare; spare = null; return s; } let a; do a = u(); while (a <= 0); const b = u(), R = Math.sqrt(-2 * Math.log(a)); spare = R * Math.sin(2 * Math.PI * b); return R * Math.cos(2 * Math.PI * b); }; }
+
+// ---------- Core statistics: two passes (means, then centred sums) ----------
+// Robustness: (1) constancy is tested exactly (min === max), so rounding residue can never make constant data look variable;
+// (2) each variable is rescaled by an exact power of two so that max|value| is in [1, 2): no overflow for values near 1e200,
+// no underflow near 1e-200 (r is scale-invariant; slopes, means and deviations are rescaled at the end);
+// (3) the corrected centred sums are clamped at 0.
+const pow2Scale = m => m > 0 && Number.isFinite(m) ? 2 ** Math.max(-1022, Math.min(1000, -Math.floor(Math.log2(m)))) : 1; // exponent clamped: 2^1000 and 2^-1022 are exact doubles
+function regStats(xs, ys) {
+  const n = xs.length;
+  const st = {n, ok: false, okYX: false, okXY: false};
+  if (n < 2 || ys.length !== n) { st.msg = 'At least two points are needed.'; return st; }
+  let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+  for (let i = 0; i < n; i++) { const x = xs[i], y = ys[i]; if (x < xmin) xmin = x; if (x > xmax) xmax = x; if (y < ymin) ymin = y; if (y > ymax) ymax = y; }
+  const ex = pow2Scale(Math.max(Math.abs(xmin), Math.abs(xmax))), ey = pow2Scale(Math.max(Math.abs(ymin), Math.abs(ymax)));
+  let mx = 0, my = 0; for (let i = 0; i < n; i++) { mx += xs[i] * ex; my += ys[i] * ey; } mx /= n; my /= n;
+  let Sxx = 0, Syy = 0, Sxy = 0, cx = 0, cy = 0;
+  for (let i = 0; i < n; i++) { const dx = xs[i] * ex - mx, dy = ys[i] * ey - my; Sxx += dx * dx; Syy += dy * dy; Sxy += dx * dy; cx += dx; cy += dy; }
+  // second-order correction of the means (corrected two-pass algorithm), clamped at 0
+  Sxx = Math.max(0, Sxx - cx * cx / n); Syy = Math.max(0, Syy - cy * cy / n); Sxy -= cx * cy / n; mx += cx / n; my += cy / n;
+  const constX = xmin === xmax, constY = ymin === ymax;
+  if (constX) { Sxx = 0; Sxy = 0; mx = xmin * ex; } if (constY) { Syy = 0; Sxy = 0; my = ymin * ey; }
+  // scaled quantities (suffix s) → original units
+  st.mx = mx / ex; st.my = my / ey; st.Sxx = Sxx / (ex * ex); st.Syy = Syy / (ey * ey); st.Sxy = Sxy / (ex * ey);
+  st.sx = Math.sqrt(Sxx / (n - 1)) / ex; st.sy = Math.sqrt(Syy / (n - 1)) / ey; st.cov = Sxy / (n - 1) / (ex * ey);
+  if (Sxx > 0) { st.okYX = true; st.byx = Sxy / Sxx * ex / ey; st.ayx = st.my - st.byx * st.mx; }
+  if (Syy > 0) { st.okXY = true; st.bxy = Sxy / Syy * ey / ex; st.axy = st.mx - st.bxy * st.my; }
+  if (st.okYX && st.okXY) {
+    st.ok = true; st.r = Math.max(-1, Math.min(1, Sxy / Math.sqrt(Sxx * Syy)));
+    // the product b_yx·b_xy is formed from the scaled slopes: the factors ex/ey and ey/ex cancel exactly
+    const byxS = Sxy / Sxx, bxyS = Sxy / Syy; st.prod = byxS * bxyS; st.ga = Math.sign(byxS) * Math.sqrt(st.prod);
+  }
+  else st.msg = !constX && Sxx > 0 ? 'All y values are equal: S_yy = 0, so r and the line “x on y” are undefined.' : !constY && Syy > 0 ? 'All x values are equal: S_xx = 0, so r and the line “y on x” are undefined.' : 'All points coincide: nothing can be fitted.';
+  return st;
+}
+const sse = (xs, ys, a, b) => { let s = 0; for (let i = 0; i < xs.length; i++) { const e = ys[i] - a - b * xs[i]; s += e * e; } return s; };
+// Independent route: normal equations from raw sums, solved by Cramer's rule (used only as a cross-check).
+function normalEquations(xs, ys) {
+  const n = xs.length; let Sx = 0, Sy = 0, Sxx = 0, Sxy = 0;
+  for (let i = 0; i < n; i++) { Sx += xs[i]; Sy += ys[i]; Sxx += xs[i] * xs[i]; Sxy += xs[i] * ys[i]; }
+  const det = n * Sxx - Sx * Sx; return {a: (Sy * Sxx - Sx * Sxy) / det, b: (n * Sxy - Sx * Sy) / det};
+}
+
+// ---------- Datasets ----------
+const ANS_X = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5];
+const ANS = {
+  ans1: [ANS_X, [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68]],
+  ans2: [ANS_X, [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74]],
+  ans3: [ANS_X, [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73]],
+  ans4: [[8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8], [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89]]
+};
+function makeData(kind, n, rho, seed) {
+  const u = rng(seed), z = normalGen(u), xs = [], ys = [];
+  if (ANS[kind]) return {xs: ANS[kind][0].slice(), ys: ANS[kind][1].slice()};
+  if (kind === 'normal') { const c = Math.sqrt(Math.max(0, 1 - rho * rho)); for (let i = 0; i < n; i++) { const z1 = z(), z2 = z(); xs.push(50 + 10 * z1); ys.push(30 + 6 * (rho * z1 + c * z2)); } }
+  else if (kind === 'nonlin') for (let i = 0; i < n; i++) { const x = -3 + 6 * u(); xs.push(x); ys.push(x * x + 0.5 * z()); }
+  else if (kind === 'outlier') { for (let i = 0; i < n - 1; i++) { xs.push(5 + z()); ys.push(5 + z()); } xs.push(11); ys.push(11); }
+  else if (kind === 'line') for (let i = 0; i < n; i++) { const x = Math.round(100 * (2 + 12 * u())) / 100; xs.push(x); ys.push(8 - 0.5 * x); }
+  return {xs, ys};
+}
+// CSV: returns {xs, ys, skipped, extraCols}
+function parseCSV(text, maxRows = 200000) {
+  const xs = [], ys = []; let skipped = 0, extra = false;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    let parts;
+    if (/[;\t]/.test(line)) parts = line.split(/\s*[;\t]\s*/).map(s => s.replace(',', '.'));
+    else parts = line.split(/\s*,\s*|\s+/);
+    const nums = parts.filter(s => s !== '').map(s => /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s) ? Number(s) : NaN);
+    if (nums.length < 2 || !Number.isFinite(nums[0]) || !Number.isFinite(nums[1])) { skipped++; continue; }
+    if (nums.length > 2) extra = true;
+    if (xs.length >= maxRows) { skipped++; continue; }
+    xs.push(nums[0]); ys.push(nums[1]);
+  }
+  return {xs, ys, skipped, extraCols: extra};
+}
+
+// ---------- Scatter chart with the two regression lines ----------
+// Clip the line through (px, py) with direction (dx, dy) to the box; returns [x0, y0, x1, y1] or null.
+function clipLine(px, py, dx, dy, box) {
+  let t0 = -Infinity, t1 = Infinity;
+  for (const [p, d, lo, hi] of [[px, dx, box.x0, box.x1], [py, dy, box.y0, box.y1]]) {
+    if (d === 0) { if (p < lo || p > hi) return null; continue; }
+    let a = (lo - p) / d, b = (hi - p) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+  }
+  return t0 <= t1 ? [px + t0 * dx, py + t0 * dy, px + t1 * dx, py + t1 * dy] : null;
+}
+const CH = {W: 900, H: 470, L: 60, R: 18, T: 18, B: 40};
+function makeScale(box) {
+  const {W, H, L, R, T, B} = CH;
+  return {box, X: v => L + (v - box.x0) / (box.x1 - box.x0) * (W - L - R), Y: v => T + (box.y1 - v) / (box.y1 - box.y0) * (H - T - B),
+    invX: px => box.x0 + (px - L) / (W - L - R) * (box.x1 - box.x0), invY: py => box.y1 - (py - T) / (H - T - B) * (box.y1 - box.y0)};
+}
+function autoBox(xs, ys) {
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const px = (x1 - x0 || Math.abs(x0) || 1) * 0.08, py = (y1 - y0 || Math.abs(y0) || 1) * 0.08;
+  return {x0: x0 - px, x1: x1 + px, y0: y0 - py, y1: y1 + py};
+}
+function scatterSVG(xs, ys, st, sc, {lines = true, resV = false, resH = false, maxPts = 4000, click = false, label = 'Scatter plot'} = {}) {
+  const {W, H, L, R, T, B} = CH, {X, Y, box} = sc;
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label) + '"' + (click ? ' class="click" id="clickSvg"' : '') + '><title>' + esc(label) + '</title>';
+  s += '<rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="#fff"/>';
+  for (const t of niceTicks(box.y0, box.y1)) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 7) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of niceTicks(box.x0, box.x1, 8)) s += '<line y1="' + T + '" y2="' + (H - B) + '" x1="' + X(t) + '" x2="' + X(t) + '" stroke="#eef3f2"/><text x="' + X(t) + '" y="' + (H - B + 17) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">x</text><text x="' + L + '" y="12" font-size="11" fill="#526575">y</text>';
+  const n = xs.length, step = n > maxPts ? Math.ceil(n / maxPts) : 1;
+  if (lines && st.okYX && resV && n <= 2000) for (let i = 0; i < n; i += step) s += '<line x1="' + X(xs[i]).toFixed(1) + '" x2="' + X(xs[i]).toFixed(1) + '" y1="' + Y(ys[i]).toFixed(1) + '" y2="' + Y(st.ayx + st.byx * xs[i]).toFixed(1) + '" stroke="#147d71" stroke-opacity=".45"/>';
+  if (lines && st.okXY && resH && n <= 2000) for (let i = 0; i < n; i += step) s += '<line y1="' + Y(ys[i]).toFixed(1) + '" y2="' + Y(ys[i]).toFixed(1) + '" x1="' + X(xs[i]).toFixed(1) + '" x2="' + X(st.axy + st.bxy * ys[i]).toFixed(1) + '" stroke="#7353a8" stroke-opacity=".45"/>';
+  const r = n > 1000 ? 1.6 : 3;
+  for (let i = 0; i < n; i += step) s += '<circle cx="' + X(xs[i]).toFixed(1) + '" cy="' + Y(ys[i]).toFixed(1) + '" r="' + r + '" fill="#1b3041" fill-opacity="' + (n > 1000 ? .35 : .7) + '"/>';
+  if (lines && n >= 2 && Number.isFinite(st.mx)) {
+    if (st.okYX) { const c = clipLine(st.mx, st.my, 1, st.byx, box); if (c) s += '<line x1="' + X(c[0]) + '" y1="' + Y(c[1]) + '" x2="' + X(c[2]) + '" y2="' + Y(c[3]) + '" stroke="#147d71" stroke-width="2.5"/>'; }
+    if (st.okXY) { const c = clipLine(st.mx, st.my, st.bxy, 1, box); if (c) s += '<line x1="' + X(c[0]) + '" y1="' + Y(c[1]) + '" x2="' + X(c[2]) + '" y2="' + Y(c[3]) + '" stroke="#7353a8" stroke-width="2.5" stroke-dasharray="8 5"/>'; }
+    s += '<circle cx="' + X(st.mx) + '" cy="' + Y(st.my) + '" r="6" fill="#ae7016" stroke="#fff" stroke-width="2"><title>centroid (x̄, ȳ)</title></circle>';
+  }
+  s += '</svg>';
+  const note = step > 1 ? '<p class="note">Drawing one point in every ' + step + ' (' + Math.ceil(n / step) + ' of ' + n + '); all ' + n + ' points are used in the computations.</p>' : '';
+  const resNote = (resV || resH) && n > 2000 ? '<p class="note">Residual segments are drawn only for n ≤ 2000.</p>' : '';
+  return (lines ? '<div class="legend"><span style="--c:#147d71">y on x: y = a<sub>yx</sub> + b<sub>yx</sub>x (minimises vertical distances)</span><span class="dash" style="--c:#7353a8">x on y: x = a<sub>xy</sub> + b<sub>xy</sub>y (minimises horizontal distances)</span><span style="--c:#ae7016">centroid (x̄, ȳ)</span></div>' : '') + '<div class="chart">' + s + '</div>' + note + resNote;
+}
+
+// ---------- Lab ----------
+let clickPts = [], csvData = null, labScale = null;
+function labData() {
+  const kind = $('ds').value;
+  if (kind === 'click') return {xs: clickPts.map(p => p[0]), ys: clickPts.map(p => p[1])};
+  if (kind === 'csv') { if (!csvData) csvData = parseCSV($('csv').value); return csvData; }
+  const n = Math.round(+$('n').value), seed = Math.round(+$('seed').value);
+  if (!ANS[kind] && !(n >= 3 && n <= 20000 && Number.isFinite(seed))) return {xs: [], ys: [], err: 'Choose 3 ≤ n ≤ 20000 and an integer seed.'};
+  return makeData(kind, n, +$('rho').value, seed);
+}
+function row(name, val, note = '') { return '<tr><td>' + name + '</td><td>' + val + '</td><td style="text-align:left">' + note + '</td></tr>'; }
+function renderLab() {
+  const kind = $('ds').value;
+  $('rhoL').hidden = kind !== 'normal'; $('nL').hidden = $('seedL').hidden = !['normal', 'nonlin', 'outlier', 'line'].includes(kind);
+  $('csvBox').hidden = kind !== 'csv'; $('clickBox').hidden = kind !== 'click';
+  $('rhoV').textContent = (+$('rho').value).toFixed(2);
+  const d = labData(), {xs, ys} = d;
+  let head = '';
+  if (kind === 'csv' && csvData) head = '<p class="note">Read ' + xs.length + ' rows' + (csvData.skipped ? '; skipped ' + csvData.skipped + ' non-numeric, incomplete or excess line(s)' : '') + (csvData.extraCols ? '; only the first two columns are used' : '') + '.</p>';
+  if (d.err) { $('labChart').innerHTML = ''; $('labOut').innerHTML = '<p class="note">' + d.err + '</p>'; labScale = null; return; }
+  const st = regStats(xs, ys);
+  labScale = makeScale(kind === 'click' ? {x0: 0, x1: 10, y0: 0, y1: 10} : xs.length ? autoBox(xs, ys) : {x0: 0, x1: 10, y0: 0, y1: 10});
+  $('labChart').innerHTML = head + scatterSVG(xs, ys, st, labScale, {resV: $('resV').checked, resH: $('resH').checked, click: kind === 'click', label: 'Scatter plot with both regression lines'});
+  if (kind === 'click') $('clickSvg').addEventListener('click', onChartClick);
+  if (!st.ok) {
+    let msg = '<p class="note">' + esc(st.msg || 'Not enough data.') + '</p>';
+    if (st.n >= 2 && (st.okYX || st.okXY)) msg += '<p class="note">' + (st.okYX ? 'y on x: y = ' + fmt(st.ayx) + ' + ' + fmt(st.byx) + '·x (horizontal).' : 'x on y: x = ' + fmt(st.axy) + ' + ' + fmt(st.bxy) + '·y (vertical).') + '</p>';
+    $('labOut').innerHTML = msg; return;
+  }
+  // Verifications on these data
+  const rDirect = st.r; // = S_xy/√(S_xx S_yy), computed on the rescaled sums
+  const dGA = Math.abs(st.ga - rDirect), dProd = Math.abs(st.prod - rDirect * rDirect); // independent route: b_yx·b_xy in original units below
+  const J = sse(xs, ys, st.ayx, st.byx), Jid = st.Syy * (1 - st.r * st.r), scaleJ = Math.max(st.Syy, 1e-300);
+  const u = rng(12345); let worst = Infinity;
+  const ha = Math.max(st.sy, 1e-12) * 0.01, hb = st.sy / st.sx * 0.01;
+  for (let k = 0; k < 64; k++) { const th = 2 * Math.PI * u(), m = 0.05 + u(); worst = Math.min(worst, sse(xs, ys, st.ayx + m * ha * Math.cos(th), st.byx + m * hb * Math.sin(th)) - J); }
+  const ne = normalEquations(xs, ys), dNE = Math.abs(ne.b - st.byx) / Math.max(Math.abs(st.byx), st.sy / st.sx);
+  const sw = regStats(ys, xs), dSwap = Math.abs(sw.byx - st.bxy) + Math.abs(sw.bxy - st.byx) + Math.abs(sw.r - st.r);
+  const cls = (e, tol) => '<td class="' + (e <= tol ? 'ok' : 'bad') + '">' + fmtErr(e) + '</td>';
+  const angle = st.bxy === 0 ? 90 : Math.atan2(Math.abs(1 / st.bxy - st.byx), Math.abs(1 + st.byx / st.bxy)) * 180 / Math.PI;
+  let out = '<div class="kpis"><div class="panel"><span class="note">correlation r</span><div class="kpi">' + fmt(st.r, 8) + '</div></div>'
+    + '<div class="panel"><span class="note">b<sub>yx</sub> · b<sub>xy</sub></span><div class="kpi">' + fmt(st.prod, 8) + '</div><span class="note">r² = ' + fmt(st.r * st.r, 8) + '</span></div>'
+    + '<div class="panel"><span class="note">sign(b<sub>yx</sub>)·√(b<sub>yx</sub>b<sub>xy</sub>)</span><div class="kpi">' + fmt(st.ga, 8) + '</div><span class="note">geometric mean, equals r</span></div></div>';
+  out += '<div class="grid2"><div class="table"><table class="wraptext"><thead><tr><th>Quantity</th><th>Value</th><th style="text-align:left">Formula</th></tr></thead><tbody>'
+    + row('n', st.n) + row('x̄, ȳ', fmt(st.mx) + ', ' + fmt(st.my)) + row('s<sub>x</sub>, s<sub>y</sub>', fmt(st.sx) + ', ' + fmt(st.sy), '√(S/(n−1))')
+    + row('s<sub>xy</sub>', fmt(st.cov), 'S<sub>xy</sub>/(n−1)') + row('r', fmt(st.r, 8), 'S<sub>xy</sub>/√(S<sub>xx</sub>S<sub>yy</sub>)')
+    + row('y on x', 'y = ' + fmt(st.ayx) + ' ' + (st.byx < 0 ? '−' : '+') + ' ' + fmt(Math.abs(st.byx)) + '·x', 'b<sub>yx</sub> = S<sub>xy</sub>/S<sub>xx</sub>')
+    + row('x on y', 'x = ' + fmt(st.axy) + ' ' + (st.bxy < 0 ? '−' : '+') + ' ' + fmt(Math.abs(st.bxy)) + '·y', 'b<sub>xy</sub> = S<sub>xy</sub>/S<sub>yy</sub>')
+    + row('x on y as y(x)', st.bxy !== 0 ? 'slope 1/b<sub>xy</sub> = ' + fmt(1 / st.bxy) : 'vertical line x = ' + fmt(st.mx), 'ratio of slopes = r²')
+    + row('angle between the lines (in these units)', fmt(angle, 4) + '°', '0° iff |r| = 1, 90° iff r = 0')
+    + row('r² (explained fraction)', fmt(st.r * st.r, 6), '1 − J(a*, b*)/S<sub>yy</sub>')
+    + '</tbody></table></div>';
+  out += '<div class="table"><table class="wraptext"><thead><tr><th>Check on these data</th><th>Error</th></tr></thead><tbody>'
+    + '<tr><td>|sign(b<sub>yx</sub>)√(b<sub>yx</sub>b<sub>xy</sub>) − r|</td>' + cls(dGA, 1e-12) + '</tr>'
+    + '<tr><td>|b<sub>yx</sub>b<sub>xy</sub> − r²|</td>' + cls(dProd, 1e-12) + '</tr>'
+    + '<tr><td>b<sub>yx</sub>, b<sub>xy</sub>, r have the same sign</td><td class="' + (Math.sign(st.byx) === Math.sign(st.bxy) && Math.sign(st.bxy) === Math.sign(st.r) ? 'ok">yes' : 'bad">no') + '</td></tr>'
+    + '<tr><td>|J(a*, b*) − S<sub>yy</sub>(1 − r²)| / S<sub>yy</sub></td>' + cls(Math.abs(J - Jid) / scaleJ, 1e-9) + '</tr>'
+    + '<tr><td>min over 64 nearby (a, b) of J − J(a*, b*) (must be ≥ 0)</td><td class="' + (worst >= -1e-9 * scaleJ ? 'ok' : 'bad') + '">' + fmt(worst, 3) + '</td></tr>'
+    + '<tr><td>slope from raw-sum normal equations vs b<sub>yx</sub> (relative)</td><td class="' + (dNE <= 1e-6 ? 'ok' : 'mid') + '">' + fmtErr(dNE) + '</td></tr>'
+    + '<tr><td>swap x ↔ y exchanges b<sub>yx</sub>, b<sub>xy</sub>; r unchanged</td>' + cls(dSwap, 1e-12) + '</tr>'
+    + '</tbody></table></div></div>';
+  out += '<p class="note">Errors are absolute unless marked relative; tolerances: 10⁻¹² for the identities (double precision), 10⁻⁹·S<sub>yy</sub> for the minimum. The raw-sum normal equations are the textbook one-pass route; on data with large means and small spread they lose digits (amber), which is why the page uses centred sums.</p>';
+  $('labOut').innerHTML = out;
+}
+function onChartClick(ev) {
+  const svg = ev.currentTarget, rc = svg.getBoundingClientRect();
+  const px = (ev.clientX - rc.left) / rc.width * CH.W, py = (ev.clientY - rc.top) / rc.height * CH.H;
+  if (px < CH.L || px > CH.W - CH.R || py < CH.T || py > CH.H - CH.B) return;
+  clickPts.push([Math.round(labScale.invX(px) * 100) / 100, Math.round(labScale.invY(py) * 100) / 100]); renderLab();
+}
+
+// ---------- Exact counterexample with rational arithmetic ----------
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const Fr = (p, q = 1) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q); return {p: p / g, q: q / g}; };
+const fadd = (a, b) => Fr(a.p * b.q + b.p * a.q, a.q * b.q), fmul = (a, b) => Fr(a.p * b.p, a.q * b.q), fsub = (a, b) => fadd(a, Fr(-b.p, b.q));
+const fstr = a => a.q === 1 ? String(a.p) : a.p + '/' + a.q, feq = (a, b) => a.p === b.p && a.q === b.q;
+// X uniform on {-1, 0, 1}, Y = X^2
+function exactExample() {
+  const xv = [-1, 0, 1], yv = [0, 1], third = Fr(1, 3);
+  const joint = (x, y) => (x * x === y ? third : Fr(0));
+  const pX = x => yv.reduce((s, y) => fadd(s, joint(x, y)), Fr(0)), pY = y => xv.reduce((s, x) => fadd(s, joint(x, y)), Fr(0));
+  let EX = Fr(0), EY = Fr(0), EXY = Fr(0);
+  for (const x of xv) for (const y of yv) { const p = joint(x, y); EX = fadd(EX, fmul(Fr(x), p)); EY = fadd(EY, fmul(Fr(y), p)); EXY = fadd(EXY, fmul(Fr(x * y), p)); }
+  return {xv, yv, joint, pX, pY, EX, EY, EXY, cov: fsub(EXY, fmul(EX, EY))};
+}
+function renderExact() {
+  const e = exactExample();
+  let t = '<div class="grid2"><div class="table"><table><thead><tr><th>P(X = x, Y = y)</th>' + e.yv.map(y => '<th>y = ' + y + '</th>').join('') + '<th>P(X = x)</th></tr></thead><tbody>';
+  for (const x of e.xv) t += '<tr><td>x = ' + x + '</td>' + e.yv.map(y => '<td>' + fstr(e.joint(x, y)) + '</td>').join('') + '<td>' + fstr(e.pX(x)) + '</td></tr>';
+  t += '<tr><td>P(Y = y)</td>' + e.yv.map(y => '<td>' + fstr(e.pY(y)) + '</td>').join('') + '<td>1</td></tr></tbody></table></div>';
+  t += '<div class="table"><table><thead><tr><th>P(X = x)·P(Y = y)</th>' + e.yv.map(y => '<th>y = ' + y + '</th>').join('') + '</tr></thead><tbody>';
+  for (const x of e.xv) t += '<tr><td>x = ' + x + '</td>' + e.yv.map(y => { const pr = fmul(e.pX(x), e.pY(y)); return '<td class="' + (feq(pr, e.joint(x, y)) ? '' : 'bad') + '">' + fstr(pr) + '</td>'; }).join('') + '</tr>';
+  t += '</tbody></table></div></div>';
+  t += '<p>Exact rational arithmetic: E[X] = ' + fstr(e.EX) + ', E[Y] = ' + fstr(e.EY) + ', E[XY] = E[X³] = ' + fstr(e.EXY) + ', so <b>Cov(X, Y) = ' + fstr(e.cov) + '</b>. Yet the joint table differs from the product of the marginals in every cell marked in red — e.g. P(X = 0, Y = 1) = 0 ≠ ' + fstr(fmul(e.pX(0), e.pY(1))) + ' = P(X = 0)P(Y = 1) — so X and Y are <b>not independent</b>. Knowing X determines Y completely; the dependence is just not linear.</p>';
+  $('exactOut').innerHTML = t;
+}
+
+// ---------- Simulation of √n·r under ρ = 0 ----------
+const PAIRS = {
+  nn: {tau: 1, gen: (u, z) => [z(), z()]},
+  eu: {tau: 1, gen: (u, z) => [-Math.log(1 - u()), u()]},
+  bn: {tau: 1, gen: (u, z) => [u() < 0.3 ? 1 : 0, 5 + 2 * z()]},
+  sx: {tau: Math.sqrt(3), gen: (u, z) => { const x = z(); return [x, u() < 0.5 ? x : -x]; }},
+  circ: {tau: Math.sqrt(0.5), gen: (u, z) => { const t = 2 * Math.PI * u(); return [Math.cos(t), Math.sin(t)]; }},
+  sq: {tau: Math.sqrt(5), gen: (u, z) => { const x = z(); return [x, x * x]; }}
+};
+function simulate(pair, n, M, seed) {
+  const u = rng(seed), z = normalGen(u), P = PAIRS[pair], vals = new Float64Array(M), xs = new Array(n), ys = new Array(n);
+  let undef = 0;
+  for (let m = 0; m < M; m++) { for (let i = 0; i < n; i++) { const q = P.gen(u, z); xs[i] = q[0]; ys[i] = q[1]; } const st = regStats(xs, ys); if (st.ok) vals[m] = Math.sqrt(n) * st.r; else { vals[m] = NaN; undef++; } }
+  const v = Array.from(vals).filter(Number.isFinite), k = v.length;
+  const mean = v.reduce((a, b) => a + b, 0) / k, sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / (k - 1));
+  const rej = v.filter(t => Math.abs(t) > 1.959963984540054).length / k;
+  return {vals: v, mean, sd, rej, undef, tau: P.tau, k, sample: Array.from({length: 500}, () => P.gen(u, z))};
+}
+// Standard normal CDF (Abramowitz–Stegun 7.1.26 for erf, |error| < 1.5e-7: enough for display)
+function Phi(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x / 2); return x >= 0 ? (1 + y) / 2 : (1 - y) / 2; }
+function histSVG(vals, tau) {
+  const W = 900, H = 300, L = 50, R = 18, T = 18, B = 36, lim = Math.max(4, 4 * tau), bins = 48, w = 2 * lim / bins, cnt = new Array(bins).fill(0);
+  let out = 0; for (const v of vals) { const b = Math.floor((v + lim) / w); if (b >= 0 && b < bins) cnt[b]++; else out++; }
+  const dens = cnt.map(c => c / (vals.length * w)), phi = (x, s) => Math.exp(-x * x / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI));
+  const ymax = Math.max(...dens, phi(0, tau), phi(0, 1)) * 1.1, X = v => L + (v + lim) / (2 * lim) * (W - L - R), Y = v => T + (1 - v / ymax) * (H - T - B);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Histogram of √n·r"><title>Histogram of √n·r</title>';
+  for (const t of niceTicks(0, ymax, 4)) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of niceTicks(-lim, lim, 8)) s += '<text x="' + X(t) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  cnt.forEach((c, i) => { if (c) s += '<rect x="' + X(-lim + i * w).toFixed(1) + '" y="' + Y(dens[i]).toFixed(1) + '" width="' + ((W - L - R) / bins - 1).toFixed(1) + '" height="' + (Y(0) - Y(dens[i])).toFixed(1) + '" fill="#9cc9c0"/>'; });
+  const curve = sd => Array.from({length: 161}, (_, i) => { const x = -lim + i * 2 * lim / 160; return X(x).toFixed(1) + ',' + Y(phi(x, sd)).toFixed(1); }).join(' ');
+  s += '<polyline fill="none" stroke="#147d71" stroke-width="2.5" points="' + curve(tau) + '"/>';
+  if (tau !== 1) s += '<polyline fill="none" stroke="#b13d4a" stroke-width="2" stroke-dasharray="6 4" points="' + curve(1) + '"/>';
+  for (const c of [-1.96, 1.96]) s += '<line x1="' + X(c) + '" x2="' + X(c) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#ae7016" stroke-dasharray="3 3"/>';
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">√n · r</text></svg>';
+  return '<div class="legend"><span style="--c:#9cc9c0">simulated √n·r</span><span style="--c:#147d71">N(0, τ²) limit</span>' + (tau !== 1 ? '<span class="dash" style="--c:#b13d4a">N(0, 1), the limit under independence</span>' : '') + '<span class="dash" style="--c:#ae7016">±1.96</span></div><div class="chart">' + s + '</div>' + (out ? '<p class="note">' + out + ' value(s) outside the plotted range ±' + fmt(lim, 3) + '.</p>' : '');
+}
+function runSim() {
+  const pair = $('pair').value, n = +$('simN').value, M = +$('simM').value, seed = Math.round(+$('simSeed').value);
+  if (!Number.isFinite(seed)) { $('simOut').innerHTML = '<p class="note">Enter an integer seed.</p>'; return; }
+  $('simOut').innerHTML = '<p class="note">Simulating…</p>';
+  setTimeout(() => {
+    const t0 = performance.now(), R = simulate(pair, n, M, seed), dt = performance.now() - t0;
+    const expRej = 2 * (1 - Phi(1.959963984540054 / R.tau));
+    const sx = R.sample.map(p => p[0]), sy = R.sample.map(p => p[1]), st = regStats(sx, sy);
+    let o = '<div class="table"><table><thead><tr><th>Quantity</th><th>Simulated</th><th>Theory (n → ∞)</th></tr></thead><tbody>'
+      + '<tr><td>mean of √n·r</td><td>' + fmt(R.mean, 4) + '</td><td>0</td></tr>'
+      + '<tr><td>standard deviation of √n·r</td><td>' + fmt(R.sd, 4) + '</td><td>τ = ' + fmt(R.tau, 4) + '</td></tr>'
+      + '<tr><td>fraction with |√n·r| &gt; 1.96</td><td>' + fmt(100 * R.rej, 3) + '%</td><td>' + fmt(100 * expRej, 3) + '%' + (R.tau === 1 ? ' (nominal level)' : ' (the test assumes 5%)') + '</td></tr>'
+      + '</tbody></table></div>';
+    o += histSVG(R.vals, R.tau);
+    o += '<p class="note">' + R.k + ' replicates of n = ' + n + ' pairs, seed ' + seed + ', ' + fmt(dt, 3) + ' ms' + (R.undef ? '; ' + R.undef + ' replicate(s) skipped because a variable was constant' : '') + '. Simulated values have Monte Carlo error of order τ/√(2M) for the standard deviation; for small n the limit is only approximate.</p>';
+    o += '<h3>One sample of 500 pairs from this model</h3>' + scatterSVG(sx, sy, st, makeScale(autoBox(sx, sy)), {label: 'Scatter of one sample'}) + '<p class="note">Sample r = ' + (st.ok ? fmt(st.r, 4) : 'undefined') + '. ' + (['nn', 'eu', 'bn'].includes(pair) ? 'Independent: no structure at all.' : 'Uncorrelated but clearly dependent: the structure is visible, the correlation is not.') + '</p>';
+    $('simOut').innerHTML = o;
+  }, 20);
+}
+
+// ---------- Self-tests ----------
+function randomDataset(u, z) {
+  const n = 3 + Math.floor(u() * 300), rho = -0.99 + 1.98 * u(), c = Math.sqrt(1 - rho * rho), xs = [], ys = [], sx = Math.exp(4 * u() - 2), sy = Math.exp(4 * u() - 2);
+  for (let i = 0; i < n; i++) { const z1 = z(), z2 = z(); xs.push(10 * u() + sx * z1); ys.push(-5 * u() + sy * (rho * z1 + c * z2)); }
+  return {xs, ys};
+}
+function tests() {
+  const u = rng(2026), z = normalGen(u), D = Array.from({length: 300}, () => randomDataset(u, z));
+  const close = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
+  runChecks('testOut', [
+    ['closed form b*, a* agree with normal equations solved by Cramer (300 datasets, rel. 1e-8)', () => D.every(d => { const s = regStats(d.xs, d.ys), e = normalEquations(d.xs, d.ys); return close(s.byx, e.b, 1e-8) && close(s.ayx, e.a, 1e-8); })],
+    ['J(a*, b*) ≤ J at 200 random perturbed (a, b)', () => D.slice(0, 50).every(d => { const s = regStats(d.xs, d.ys), J = sse(d.xs, d.ys, s.ayx, s.byx); for (let k = 0; k < 4; k++) if (sse(d.xs, d.ys, s.ayx + 0.1 * z(), s.byx + 0.1 * z()) < J - 1e-9 * J) return false; return true; })],
+    ['J(a*, b*) = S_yy(1 − r²) (rel. 1e-9)', () => D.every(d => { const s = regStats(d.xs, d.ys); return Math.abs(sse(d.xs, d.ys, s.ayx, s.byx) - s.Syy * (1 - s.r * s.r)) <= 1e-9 * s.Syy; })],
+    ['decomposition J(a, b) = n(ȳ − a − bx̄)² + S_xx(b − b*)² + J* at random (a, b)', () => D.slice(0, 60).every(d => { const s = regStats(d.xs, d.ys), a = 3 * z(), b = 3 * z(), J = sse(d.xs, d.ys, s.ayx, s.byx); const rhs = s.n * (s.my - a - b * s.mx) ** 2 + s.Sxx * (b - s.byx) ** 2 + J; return close(sse(d.xs, d.ys, a, b), rhs, 1e-9); })],
+    ['r = sign(b_yx)·√(b_yx·b_xy) on 300 random datasets (abs. 1e-14)', () => D.every(d => { const s = regStats(d.xs, d.ys); return Math.abs(s.ga - s.r) <= 1e-14; })],
+    ['b_yx·b_xy = r² (abs. 1e-14)', () => D.every(d => { const s = regStats(d.xs, d.ys); return Math.abs(s.prod - s.r * s.r) <= 1e-14; })],
+    ['b_yx, b_xy and r always have the same sign', () => D.every(d => { const s = regStats(d.xs, d.ys); return Math.sign(s.byx) === Math.sign(s.bxy) && Math.sign(s.byx) === Math.sign(s.r); })],
+    ['|r| ≤ 1 and |r| ≤ (|b_yx| + |b_xy|)/2', () => D.every(d => { const s = regStats(d.xs, d.ys); return Math.abs(s.r) <= 1 && Math.abs(s.r) <= (Math.abs(s.byx) + Math.abs(s.bxy)) / 2 + 1e-15; })],
+    ['both lines pass through the centroid', () => D.every(d => { const s = regStats(d.xs, d.ys); return close(s.ayx + s.byx * s.mx, s.my, 1e-12) && close(s.axy + s.bxy * s.my, s.mx, 1e-12); })],
+    ['exact line y = 8 − 0.5x: r = −1, b_yx = −0.5, b_xy = −2, lines coincide', () => { const d = makeData('line', 50, 0, 3), s = regStats(d.xs, d.ys); return close(s.r, -1, 1e-12) && close(s.byx, -0.5, 1e-12) && close(s.bxy, -2, 1e-12) && close(s.prod, 1, 1e-12); }],
+    ['affine invariance: r(αx + β, γy + δ) = sign(αγ)·r', () => D.slice(0, 50).every(d => { const s = regStats(d.xs, d.ys), al = -3.7, ga = 0.02, t = regStats(d.xs.map(x => al * x + 11), d.ys.map(y => ga * y - 4)); return close(t.r, -s.r, 1e-12) && close(t.byx, s.byx * ga / al, 1e-10); })],
+    ['swapping x and y exchanges b_yx and b_xy and keeps r', () => D.slice(0, 50).every(d => { const s = regStats(d.xs, d.ys), t = regStats(d.ys, d.xs); return close(t.byx, s.bxy, 1e-12) && close(t.bxy, s.byx, 1e-12) && close(t.r, s.r, 1e-12); })],
+    ['n vs n − 1: s_xy/s_x² equals S_xy/S_xx', () => D.slice(0, 50).every(d => { const s = regStats(d.xs, d.ys); return close(s.cov / (s.sx * s.sx), s.byx, 1e-12) && close(s.cov / (s.sx * s.sy), s.r, 1e-12); })],
+    ['Anscombe I–IV: published r = 0.816, b = 0.500, a = 3.00 (to the published digits)', () => ['ans1', 'ans2', 'ans3', 'ans4'].every(k => { const d = makeData(k), s = regStats(d.xs, d.ys); return Math.abs(s.r - 0.816) < 0.0012 && Math.abs(s.byx - 0.5) < 0.0006 && Math.abs(s.ayx - 3) < 0.006; })],
+    ['two-pass sums: r unchanged after adding 1e9 to every x and y (rel. 1e-6)', () => D.slice(0, 50).every(d => { const s = regStats(d.xs, d.ys), t = regStats(d.xs.map(x => x + 1e9), d.ys.map(y => y + 1e9)); return Math.abs(t.r - s.r) < 1e-6; })],
+    ['constant x: no line y on x, x on y is vertical, no exception', () => { const s = regStats([2, 2, 2], [1, 5, 3]); return !s.ok && !s.okYX && s.okXY && s.bxy === 0 && s.axy === 2; }],
+    ['fewer than two points: undefined, no exception', () => !regStats([1], [2]).ok && !regStats([], []).ok],
+    ['constant non-representable data (0.1×3, 1/3×5, 0.7×11, 1000 random constants): S_xx = 0, s_x = 0 (not NaN), no line y on x', () => { const cases = [[0.1, 3], [1 / 3, 5], [0.7, 11]]; for (let k = 0; k < 1000; k++) cases.push([u() * 10 ** (8 * u() - 4), 2 + Math.floor(40 * u())]); return cases.every(([v, n]) => { const s = regStats(Array(n).fill(v), Array.from({length: n}, (_, i) => i)); return s.Sxx === 0 && s.sx === 0 && !s.okYX && s.okXY && s.bxy === 0; }); }],
+    ['very large values (~1e200): same r as the unscaled data, slopes rescaled (rel. 1e-12)', () => { const a = regStats([1, 2, 3, 4.5], [1, 2, 3, 4.4]), b = regStats([1e200, 2e200, 3e200, 4.5e200], [1, 2, 3, 4.4]); return close(a.r, b.r, 1e-12) && close(b.byx * 1e200, a.byx, 1e-12) && close(b.ga, b.r, 1e-14); }],
+    ['subnormal inputs (~1e-310): scale factor stays finite and r is defined', () => { const s = regStats([1e-310, 2e-310, 3e-310, 4.5e-310], [1, 2, 3, 4.4]); return s.ok && Math.abs(s.r - regStats([1, 2, 3, 4.5], [1, 2, 3, 4.4]).r) < 1e-6; }],
+    ['very small values (~1e-200) and mixed scales: r defined and unchanged', () => { const a = regStats([1, 2, 3, 4.5], [1, 2, 3, 4.4]), b = regStats([1e-200, 2e-200, 3e-200, 4.5e-200], [1e-200, 2e-200, 3e-200, 4.4e-200]), c = regStats([1e200, 2e200, 3e200, 4.5e200], [1e-200, 2e-200, 3e-200, 4.4e-200]); return b.ok && c.ok && close(a.r, b.r, 1e-12) && close(a.r, c.r, 1e-12) && close(b.byx, a.byx, 1e-12) && close(c.ga, c.r, 1e-14); }],
+    ['CSV: header skipped, comma separator', () => { const p = parseCSV('x,y\n1,2\n3,4\n'); return p.xs.join() === '1,3' && p.ys.join() === '2,4' && p.skipped === 1; }],
+    ['CSV: semicolon with decimal comma, tab, spaces, extra column', () => { const p = parseCSV('1,5;2,5\n3\t4\n5 6 7\nabc;1'); return p.xs.join() === '1.5,3,5' && p.ys.join() === '2.5,4,6' && p.extraCols && p.skipped === 1; }],
+    ['CSV mode is ready at once: the example in the box is parsed on selection (6 rows, r ≈ 0.99890)', () => { const t = parseCSV(document.getElementById('csv').defaultValue), s = regStats(t.xs, t.ys); return t.xs.length === 6 && Math.abs(s.r - 0.9988953182174386) < 1e-12; }],
+    ['CSV: rejects non-numeric tokens such as 1e or 0x10', () => { const p = parseCSV('1e,2\n0x10,3\n1e3,2'); return p.xs.length === 1 && p.xs[0] === 1000; }],
+    ['exact example X ∈ {−1, 0, 1}, Y = X²: Cov = 0 exactly', () => feq(exactExample().cov, Fr(0))],
+    ['exact example: P(X = 0, Y = 1) ≠ P(X = 0)·P(Y = 1)', () => { const e = exactExample(); return !feq(e.joint(0, 1), fmul(e.pX(0), e.pY(1))); }],
+    ['product pmf: E[XY] = E[X]E[Y] exactly for 100 random independent discrete pairs (rational)', () => { for (let k = 0; k < 100; k++) { const xv = [-2, 0, 1, 3], yv = [-1, 2, 5]; const wx = xv.map(() => 1 + Math.floor(u() * 9)), wy = yv.map(() => 1 + Math.floor(u() * 9)), sx = wx.reduce((a, b) => a + b), sy = wy.reduce((a, b) => a + b); let EX = Fr(0), EY = Fr(0), EXY = Fr(0); xv.forEach((x, i) => { EX = fadd(EX, Fr(x * wx[i], sx)); yv.forEach((y, j) => { EXY = fadd(EXY, Fr(x * y * wx[i] * wy[j], sx * sy)); }); }); yv.forEach((y, j) => { EY = fadd(EY, Fr(y * wy[j], sy)); }); if (!feq(EXY, fmul(EX, EY))) return false; } return true; }],
+    ['simulation, independent N(0,1) pairs: sd of √n·r within 8% of τ = 1 (n = 200, M = 3000)', () => { const R = simulate('nn', 200, 3000, 7); return Math.abs(R.sd - 1) < 0.08 && Math.abs(R.rej - 0.05) < 0.015; }],
+    ['simulation, independent Exp × Uniform: sd within 8% of 1', () => Math.abs(simulate('eu', 200, 3000, 8).sd - 1) < 0.08],
+    ['simulation, Y = S·X: sd within 8% of √3', () => Math.abs(simulate('sx', 200, 3000, 9).sd / Math.sqrt(3) - 1) < 0.08],
+    ['simulation, circle: sd within 8% of √0.5', () => Math.abs(simulate('circ', 200, 3000, 10).sd / Math.sqrt(0.5) - 1) < 0.08],
+    ['simulation, Y = X²: sd within 15% of √5 (heavy fourth moment)', () => Math.abs(simulate('sq', 400, 3000, 11).sd / Math.sqrt(5) - 1) < 0.15],
+    ['Φ(1.96) ≈ 0.975 and Φ(0) = 0.5', () => Math.abs(Phi(1.959963984540054) - 0.975) < 2e-7 && Math.abs(Phi(0) - 0.5) < 1e-9],
+    ['clipLine keeps the segment inside the box and on the line', () => { const box = {x0: 0, x1: 10, y0: 0, y1: 10}; for (let k = 0; k < 200; k++) { const px = 10 * u(), py = 10 * u(), dx = z(), dy = z(), c = clipLine(px, py, dx, dy, box); if (!c) return false; for (const [x, y] of [[c[0], c[1]], [c[2], c[3]]]) { if (x < -1e-9 || x > 10 + 1e-9 || y < -1e-9 || y > 10 + 1e-9) return false; if (Math.abs((x - px) * dy - (y - py) * dx) > 1e-9) return false; } } return clipLine(20, 5, 0, 1, box) === null; }],
+    ['chart scale: data → pixel → data round trip', () => { const sc = makeScale({x0: -3, x1: 7, y0: 2, y1: 40}); return [[-3, 2], [0.5, 17], [7, 40]].every(([x, y]) => close(sc.invX(sc.X(x)), x, 1e-12) && close(sc.invY(sc.Y(y)), y, 1e-12)); }]
+  ]);
+}
+
+// ---------- Wiring ----------
+for (const id of ['ds', 'rho', 'n', 'seed', 'resV', 'resH']) $(id).addEventListener('input', renderLab);
+$('useCsv').addEventListener('click', () => { csvData = parseCSV($('csv').value); renderLab(); });
+$('undo').addEventListener('click', () => { clickPts.pop(); renderLab(); });
+$('clear').addEventListener('click', () => { clickPts = []; renderLab(); });
+$('simRun').addEventListener('click', runSim);
+$('runTests').addEventListener('click', () => { $('testOut').innerHTML = '<p class="note">Running…</p>'; setTimeout(tests, 20); });
+renderExact(); renderLab(); runSim();
+</script>
+</body>
+</html>
