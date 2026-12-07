@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 9 · Ex. 2 — Parabolic Regression and R²</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg)}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:0;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+table.wraptext td,table.wraptext th{white-space:normal;min-width:110px}
+/* On narrow screens wide charts and tables keep a readable size and scroll inside their box: say so. */
+@media(max-width:760px){.chart svg{min-width:560px}.chart::before,.table::before{display:block;font-size:.75rem;color:var(--muted);padding:2px 4px;position:sticky;left:0}.chart::before{content:"← swipe sideways to see the whole chart →"}.table::before{content:"← swipe sideways to see all columns →"}}
+details.more{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fbfcfc}
+details.more[open] summary{margin-bottom:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.guide ol{margin:6px 0 0;padding-left:20px}
+.proof{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+textarea{font:.86rem/1.4 var(--mono);width:100%;min-height:110px;padding:8px;border:1px solid #b9c9ca;border-radius:7px;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+@media(max-width:760px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.kpis .panel{margin:0;padding:12px 14px}
+.chk{display:flex;align-items:center;gap:6px;flex-direction:row;font-size:.86rem;color:var(--ink)}
+.chk input{width:auto}
+svg.click{cursor:crosshair}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow"><a href="HMWK9.html">HMWK 9</a> · Exercise 2</p>
+<h1>Regression with a parabola and the coefficient of determination</h1>
+<p class="lead">The least-squares problem of HMWK 8 with y = a + b·x + c·x² instead of a straight line: the functional J(a, b, c), the normal equations and when they have a unique solution, a numerically stable way to solve them, and what R² means for the parabola — how it differs from the linear case and exactly when it equals the square of Pearson’s r.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#model">01 · Problem</a><a href="#solve">02 · Solution</a><a href="#r2">03 · R²</a><a href="#when">04 · R² vs r²</a><a href="#lab">05 · Lab</a><a href="#discussion">06 · Discussion</a><a href="#tests">07 · Tests</a><a href="HMWK9_ex1b.html">← Ex. 1.B</a>
+</div></nav>
+<main class="wrap">
+<div class="panel guide noPrint">
+<h3>How to use this page</h3>
+<ol>
+<li>Sections 01–02 set up and solve the least-squares problem for the parabola; section 03 defines R² and proves its properties; section 04 proves the exact relation between the parabola’s R² and Pearson’s r.</li>
+<li>Section 05 is the lab: choose a dataset, paste a CSV or click points; the straight line and the parabola are fitted and every identity of sections 02–04 is checked on the data shown.</li>
+<li>Self-tests are at the bottom. The straight-line results used here are proved in <a href="https://lurbik.github.io/statistics/HMWK8.html">HMWK 8</a>.</li>
+</ol>
+</div>
+
+<section id="model">
+<h2><small>01</small>The problem: a functional of (a, b, c)</h2>
+<div class="panel">
+<p>Given data (x<sub>1</sub>, y<sub>1</sub>), …, (x<sub>n</sub>, y<sub>n</sub>), find the parabola ŷ = a + b x + c x<sup>2</sup> that minimises the sum of squared vertical deviations</p>
+<div class="math boxed">J(a, b, c) = Σ<sub>i=1</sub><sup>n</sup> (y<sub>i</sub> − a − b x<sub>i</sub> − c x<sub>i</sub><sup>2</sup>)<sup>2</sup></div>
+<p>The curve is not linear in x, but the model is <b>linear in the parameters</b> (a, b, c): it is a linear regression on the two regressors x and x<sup>2</sup>, so everything reduces to linear algebra. In matrix form, with the n × 3 design matrix X whose i-th row is (1, x<sub>i</sub>, x<sub>i</sub><sup>2</sup>) and β = (a, b, c)<sup>T</sup>: J(β) = ‖y − Xβ‖<sup>2</sup>. The straight line of HMWK 8 is the special case c = 0.</p>
+</div>
+</section>
+
+<section id="solve">
+<h2><small>02</small>Solution: normal equations, uniqueness, stable computation</h2>
+<div class="panel">
+<h3>Normal equations</h3>
+<p>J is a quadratic polynomial in (a, b, c); setting its gradient to zero (∂J/∂a = −2Σe<sub>i</sub>, ∂J/∂b = −2Σx<sub>i</sub>e<sub>i</sub>, ∂J/∂c = −2Σx<sub>i</sub><sup>2</sup>e<sub>i</sub>, with e<sub>i</sub> = y<sub>i</sub> − a − bx<sub>i</sub> − cx<sub>i</sub><sup>2</sup>):</p>
+<div class="math">[ n &nbsp; Σx<sub>i</sub> &nbsp; Σx<sub>i</sub><sup>2</sup> ; &nbsp; Σx<sub>i</sub> &nbsp; Σx<sub>i</sub><sup>2</sup> &nbsp; Σx<sub>i</sub><sup>3</sup> ; &nbsp; Σx<sub>i</sub><sup>2</sup> &nbsp; Σx<sub>i</sub><sup>3</sup> &nbsp; Σx<sub>i</sub><sup>4</sup> ] (a, b, c)<sup>T</sup> = (Σy<sub>i</sub>, Σx<sub>i</sub>y<sub>i</sub>, Σx<sub>i</sub><sup>2</sup>y<sub>i</sub>)<sup>T</sup> &nbsp;&nbsp; i.e. &nbsp; X<sup>T</sup>X β = X<sup>T</sup>y</div>
+<h3>Existence, uniqueness and minimality</h3>
+<p><b>Uniqueness iff at least three distinct x<sub>i</sub>.</b> If Xv = 0, the polynomial v<sub>0</sub> + v<sub>1</sub>t + v<sub>2</sub>t<sup>2</sup> vanishes at every x<sub>i</sub>; a non-zero polynomial of degree ≤ 2 has at most 2 roots, so with ≥ 3 distinct x<sub>i</sub> we get v = 0: X has full column rank and X<sup>T</sup>X is positive definite (v<sup>T</sup>X<sup>T</sup>Xv = ‖Xv‖<sup>2</sup> &gt; 0 for v ≠ 0). With only two distinct values, (t − x′)(t − x″) is a non-zero polynomial vanishing at all x<sub>i</sub>, and the solution is not unique. By Sylvester’s criterion the three leading minors of X<sup>T</sup>X are positive: n &gt; 0, nΣx<sub>i</sub><sup>2</sup> − (Σx<sub>i</sub>)<sup>2</sup> = nS<sub>xx</sub> &gt; 0, and det(X<sup>T</sup>X) &gt; 0.</p>
+<details class="more"><summary>The determinant explicitly (Cauchy–Binet)</summary>
+<div class="math">det(X<sup>T</sup>X) = Σ<sub>i&lt;j&lt;k</sub> [(x<sub>j</sub> − x<sub>i</sub>)(x<sub>k</sub> − x<sub>i</sub>)(x<sub>k</sub> − x<sub>j</sub>)]<sup>2</sup> &gt; 0</div>
+<p>a sum of squared 3 × 3 Vandermonde determinants, positive as soon as one triple of distinct x exists (checked numerically in the self-tests).</p></details>
+<p><b>Global minimum.</b> Let β̂ solve the normal equations and ê = y − Xβ̂, so X<sup>T</sup>ê = 0. For any β, y − Xβ = ê + X(β̂ − β) and the cross term vanishes:</p>
+<div class="math">J(β) = J(β̂) + (β − β̂)<sup>T</sup> X<sup>T</sup>X (β − β̂) ≥ J(β̂)</div>
+<p>with equality only at β = β̂ (positive definiteness). Geometrically, Xβ̂ = ŷ is the <b>orthogonal projection</b> of y onto the column space span{1, x, x<sup>2</sup>} ⊂ ℝ<sup>n</sup>, and the residual vector is orthogonal to all three columns: <b>Σê<sub>i</sub> = 0, Σx<sub>i</sub>ê<sub>i</sub> = 0, Σx<sub>i</sub><sup>2</sup>ê<sub>i</sub> = 0</b>.</p>
+<details class="more"><summary>Numerics: why the page does not solve the normal equations directly</summary><p>Solving X<sup>T</sup>Xβ = X<sup>T</sup>y with raw powers is badly conditioned: with x around 2000 (years, ports, timestamps) the entries range from n to Σx<sup>4</sup> ≈ n·10<sup>13</sup> and the condition number of X<sup>T</sup>X can exceed 10<sup>16</sup>, so double precision returns garbage. The page therefore (1) centres and scales x to u = (x − x̄)/max|x − x̄| ∈ [−1, 1], (2) solves the least-squares problem for (1, u, u<sup>2</sup>) with a Householder QR factorisation, which never forms X<sup>T</sup>X, and (3) converts back: with ŷ = α + βu + γu<sup>2</sup> and u = (x − m)/s, c = γ/s<sup>2</sup>, b = β/s − 2γm/s<sup>2</sup>, a = α − βm/s + γm<sup>2</sup>/s<sup>2</sup>. The fitted values, residuals and R² come straight from the (1, u, u<sup>2</sup>) fit — they do not depend on the parametrisation, since span{1, x, x<sup>2</sup>} = span{1, u, u<sup>2</sup>}. The lab shows the raw normal equations next to it for comparison.</p></details>
+</div>
+</section>
+
+<section id="r2">
+<h2><small>03</small>The coefficient of determination</h2>
+<div class="panel">
+<p>With SST = Σ(y<sub>i</sub> − ȳ)<sup>2</sup> (total), SSE = Σ(y<sub>i</sub> − ŷ<sub>i</sub>)<sup>2</sup> (residual) and SSR = Σ(ŷ<sub>i</sub> − ȳ)<sup>2</sup> (explained by the fit):</p>
+<div class="math boxed">R<sup>2</sup> = 1 − SSE/SST</div>
+<div class="grid2">
+<div><h3>Decomposition SST = SSR + SSE</h3>
+<p>y<sub>i</sub> − ȳ = (ŷ<sub>i</sub> − ȳ) + ê<sub>i</sub>. The cross term is Σ(ŷ<sub>i</sub> − ȳ)ê<sub>i</sub> = Σŷ<sub>i</sub>ê<sub>i</sub> − ȳΣê<sub>i</sub> = 0, because ŷ is a combination of the columns (orthogonal to ê) and Σê<sub>i</sub> = 0 (ê ⟂ the column of ones). Hence SST = SSR + SSE, so <b>R<sup>2</sup> = SSR/SST ∈ [0, 1]</b> — for a least-squares fit <b>with intercept</b>, evaluated on the <b>same data used for the fit</b> (in-sample), and with <b>SST &gt; 0</b> (y not constant): the fraction of the variability of y around its mean that the fitted curve reproduces. The intercept is essential: without the column of ones Σê<sub>i</sub> ≠ 0 in general and the two expressions for R² disagree (one can be negative).</p></div>
+<div><h3>R² as a squared Pearson coefficient</h3>
+<p><b>Conditions:</b> OLS with intercept, the same data used for the fit, Var(y) &gt; 0 and Var(ŷ) &gt; 0. Since Σê<sub>i</sub> = 0, the mean of the fitted values is ȳ, and Cov(y, ŷ) = Cov(ŷ + ê, ŷ) = Var(ŷ) because Σ(ŷ<sub>i</sub> − ȳ)ê<sub>i</sub> = 0. Therefore</p>
+<div class="math">corr(y, ŷ)<sup>2</sup> = Var(ŷ)<sup>2</sup> / (Var(y) Var(ŷ)) = Var(ŷ)/Var(y) = SSR/SST = R<sup>2</sup></div>
+<p>R = corr(y, ŷ) ≥ 0 is the <b>multiple correlation coefficient</b>. If ŷ is constant (the fit explains nothing, e.g. b̂ = ĉ = 0) while y is not, then R² = SSR/SST = 0 but corr(y, ŷ) is undefined (0/0): the identity holds only with Var(ŷ) &gt; 0. For the line, ŷ is an affine function of x, so corr(y, ŷ) = |r<sub>xy</sub>| and R<sup>2</sup> = r<sub>xy</sub><sup>2</sup> (HMWK 8). For the parabola ŷ is not an affine function of x, and corr(y, ŷ) is in general not |r<sub>xy</sub>|.</p></div>
+</div>
+<h3>What changes with respect to the straight line</h3>
+<div class="table"><table class="wraptext"><thead><tr><th>Property</th><th style="text-align:left">Straight line</th><th style="text-align:left">Parabola</th></tr></thead><tbody>
+<tr><td>R² equals</td><td style="text-align:left">r<sub>xy</sub><sup>2</sup> (one number describes data and fit)</td><td style="text-align:left">corr(y, ŷ)<sup>2</sup>; equals r<sub>xy</sub><sup>2</sup> only in the case of section 04</td></tr>
+<tr><td>Symmetry in x and y</td><td style="text-align:left">y on x and x on y have the same R² = r²</td><td style="text-align:left">the parabola y = f(x) and the parabola x = g(y) have different R² in general</td></tr>
+<tr><td>Nested comparison</td><td style="text-align:left">—</td><td style="text-align:left">R²<sub>parabola</sub> ≥ R²<sub>line</sub> for in-sample OLS fits with intercept on the same data (SST &gt; 0): the line is the parabola with c = 0, and minimising over a larger set cannot increase SSE. On new data (out of sample) this need not hold.</td></tr>
+<tr><td>R² ≈ 0 means</td><td style="text-align:left">no <em>linear</em> trend (r ≈ 0), possibly a strong curved one</td><td style="text-align:left">no linear <em>or</em> quadratic trend; a symmetric U-shape gives r ≈ 0 but R² ≈ 1</td></tr>
+<tr><td>Exact fit R² = 1</td><td style="text-align:left">all points on a line; with n = 2 always</td><td style="text-align:left">all points on a parabola; with 3 distinct x (n = 3) always — R² rises with flexibility, not only with fit quality</td></tr>
+<tr><td>Fair comparison</td><td style="text-align:left">adjusted R² = 1 − (1 − R²)(n − 1)/(n − 2)</td><td style="text-align:left">adjusted R² = 1 − (1 − R²)(n − 1)/(n − 3); F test of c = 0 (below)</td></tr>
+</tbody></table></div>
+<p><b>Is the improvement real?</b> Assume the model y<sub>i</sub> = a + bx<sub>i</sub> + cx<sub>i</sub><sup>2</sup> + ε<sub>i</sub> with the x<sub>i</sub> fixed, at least three distinct x<sub>i</sub> (full rank), n &gt; 3, and errors ε<sub>i</sub> independent N(0, σ²) with the same σ² &gt; 0 (homoscedastic). Then the statistic</p>
+<div class="math">F = (SSE<sub>line</sub> − SSE<sub>parabola</sub>) / (SSE<sub>parabola</sub>/(n − 3)) = (n − 3)(R²<sub>par</sub> − R²<sub>lin</sub>)/(1 − R²<sub>par</sub>)</div>
+<p>has an F(1, n − 3) distribution when c = 0, and equals the square of the t statistic of ĉ. A small p-value says the curvature is unlikely to be noise; a gain in R² alone does not. If the data lie exactly on a line or on a parabola (SSE = 0), the test is not applicable — there is no residual variance to estimate σ² — and the lab says so instead of reporting F = ∞ or p = 0.</p>
+</div>
+</section>
+
+<section id="when">
+<h2><small>04</small>When does R² of the parabola equal r²?</h2>
+<div class="panel">
+<p>Let ê<sub>y</sub> be the residuals of the straight-line fit of y on x, and ê<sub>z</sub> the residuals of the straight-line fit of z = x<sup>2</sup> on x — the part of x<sup>2</sup> that x does not explain linearly (non-zero iff there are ≥ 3 distinct x). Their correlation r<sub>y z·x</sub> = ê<sub>y</sub> · ê<sub>z</sub> / (‖ê<sub>y</sub>‖ ‖ê<sub>z</sub>‖) is the <b>partial correlation</b> of y and x<sup>2</sup> given x. It is defined only when ê<sub>y</sub> ≠ 0, i.e. when the points are not exactly on a line; in that degenerate case the lab reports it as undefined, never as 0. Assume SST &gt; 0 and at least three distinct x.</p>
+<div class="math boxed">R<sup>2</sup><sub>parabola</sub> = r<sub>xy</sub><sup>2</sup> + (1 − r<sub>xy</sub><sup>2</sup>) · r<sup>2</sup><sub>y z·x</sub> &nbsp;&nbsp; equivalently &nbsp; 1 − R<sup>2</sup><sub>par</sub> = (1 − r<sub>xy</sub><sup>2</sup>)(1 − r<sup>2</sup><sub>y z·x</sub>)</div>
+<p><b>Proof.</b> Gram–Schmidt: ê<sub>z</sub> is orthogonal to 1 and x, and span{1, x, x<sup>2</sup>} = span{1, x} ⊕ span{ê<sub>z</sub>} (orthogonal sum). Projecting y onto an orthogonal sum adds the two projections, so</p>
+<div class="math">ŷ<sub>par</sub> = ŷ<sub>lin</sub> + (y · ê<sub>z</sub> / ‖ê<sub>z</sub>‖<sup>2</sup>) ê<sub>z</sub>, &nbsp; SSE<sub>par</sub> = SSE<sub>lin</sub> − (y · ê<sub>z</sub>)<sup>2</sup>/‖ê<sub>z</sub>‖<sup>2</sup></div>
+<p>(Pythagoras, since ê<sub>z</sub> ⟂ ê<sub>y</sub> − (…)ê<sub>z</sub>). Because y − ê<sub>y</sub> = ŷ<sub>lin</sub> ∈ span{1, x} ⟂ ê<sub>z</sub>, we have y · ê<sub>z</sub> = ê<sub>y</sub> · ê<sub>z</sub>. With SSE<sub>lin</sub> = ‖ê<sub>y</sub>‖<sup>2</sup> = SST(1 − r<sub>xy</sub><sup>2</sup>) (HMWK 8), dividing by SST gives 1 − R<sup>2</sup><sub>par</sub> = (1 − r<sub>xy</sub><sup>2</sup>)(1 − (ê<sub>y</sub> · ê<sub>z</sub>)<sup>2</sup>/(‖ê<sub>y</sub>‖<sup>2</sup>‖ê<sub>z</sub>‖<sup>2</sup>)). ∎ The same argument gives the Frisch–Waugh–Lovell formula for the quadratic coefficient: <b>ĉ = ê<sub>y</sub> · ê<sub>z</sub> / ‖ê<sub>z</sub>‖<sup>2</sup></b>.</p>
+<h3>Conditions</h3>
+<p>Equivalently, R²<sub>par</sub> − r<sub>xy</sub><sup>2</sup> = (SSE<sub>line</sub> − SSE<sub>par</sub>)/SST = (ê<sub>y</sub> · ê<sub>z</sub>)<sup>2</sup>/(‖ê<sub>z</sub>‖<sup>2</sup> SST), which needs no partial correlation and is also defined in the degenerate case. Therefore <b>R²<sub>par</sub> = r<sub>xy</sub><sup>2</sup> if and only if the parabola does not reduce SSE</b>, that is:</p>
+<ul>
+<li><b>degenerate case:</b> the points lie exactly on a straight line (SSE<sub>line</sub> = 0): both R² equal 1 and the partial correlation is undefined; or</li>
+<li><b>regular case (full rank, SSE<sub>line</sub> &gt; 0): ĉ = 0</b>, i.e. ê<sub>y</sub> · ê<sub>z</sub> = 0 and r<sub>y z·x</sub> = 0: the residuals of the straight line are uncorrelated with the part of x<sup>2</sup> not explained by x, so the best parabola <em>is</em> the straight line (b̂ and â of the parabola then coincide with those of the line).</li>
+</ul>
+<p>This is a property of the sample. If the true regression function E[Y | X] is linear, ĉ → 0 and the gap tends to 0 as n grows. For finite data the gap is positive with probability 1 <em>provided</em> y has a continuous distribution given the x (for example Gaussian errors) and there are ≥ 3 distinct x: then ê<sub>y</sub> · ê<sub>z</sub> = y · ê<sub>z</sub> is a non-trivial linear function of a continuous random vector and is 0 with probability 0. With discrete or rounded data an exact tie ĉ = 0 can happen.</p>
+<details class="more"><summary>Expected gap when the truth is a line (overfitting)</summary>
+<p>Assume y<sub>i</sub> = a + bx<sub>i</sub> + ε<sub>i</sub> with fixed x (≥ 3 distinct), intercept in both fits, and ε<sub>i</sub> iid N(0, σ²). Then ê<sub>y</sub> = Mε, where M projects onto the (n − 2)-dimensional complement of span{1, x}; its direction is uniform on that sphere and independent of its length, so r<sup>2</sup><sub>y z·x</sub> ~ Beta(½, (n − 3)/2), with mean 1/(n − 2), independent of 1 − r<sub>xy</sub><sup>2</sup> = ‖Mε‖<sup>2</sup>/SST (SST depends on the direction of Mε only through ‖Mε‖). Hence</p>
+<div class="math">E[R²<sub>par</sub> − r<sub>xy</sub><sup>2</sup>] = E[1 − r<sub>xy</sub><sup>2</sup>] / (n − 2)</div>
+<p>(expectation over the errors, x fixed) — pure overfitting, checked by simulation in the self-tests.</p></details>
+<p>The gap is large exactly when the relation is curved: for y = x<sup>2</sup> on x symmetric around 0, r<sub>xy</sub> = 0 while R²<sub>par</sub> = 1. As in section 03, R² equals the squared Pearson coefficient corr(y, ŷ)² for an OLS fit with intercept, on the same data used for the fit, when y and ŷ both have positive variance; if ŷ is constant and y is not, R² = 0 but that correlation is not defined.</p>
+<p class="note">Special design: write u<sub>i</sub> = x<sub>i</sub> − x̄. If Σu<sub>i</sub><sup>3</sup> = 0 (e.g. x symmetric around x̄), then u and u<sup>2</sup> are uncorrelated, since Σu<sub>i</sub>(u<sub>i</sub><sup>2</sup> − mean(u<sup>2</sup>)) = Σu<sub>i</sub><sup>3</sup> = 0. Fitting ŷ = α + βu + γu<sup>2</sup>, the coefficient β then equals the slope of the straight line, and only the intercept and the curvature change. (This is a statement about u = x − x̄ and u<sup>2</sup>; x and x<sup>2</sup> themselves are in general correlated.)</p>
+</div>
+</section>
+
+<section id="lab">
+<h2><small>05</small>Lab: line and parabola on any dataset</h2>
+<div class="panel">
+<div class="controls noPrint">
+<label>Dataset<select id="ds">
+<option value="quad" selected>Synthetic: concave parabola + noise</option>
+<option value="lin">Synthetic: straight line + noise (true c = 0)</option>
+<option value="sym">Synthetic: symmetric U, y = x² + noise</option>
+<option value="sat">Synthetic: saturation y = 10(1 − e^(−x)) + noise</option>
+<option value="ans2">Anscombe II</option>
+<option value="offset">Large offset: x = 2000 … 2030 (conditioning)</option>
+<option value="click">Click on the chart to add points</option>
+<option value="csv">Paste your own CSV</option>
+</select></label>
+<label id="nL">n (4–20000)<input type="number" id="n" min="4" max="20000" step="1" value="40" style="width:90px"></label>
+<label id="sdL">noise σ (≥ 0)<input type="number" id="sd" min="0" step="any" value="1" style="width:80px"></label>
+<label id="seedL">seed (0 – 4294967295)<input type="number" id="seed" min="0" max="4294967295" step="1" value="5" style="width:110px"></label>
+<label class="chk"><input type="checkbox" id="showXY"> also fit x = g(y) (parabola in y)</label>
+</div>
+<div id="csvBox" hidden>
+<p class="note">Two numeric columns X and Y (comma, semicolon, tab or spaces; with semicolons or tabs a decimal comma is accepted). x and y are the first two fields of each line: a line whose first or second field is empty or not a number (a header, “1;;3”, “1,,3”) is skipped and counted; extra columns are ignored. At most 200 000 rows are read; further rows are counted and ignored. Processed only in this browser; the example below is loaded at once — edit it and press the button.</p>
+<textarea id="csv" spellcheck="false">x,y
+0,1.2
+1,3.1
+2,4.2
+3,4.8
+4,4.9
+5,4.4
+6,3.6
+7,2.1</textarea>
+<p><button id="useCsv">Use pasted data</button></p>
+</div>
+<div id="clickBox" hidden class="noPrint"><p class="note">Click inside the chart to add a point (axes fixed to [0, 10] × [0, 10]). <button class="ghost" id="undo">Undo</button> <button class="ghost" id="clear">Clear</button></p></div>
+<p class="note" id="labStatus" role="status" aria-live="polite"></p>
+<div id="labChart"></div>
+<div id="labOut"></div>
+</div>
+</section>
+
+<section id="discussion">
+<h2><small>06</small>Discussion</h2>
+<div class="panel">
+<ul>
+<li><b>R² measures fit, not truth.</b> Adding x<sup>2</sup> can only raise R²; with n = 3 distinct x the parabola interpolates and R² = 1 whatever the data. Use adjusted R² or the F test to ask whether the extra parameter is worth it, and look at the residuals: a curved residual pattern after the straight line (try the saturation dataset) is the real signal that a line is inadequate — and a parabola can still be the wrong curve.</li>
+<li><b>Same R², different stories.</b> Anscombe II has r² = 0.666 like the other three Anscombe datasets, but a parabola fits it almost exactly (R² ≈ 1): the linear R² hid a perfectly regular curved relation.</li>
+<li><b>R² depends on the range of x.</b> The same relation observed on a narrower range of x gives a smaller SST and usually a smaller R²; on a short range a parabola is almost a line, and r² and R²<sub>par</sub> become close.</li>
+<li><b>Extrapolation.</b> A parabola goes to ±∞ outside the data; the saturation dataset shows a parabola that fits well inside the range and turns down where the true curve keeps rising.</li>
+<li><b>Asymmetry.</b> For the line, R² = r² is symmetric in x and y; the lab’s “x = g(y)” option shows that the parabola in y explains a different fraction of the variance of x. R² answers a question about predicting one specific variable with one specific family of curves.</li>
+<li><b>Numerics.</b> On the “large offset” dataset the raw normal equations lose most of their digits while the centred-and-scaled QR solution keeps them; the fitted curve and R² are the same mathematical objects in both parametrisations.</li>
+</ul>
+</div>
+</section>
+
+<section id="tests">
+<h2><small>07</small>Self-tests</h2>
+<div class="panel">
+<p>The tests compare the QR solution with exact polynomials and with the normal equations on well-conditioned data, and check every identity of sections 02–04 (orthogonality, SST = SSR + SSE, R² = corr(y, ŷ)², the partial-correlation decomposition, the Frisch–Waugh–Lovell coefficient, F = t², the Cauchy–Binet determinant), the F distribution against published critical values, Anscombe II, the CSV parser, edge cases and the expected overfitting gap by simulation. They test the code, not the interpretation.</p>
+<button id="runTests">Run self-tests</button>
+<div id="testOut" role="status" aria-live="polite"><p class="note">Not run yet.</p></div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">Ludovico Toto · Statistics · HMWK 9, Ex. 2 · <a href="HMWK9.html">HMWK 9 overview</a> · <a href="HMWK9_ex1.html">Ex. 1 — Poisson process</a> · <a href="HMWK9_ex1b.html">Ex. 1.B — Cauchy–Schwarz and Hölder</a><br>
+Sources: F. J. Anscombe, “Graphs in statistical analysis”, <i>The American Statistician</i> 27(1), 17–21 (1973); T. O. Kvålseth, “Cautionary note about R²”, <i>The American Statistician</i> 39(4), 279–285 (1985); <a href="https://en.wikipedia.org/wiki/Coefficient_of_determination">Coefficient of determination</a>; <a href="https://en.wikipedia.org/wiki/Polynomial_regression">Polynomial regression</a>; <a href="https://en.wikipedia.org/wiki/Frisch%E2%80%93Waugh%E2%80%93Lovell_theorem">Frisch–Waugh–Lovell theorem</a>; <a href="https://en.wikipedia.org/wiki/Partial_correlation">Partial correlation</a>; <a href="https://en.wikipedia.org/wiki/QR_decomposition">QR decomposition</a> (Householder). Plain HTML/CSS/JavaScript, no external libraries, no network requests; a pasted CSV is processed only in this browser. Prepared with AI assistance; all numbers are computed in the browser and the core functions are checked by the self-tests, which do not by themselves guarantee the correctness of every interpretation.</div></footer>
+
+<script>
+'use strict';
+// ---------- Shared helpers: formatting and small SVG charts (no libraries) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Up to `sig` significant digits; exponent notation for extreme magnitudes.
+const fmt = (x, sig = 6) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : !Number.isFinite(x) ? 'N/A' : x === 0 ? '0' : (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4) ? x.toExponential(Math.max(1, sig - 3)) : Number(x.toPrecision(sig)).toLocaleString('en-US', {maximumFractionDigits: 15});
+const fmtErr = x => !Number.isFinite(x) ? (Number.isNaN(x) ? 'N/A' : '∞') : x === 0 ? '0' : x.toExponential(1);
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  // A range below the resolution of the values (e.g. 2 ± 4e-16) would give a step that does not advance t:
+  // widen it to a relative 1e-6 around its centre. Ticks are computed by index, not by accumulating the step.
+  const scale = Math.max(Math.abs(lo), Math.abs(hi));
+  if (hi - lo < scale * 1e-9) { const c = (lo + hi) / 2, h = Math.max(scale * 1e-6, 1e-300); lo = c - h; hi = c + h; }
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = [], first = Math.ceil(lo / step);
+  for (let i = 0; i <= 4 * count + 2; i++) { const t = (first + i) * step; if (t > hi + step * 1e-9) break; out.push(Math.abs(t) < step * 1e-9 ? 0 : t); }
+  return out;
+}
+
+// Keeps sign and mantissa: 2e-5 stays 2e-5, −5e-5 stays −5e-5.
+const tickLabel = v => v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(Math.abs(v / 10 ** Math.floor(Math.log10(Math.abs(v))) - Math.round(v / 10 ** Math.floor(Math.log10(Math.abs(v))))) < 1e-9 ? 0 : 1).replace('e+', 'e') : fmt(v, 3);
+// Runs the self-tests one at a time, yielding to the browser between tests (progress is shown and the page stays
+// responsive); the button is disabled until the run ends, whatever happens.
+async function runChecks(target, list, button) {
+  if (button) button.disabled = true;
+  const out = [];
+  try {
+    for (let i = 0; i < list.length; i++) {
+      $(target).innerHTML = '<p class="note">Running test ' + (i + 1) + ' of ' + list.length + '…</p>';
+      await new Promise(r => setTimeout(r, 0));
+      const [name, fn] = list[i]; let ok = false, msg = '';
+      try { ok = !!(await fn()); } catch (e) { msg = ' (exception: ' + e.message + ')'; }
+      out.push([ok, name + msg]);
+    }
+  } finally { if (button) button.disabled = false; }
+  const pass = out.filter(r => r[0]).length;
+  $(target).innerHTML = '<pre>' + out.map(r => (r[0] ? 'PASS — ' : 'FAIL — ') + esc(r[1])).join('\n') + '\n\n' + pass + ' passed, ' + (out.length - pass) + ' failed.</pre>';
+}
+
+
+// ---------- Random numbers (seeded, reproducible) ----------
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// u() ∈ [0, 1); for −ln(U) we use 1 − u() ∈ (0, 1], never 0.
+const uOpen = u => 1 - u();
+// Largest / smallest value of an array by a plain scan (no spread: safe for very large arrays).
+const maxOf = a => { let m = -Infinity; for (const v of a) if (v > m) m = v; return m; };
+const minOf = a => { let m = Infinity; for (const v of a) if (v < m) m = v; return m; };
+
+// Reads a numeric input strictly: empty, non-finite, non-integer (when an integer is required) or out-of-range values are
+// rejected with a message instead of being rounded or clamped silently.
+function readNumber(id, name, {integer = false, min = -Infinity, max = Infinity, minExclusive = false} = {}) {
+  const raw = $(id).value.trim();
+  if (raw === '') return {err: name + ' is empty.'};
+  const v = Number(raw);
+  if (!Number.isFinite(v)) return {err: name + ' must be a finite number.'};
+  if (integer && !Number.isInteger(v)) return {err: name + ' must be an integer (got ' + raw + ').'};
+  if (minExclusive ? !(v > min) : v < min) return {err: name + ' must be ' + (minExclusive ? '> ' : '≥ ') + min + '.'};
+  if (v > max) return {err: name + ' must be ≤ ' + max + '.'};
+  return {v};
+}
+const SEED_MAX = 4294967295; // seeds are 32-bit unsigned integers: 0 … 2³² − 1
+
+// ---------- Special functions (log-gamma, incomplete gamma and beta) ----------
+function logGamma(x) { // Lanczos approximation, g = 7 (relative error ~1e-15 for x > 0)
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5; for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+
+// ---------- Regularised incomplete beta and the F distribution ----------
+// ln B(a, b); for a large argument lnΓ(big) − lnΓ(big + small) comes from Stirling's series (no cancellation), as in HMWK 7.
+const stirlingCorr = z => { const z2 = z * z; return 1 / (12 * z) - 1 / (360 * z * z2) + 1 / (1260 * z * z2 * z2) - 1 / (1680 * z * z2 * z2 * z2); };
+function logBeta(a, b) {
+  const big = Math.max(a, b), small = Math.min(a, b);
+  if (big < 50) return logGamma(a) + logGamma(b) - logGamma(a + b);
+  return logGamma(small) - (big - 0.5) * Math.log1p(small / big) - small * Math.log(big + small) + small + stirlingCorr(big) - stirlingCorr(big + small);
+}
+// Continued fraction for I_x(a, b) (modified Lentz), used with the symmetry I_x(a, b) = 1 − I_{1−x}(b, a).
+function betacf(x, a, b) {
+  const tiny = 1e-300; let c = 1, d = 1 - (a + b) * x / (a + 1); if (Math.abs(d) < tiny) d = tiny; d = 1 / d; let h = d;
+  for (let m = 1; m <= 1000; m++) {
+    const m2 = 2 * m; let aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny; c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));
+    d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny; c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < 1e-15) break;
+  }
+  return h;
+}
+function incBeta(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const front = Math.exp(a * Math.log(x) + b * Math.log1p(-x) - logBeta(a, b));
+  return x < (a + 1) / (a + b + 2) ? front * betacf(x, a, b) / a : 1 - front * betacf(1 - x, b, a) / b;
+}
+// P(F_{d1,d2} > f) = I_{d2/(d2 + d1 f)}(d2/2, d1/2)
+const fSf = (f, d1, d2) => f <= 0 ? 1 : f === Infinity ? 0 : incBeta(d2 / (d2 + d1 * f), d2 / 2, d1 / 2);
+
+
+const normalGen = u => { let spare = null; return () => { if (spare !== null) { const s = spare; spare = null; return s; } const R = Math.sqrt(-2 * Math.log(uOpen(u))), t = 2 * Math.PI * u(); spare = R * Math.sin(t); return R * Math.cos(t); }; };
+const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+const pow2Scale = m => m > 0 && Number.isFinite(m) ? 2 ** Math.max(-1022, Math.min(1000, -Math.floor(Math.log2(m)))) : 1;
+
+// ---------- Least squares by Householder QR (never forms XᵀX) ----------
+// cols: array of k column vectors (length n), y: vector. Returns {beta, rank} or null if rank-deficient.
+function lsqQR(cols, y) {
+  const k = cols.length, n = y.length, A = cols.map(c => Float64Array.from(c)), b = Float64Array.from(y);
+  let rmax = 0;
+  for (let j = 0; j < k; j++) {
+    let nrm = 0; for (let i = j; i < n; i++) nrm += A[j][i] * A[j][i]; nrm = Math.sqrt(nrm);
+    if (nrm === 0) return null;
+    const alpha = A[j][j] > 0 ? -nrm : nrm, v = new Float64Array(n); for (let i = j; i < n; i++) v[i] = A[j][i]; v[j] -= alpha;
+    const vv = dot(v, v); if (vv === 0) return null;
+    for (const col of [...A.slice(j), b]) { let s = 0; for (let i = j; i < n; i++) s += v[i] * col[i]; s = 2 * s / vv; for (let i = j; i < n; i++) col[i] -= s * v[i]; }
+    rmax = Math.max(rmax, Math.abs(A[j][j]));
+  }
+  for (let j = 0; j < k; j++) if (Math.abs(A[j][j]) <= 1e-13 * rmax) return null;
+  const beta = new Array(k).fill(0);
+  for (let j = k - 1; j >= 0; j--) { let s = b[j]; for (let l = j + 1; l < k; l++) s -= A[l][j] * beta[l]; beta[j] = s / A[j][j]; }
+  return {beta};
+}
+// Plain Gaussian elimination with partial pivoting on the raw normal equations (only for comparison in the lab).
+function solveNormalRaw(xs, ys, deg) {
+  const k = deg + 1, M = Array.from({length: k}, () => new Array(k + 1).fill(0));
+  for (let i = 0; i < xs.length; i++) { const pw = [1, xs[i], xs[i] * xs[i]]; for (let r = 0; r < k; r++) { for (let c = 0; c < k; c++) M[r][c] += pw[r] * pw[c]; M[r][k] += pw[r] * ys[i]; } }
+  for (let c = 0; c < k; c++) { let p = c; for (let r = c + 1; r < k; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; [M[c], M[p]] = [M[p], M[c]]; if (M[c][c] === 0) return null; for (let r = c + 1; r < k; r++) { const f = M[r][c] / M[c][c]; for (let cc = c; cc <= k; cc++) M[r][cc] -= f * M[c][cc]; } }
+  const x = new Array(k).fill(0); for (let r = k - 1; r >= 0; r--) { let s = M[r][k]; for (let c = r + 1; c < k; c++) s -= M[r][c] * x[c]; x[r] = s / M[r][r]; } return x;
+}
+// Eigenvalues of a symmetric 3×3 (or 2×2) matrix by cyclic Jacobi rotations; used for condition numbers.
+function symEig(S) {
+  const n = S.length, A = S.map(r => r.slice());
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let off = 0; for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += A[p][q] ** 2; if (off < 1e-300) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (A[p][q] === 0) continue; const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let r = 0; r < n; r++) { const a = A[r][p], b = A[r][q]; A[r][p] = c * a - s * b; A[r][q] = s * a + c * b; }
+      for (let r = 0; r < n; r++) { const a = A[p][r], b = A[q][r]; A[p][r] = c * a - s * b; A[q][r] = s * a + c * b; }
+    }
+  }
+  return A.map((r, i) => r[i]);
+}
+// Condition number of the Gram matrix XᵀX; Infinity when an entry overflows (e.g. Σx⁴ with x ≈ 1e100): then XᵀX is not even representable.
+function gramCond(cols) { const G = cols.map(a => cols.map(b => dot(a, b))); if (!G.every(r => r.every(Number.isFinite))) return Infinity; const e = symEig(G), mx = maxOf(e), mn = minOf(e); return mn > 0 ? mx / mn : Infinity; }
+
+// ---------- Polynomial fit of degree 1 or 2, centred and scaled ----------
+const EPS = 2 ** -52;
+function polyFit(xs, ys, deg) {
+  const n = xs.length, need = deg + 1;
+  if (n < need) return {ok: false, msg: 'At least ' + need + ' points are needed for degree ' + deg + '.'};
+  if (new Set(xs).size < need) return {ok: false, msg: 'At least ' + need + ' distinct x values are needed for degree ' + deg + ' (the design matrix is rank-deficient).'};
+  let m = 0; for (const x of xs) m += x; m /= n; let s = 0; for (const x of xs) s = Math.max(s, Math.abs(x - m));
+  let ymax = 0; for (const y of ys) ymax = Math.max(ymax, Math.abs(y)); const ey = pow2Scale(ymax), yS = ys.map(y => y * ey);
+  const u = xs.map(x => (x - m) / s), cols = [u.map(() => 1), u]; if (deg === 2) cols.push(u.map(v => v * v));
+  const q = lsqQR(cols, yS); if (!q) return {ok: false, msg: 'The design matrix is numerically rank-deficient.'};
+  const [al, be, ga = 0] = q.beta, fit = u.map(v => (al + be * v + ga * v * v) / ey), res = ys.map((y, i) => y - fit[i]);
+  const coef = {a: (al - be * m / s + ga * m * m / (s * s)) / ey, b: (be / s - 2 * ga * m / (s * s)) / ey, c: ga / (s * s) / ey};
+  let ybar = 0; for (const y of ys) ybar += y; ybar /= n; let SST = 0, SSE = 0, SSR = 0;
+  for (let i = 0; i < n; i++) { SST += (ys[i] - ybar) ** 2; SSE += res[i] ** 2; SSR += (fit[i] - ybar) ** 2; }
+  // Rounding level of a sum of squares of n residuals or fitted deviations: each is exact to a few ulps of max|y|.
+  // Sums below tau are "zero up to rounding" (a perfect fit, or constant fitted values), not data.
+  const tau = n * (32 * EPS * ymax) ** 2;
+  return {ok: true, deg, n, m, s, coef, uCoef: [al / ey, be / ey, ga / ey], fit, res, u, SST, SSE, SSR, ybar, tau, R2: SST > 0 ? 1 - SSE / SST : NaN, cond: gramCond(cols)};
+}
+// Normalised inner product a·b/(‖a‖‖b‖), stable for any scale: each vector is first divided by its largest |component|
+// (so no square can overflow or underflow), and the norms are taken separately (√Σa² · √Σb², never √(Σa²·Σb²)).
+// NaN when a vector is zero, the lengths differ, or a value is not finite. Used directly for residual vectors.
+function normDot(a, b) {
+  const n = a.length; if (n === 0 || b.length !== n) return NaN;
+  let ma = 0, mb = 0; for (let i = 0; i < n; i++) { if (!Number.isFinite(a[i]) || !Number.isFinite(b[i])) return NaN; ma = Math.max(ma, Math.abs(a[i])); mb = Math.max(mb, Math.abs(b[i])); }
+  if (ma === 0 || mb === 0) return NaN;
+  let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { const u = a[i] / ma, v = b[i] / mb; sab += u * v; saa += u * u; sbb += v * v; }
+  const r = sab / (Math.sqrt(saa) * Math.sqrt(sbb));
+  return Math.max(-1, Math.min(1, r)); // |r| ≤ 1 by Cauchy–Schwarz; the clamp only removes a last-ulp excess (|r| ≤ 1 + 1e-15)
+}
+// Pearson's r of the data: explicit checks (≥ 2 pairs, equal lengths, finite values), NaN when either variable is constant
+// (zero variance: r is not defined). Each variable is rescaled by its own max|value| before centring, so the result does not
+// depend on positive factors (1e±100 included) and flips sign with a negative factor on one variable.
+function pearson(a, b) {
+  const n = a.length; if (n < 2 || b.length !== n) return NaN;
+  for (let i = 0; i < n; i++) if (!Number.isFinite(a[i]) || !Number.isFinite(b[i])) return NaN;
+  if (minOf(a) === maxOf(a) || minOf(b) === maxOf(b)) return NaN;
+  let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma = Math.max(ma, Math.abs(a[i])); mb = Math.max(mb, Math.abs(b[i])); }
+  const as = new Float64Array(n), bs = new Float64Array(n); let ca = 0, cb = 0;
+  for (let i = 0; i < n; i++) { as[i] = a[i] / ma; bs[i] = b[i] / mb; ca += as[i]; cb += bs[i]; } ca /= n; cb /= n;
+  for (let i = 0; i < n; i++) { as[i] -= ca; bs[i] -= cb; }
+  return normDot(as, bs);
+}
+// Everything the page reports about one dataset; degenerate cases are flagged, never replaced by conventional numbers.
+function analyse(xs, ys) {
+  const n = xs.length, L = polyFit(xs, ys, 1), P = polyFit(xs, ys, 2), out = {L, P, n};
+  if (!L.ok) return out;
+  out.yConst = minOf(ys) === maxOf(ys);
+  if (out.yConst) return out;                                       // SST = 0: R² and r undefined
+  out.r = pearson(xs, ys);                                           // ≥ 2 distinct x and y not constant: defined
+  if (!P.ok) return out;
+  const tau = P.tau; out.tau = tau;
+  out.lineExact = L.SSE <= tau;                                      // data on a straight line (up to rounding)
+  out.parExact = P.SSE <= tau;                                       // data on a parabola (up to rounding)
+  out.fitConst = P.SSR <= tau;                                       // fitted values constant: corr(y, ŷ) undefined
+  out.corrYfit = out.fitConst ? NaN : pearson(ys, P.fit);
+  // partial correlation of y and x² given x: residuals of y on (1, u) and of u² on (1, u) (u is an affine function of x)
+  const z = P.u.map(v => v * v), Lz = polyFit(P.u, z, 1), ey = L.res, ez = Lz.res, ezz = dot(ez, ez), eyz = dot(ey, ez);
+  out.rPart = out.lineExact ? NaN : normDot(ey, ez);                 // normalised product of residuals (both have mean 0); undefined when the line leaves no residual
+  out.cFWLu = eyz / ezz; out.cFWL = out.cFWLu / (P.s * P.s);
+  // SSE improvement of the parabola. Nestedness gives ΔSSE ≥ 0; a negative value within the rounding level is set to 0,
+  // a negative value beyond it is reported as a numerical failure (not hidden).
+  const dTol = tau + 1e-12 * L.SSE; let d = L.SSE - P.SSE; out.dSSEraw = d; out.dSSEbad = d < -dTol; if (d < 0 && !out.dSSEbad) d = 0; out.dSSE = d;
+  out.equal = out.lineExact ? 'line' : d <= dTol ? 'c0' : 'gap';
+  out.adjL = n > 2 ? 1 - (1 - L.R2) * (n - 1) / (n - 2) : NaN; out.adjP = n > 3 ? 1 - (1 - P.R2) * (n - 1) / (n - 3) : NaN;
+  out.Fstatus = n <= 3 ? 'n' : out.lineExact ? 'line' : out.parExact ? 'exactquad' : 'ok';
+  if (out.Fstatus === 'ok') {
+    out.F = d / (P.SSE / (n - 3)); out.pF = fSf(out.F, 1, n - 3);
+    const seC = Math.sqrt(P.SSE / (n - 3) / ezz) / (P.s * P.s); out.tC = P.coef.c / seC;
+  }
+  out.raw = solveNormalRaw(xs, ys, 2);
+  // digits lost by the raw route, measured on the fitted values (coefficients near 0 would make a relative comparison meaningless)
+  if (out.raw) { let e = 0; for (let i = 0; i < n; i++) e = Math.max(e, Math.abs(out.raw[0] + out.raw[1] * xs[i] + out.raw[2] * xs[i] * xs[i] - P.fit[i])); out.rawErr = e / Math.sqrt(L.SST / n); } else out.rawErr = Infinity;
+  out.condRaw = gramCond([xs.map(() => 1), xs, xs.map(x => x * x)]);
+  return out;
+}
+
+// ---------- Datasets and CSV ----------
+const ANS2 = [[10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5], [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74]];
+function makeData(kind, n, sd, seed) {
+  if (kind === 'ans2') return {xs: ANS2[0].slice(), ys: ANS2[1].slice()};
+  const u = rng(seed), z = normalGen(u), xs = [], ys = [];
+  for (let i = 0; i < n; i++) {
+    let x, y;
+    if (kind === 'quad') { x = -1 + 6 * u(); y = 2 + 3 * x - 0.8 * x * x; }
+    else if (kind === 'lin') { x = 10 * u(); y = 1 + 0.7 * x; }
+    else if (kind === 'sym') { x = -3 + 6 * (n > 1 ? i / (n - 1) : 0.5); y = x * x; }
+    else if (kind === 'sat') { x = 5 * u(); y = 10 * (1 - Math.exp(-x)); }
+    else if (kind === 'offset') { x = 2000 + 30 * (n > 1 ? i / (n - 1) : 0.5); const t = x - 2015; y = 50 + 2 * t + 0.1 * t * t; }
+    xs.push(x); ys.push(y + sd * z());
+  }
+  return {xs, ys};
+}
+const CSV_MAX = 200000; // rows read from a pasted CSV (checked in the self-tests with a 200 000-row input)
+// x and y are the first two fields of each line, identified before anything is dropped: an empty field ("1;;3") makes the
+// line invalid instead of shifting the next value into its place. With ';' or tab separators a decimal comma is accepted.
+function parseCSV(text, maxRows = CSV_MAX) {
+  const xs = [], ys = []; let skipped = 0, extra = false, over = 0;
+  const num = s => /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s) ? Number(s) : NaN;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    const parts = /[;\t]/.test(line) ? line.split(/\s*[;\t]\s*/).map(s => s.replace(',', '.')) : line.includes(',') ? line.split(/\s*,\s*/) : line.split(/\s+/);
+    const x = num(parts[0]), y = parts.length > 1 ? num(parts[1]) : NaN;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) { skipped++; continue; }
+    if (parts.length > 2 && parts.slice(2).some(t => t !== '')) extra = true;
+    if (xs.length >= maxRows) { over++; continue; }
+    xs.push(x); ys.push(y);
+  }
+  return {xs, ys, skipped, over, extraCols: extra};
+}
+
+// ---------- Chart: points and curves ----------
+const CH = {W: 900, H: 430, L: 60, R: 18, T: 18, B: 40};
+let chartId = 0;
+function makeScale(box, H = CH.H) {
+  const {W, L, R, T, B} = CH;
+  return {box, H, X: v => L + (v - box.x0) / (box.x1 - box.x0) * (W - L - R), Y: v => T + (box.y1 - v) / (box.y1 - box.y0) * (H - T - B),
+    invX: px => box.x0 + (px - L) / (W - L - R) * (box.x1 - box.x0), invY: py => box.y1 - (py - T) / (H - T - B) * (box.y1 - box.y0)};
+}
+function autoBox(xs, ys) {
+  const x0 = minOf(xs), x1 = maxOf(xs), y0 = minOf(ys), y1 = maxOf(ys);
+  const px = (x1 - x0 || Math.abs(x0) || 1) * 0.06, py = (y1 - y0 || Math.abs(y0) || 1) * 0.1;
+  return {x0: x0 - px, x1: x1 + px, y0: y0 - py, y1: y1 + py};
+}
+// sets: point clouds; curves: {pts, color, dash}. Everything is cut by an SVG clipPath at the plot area, so points or
+// curves outside the axes are hidden (their number is reported), never squashed onto the border.
+function chartSVG(sc, sets, curves, {click = false, label = 'Chart', zero = false, xLabel = 'x', yLabel = 'y'} = {}) {
+  const {W, L, R, T, B} = CH, H = sc.H, {X, Y, box} = sc, id = 'pc' + (++chartId);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label) + '"' + (click ? ' class="click" id="clickSvg"' : '') + '><title>' + esc(label) + '</title><defs><clipPath id="' + id + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="#fff"/>';
+  for (const t of niceTicks(box.y0, box.y1)) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 7) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of niceTicks(box.x0, box.x1, 8)) s += '<line y1="' + T + '" y2="' + (H - B) + '" x1="' + X(t) + '" x2="' + X(t) + '" stroke="#eef3f2"/><text x="' + X(t) + '" y="' + (H - B + 17) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  if (zero && box.y0 < 0 && box.y1 > 0) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#829b9c"/>';
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="12" fill="#526575">' + esc(xLabel) + '</text><text x="' + L + '" y="12" font-size="12" fill="#526575">' + esc(yLabel) + '</text><g clip-path="url(#' + id + ')">';
+  for (const c of curves) { const pts = c.pts.filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1])); if (pts.length > 1) s += '<polyline fill="none" stroke="' + c.color + '" stroke-width="2.5" ' + (c.dash ? 'stroke-dasharray="8 5"' : '') + ' points="' + pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '"/>'; }
+  let outside = 0, drawn = 0;
+  for (const st of sets) { const n = st.xs.length, step = n > 4000 ? Math.ceil(n / 4000) : 1, r = n > 1000 ? 1.6 : 3;
+    for (let i = 0; i < n; i++) { const x = st.xs[i], y = st.ys[i]; if (x < box.x0 || x > box.x1 || y < box.y0 || y > box.y1) outside++; if (i % step) continue; drawn++; s += '<circle cx="' + X(x).toFixed(1) + '" cy="' + Y(y).toFixed(1) + '" r="' + r + '" fill="' + st.color + '" fill-opacity="' + (n > 1000 ? .35 : .75) + '"/>'; } }
+  const total = sets.reduce((a, st) => a + st.xs.length, 0);
+  return '<div class="chart">' + s + '</g></svg></div>' + (drawn < total ? '<p class="note">' + drawn + ' of ' + total + ' points drawn (at most 4000 per series); all are used in the computations.</p>' : '') + (outside ? '<p class="note">' + outside + ' point(s) lie outside the axes and are hidden.</p>' : '');
+}
+// curves are sampled over the visible range only; the polyline is then clipped by the SVG
+const curvePts = (f, x0, x1, k = 300) => Array.from({length: k + 1}, (_, i) => { const x = x0 + (x1 - x0) * i / k; return [x, f(x)]; });
+
+// ---------- Lab ----------
+let clickPts = [], csvData = null, labScale = null;
+const C = {teal: '#147d71', purple: '#7353a8', amber: '#ae7016', red: '#b13d4a', ink: '#1b3041'};
+function labData() {
+  const kind = $('ds').value;
+  if (kind === 'click') return {xs: clickPts.map(p => p[0]), ys: clickPts.map(p => p[1])};
+  if (kind === 'csv') { if (!csvData) csvData = parseCSV($('csv').value); return csvData; }
+  if (kind === 'ans2') return makeData(kind);
+  const n = readNumber('n', 'n', {integer: true, min: 4, max: 20000}), sd = readNumber('sd', 'σ', {min: 0, max: 1e6}), seed = readNumber('seed', 'seed', {integer: true, min: 0, max: SEED_MAX});
+  const err = n.err || sd.err || seed.err; if (err) return {xs: [], ys: [], err};
+  return makeData(kind, n.v, sd.v, seed.v);
+}
+const eq = (c, deg) => 'ŷ = ' + fmt(c.a) + ' ' + (c.b < 0 ? '−' : '+') + ' ' + fmt(Math.abs(c.b)) + '·x' + (deg === 2 ? ' ' + (c.c < 0 ? '−' : '+') + ' ' + fmt(Math.abs(c.c)) + '·x²' : '');
+const cell = (e, tol) => '<td class="' + (e <= tol ? 'ok">' + fmtErr(e) + ' (within tolerance)' : 'bad">' + fmtErr(e) + ' (fails)') + '</td>';
+const naCell = why => '<td>not applicable: ' + why + '</td>';
+function renderLab() {
+  const kind = $('ds').value, gen = !['ans2', 'click', 'csv'].includes(kind);
+  $('nL').hidden = $('sdL').hidden = $('seedL').hidden = !gen; $('csvBox').hidden = kind !== 'csv'; $('clickBox').hidden = kind !== 'click';
+  const d = labData(), {xs, ys} = d;
+  if (d.err) { $('labChart').innerHTML = ''; $('labOut').innerHTML = ''; $('labStatus').textContent = 'Not computed: ' + d.err; labScale = null; return; }
+  const A = analyse(xs, ys), {L, P} = A;
+  labScale = makeScale(kind === 'click' ? {x0: 0, x1: 10, y0: 0, y1: 10} : xs.length ? autoBox(xs, ys) : {x0: 0, x1: 10, y0: 0, y1: 10});
+  const bx = labScale.box, curves = [];
+  if (L.ok) curves.push({pts: curvePts(x => L.coef.a + L.coef.b * x, bx.x0, bx.x1), color: C.amber, dash: true});
+  if (P.ok) curves.push({pts: curvePts(x => { const v = (x - P.m) / P.s; return P.uCoef[0] + P.uCoef[1] * v + P.uCoef[2] * v * v; }, bx.x0, bx.x1), color: C.teal});
+  let PX = null;
+  if ($('showXY').checked && xs.length) { PX = polyFit(ys, xs, 2); if (PX.ok) curves.push({pts: curvePts(y => { const v = (y - PX.m) / PX.s; return PX.uCoef[0] + PX.uCoef[1] * v + PX.uCoef[2] * v * v; }, bx.y0, bx.y1).map(([y, x]) => [x, y]), color: C.purple}); }
+  let head = kind === 'csv' ? '<p class="note">Read ' + xs.length + ' rows' + (csvData.skipped ? '; skipped ' + csvData.skipped + ' header, non-numeric or incomplete line(s)' : '') + (csvData.over ? '; ignored ' + csvData.over + ' line(s) beyond the limit of ' + CSV_MAX + ' rows' : '') + (csvData.extraCols ? '; only the first two columns are used' : '') + '.</p>' : '';
+  head += '<div class="legend"><span class="dash" style="--c:' + C.amber + '">straight line (least squares)</span><span style="--c:' + C.teal + '">parabola y = a + bx + cx²</span>' + (PX && PX.ok ? '<span style="--c:' + C.purple + '">parabola x = g(y)</span>' : '') + '</div>';
+  $('labChart').innerHTML = head + chartSVG(labScale, [{xs, ys, color: C.ink}], curves, {click: kind === 'click', label: 'Data with the fitted line and parabola'});
+  if (kind === 'click') $('clickSvg').addEventListener('click', onChartClick);
+  const stop = msg => { $('labOut').innerHTML = '<p class="note">' + msg + '</p>' + (L.ok && !P.ok ? '<p class="note">Straight line: ' + eq(L.coef, 1) + '.</p>' : ''); $('labStatus').textContent = msg; };
+  if (!L.ok) return stop(esc(L.msg));
+  if (A.yConst) return stop('All y values are equal: SST = 0, so R² and r are not defined (Pearson’s r needs both variances strictly positive).');
+  if (!P.ok) return stop(esc(P.msg));
+  const n = A.n, r2 = A.r * A.r;
+  $('labStatus').textContent = 'n = ' + n + ': R² of the line = r² = ' + fmt(r2, 6) + ', R² of the parabola = ' + fmt(P.R2, 6) + '.';
+  const corrTxt = A.fitConst ? 'corr(y, ŷ) not defined: ŷ is constant (Var(ŷ) = 0), and R² = 0' : '= corr(y, ŷ)² = ' + fmt(A.corrYfit ** 2, 6);
+  const gapTxt = A.lineExact ? 'points on a straight line: both R² equal 1, partial correlation not defined' : '= (1 − r²)·r²<sub>y z·x</sub>, partial r = ' + fmt(A.rPart, 4);
+  let o = '<div class="kpis"><div class="panel"><span class="note">r<sub>xy</sub>² = R² of the straight line</span><div class="kpi">' + fmt(r2, 6) + '</div><span class="note">r<sub>xy</sub> = ' + fmt(A.r, 6) + '</span></div>'
+    + '<div class="panel"><span class="note">R² of the parabola</span><div class="kpi">' + fmt(P.R2, 6) + '</div><span class="note">' + corrTxt + '</span></div>'
+    + '<div class="panel"><span class="note">gap R²<sub>par</sub> − r²</span><div class="kpi">' + fmt(A.dSSE / L.SST, 4) + '</div><span class="note">' + gapTxt + '</span></div></div>';
+  const eqTxt = A.equal === 'line' ? 'yes — the points lie on a straight line (SSE of the line = 0 up to rounding), so both R² equal 1'
+    : A.equal === 'c0' ? 'yes — the parabola does not reduce SSE (ΔSSE = 0 up to rounding): ĉ = 0 with full rank, the best parabola is the line'
+    : 'no — the parabola reduces SSE by ' + fmt(A.dSSE, 4) + ' (ĉ = ' + fmt(P.coef.c, 4) + ' ≠ 0), so R²<sub>par</sub> exceeds r² by ' + fmt(A.dSSE / L.SST, 4);
+  o += '<div class="table"><table class="wraptext"><thead><tr><th>Quantity</th><th>Straight line</th><th>Parabola</th></tr></thead><tbody>'
+    + '<tr><td>fitted curve</td><td>' + eq(L.coef, 1) + '</td><td>' + eq(P.coef, 2) + '</td></tr>'
+    + '<tr><td>SSE (residual)</td><td>' + (A.lineExact ? '0 up to rounding (' + fmtErr(L.SSE) + ')' : fmt(L.SSE)) + '</td><td>' + (A.parExact ? '0 up to rounding (' + fmtErr(P.SSE) + ')' : fmt(P.SSE)) + '</td></tr>'
+    + '<tr><td>SSR (explained), SST = ' + fmt(L.SST) + '</td><td>' + fmt(L.SSR) + '</td><td>' + fmt(P.SSR) + '</td></tr>'
+    + '<tr><td>R² = 1 − SSE/SST</td><td>' + fmt(L.R2, 8) + '</td><td>' + fmt(P.R2, 8) + '</td></tr>'
+    + '<tr><td>adjusted R²</td><td>' + (Number.isFinite(A.adjL) ? fmt(A.adjL, 6) : 'needs n &gt; 2') + '</td><td>' + (Number.isFinite(A.adjP) ? fmt(A.adjP, 6) : 'needs n &gt; 3') + '</td></tr>'
+    + '<tr><td>squared Pearson coefficient that equals R² (OLS with intercept, same data, Var(y) &gt; 0, Var(ŷ) &gt; 0)</td><td>r<sub>xy</sub>² = ' + fmt(r2, 8) + '</td><td>' + (A.fitConst ? 'none: ŷ is constant, corr(y, ŷ) not defined; R² = 0' : 'corr(y, ŷ)² = ' + fmt(A.corrYfit ** 2, 8)) + '</td></tr>'
+    + '<tr><td>does R²<sub>par</sub> equal r<sub>xy</sub>²?</td><td colspan="2" style="text-align:left">' + eqTxt + '</td></tr>'
+    + (PX && PX.ok ? '<tr><td>R² when x is predicted from y</td><td>' + fmt(polyFit(ys, xs, 1).R2, 8) + ' (same as above)</td><td>' + fmt(PX.R2, 8) + ' (different in general)</td></tr>' : '')
+    + '</tbody></table></div>';
+  const fWhy = {n: 'needs n &gt; 3 (df = n − 3 ≥ 1)', line: 'the points lie exactly on a straight line: both fits are perfect and there is no residual variance to test against', exactquad: 'the parabola fits exactly (SSE = 0 up to rounding) while the line does not: the curvature is exact, not a statistical question — the F test assumes σ² &gt; 0'};
+  o += '<div class="table"><table class="wraptext"><thead><tr><th>Is the curvature real? (assumes full rank, n &gt; 3 and independent Gaussian errors with constant variance)</th><th>Value</th></tr></thead><tbody>';
+  if (A.Fstatus !== 'ok') o += '<tr><td>F test of c = 0</td>' + naCell(fWhy[A.Fstatus]) + '</tr>';
+  else o += '<tr><td>F = (SSE<sub>line</sub> − SSE<sub>par</sub>)/(SSE<sub>par</sub>/(n − 3)), df = (1, ' + (n - 3) + ')</td><td>' + fmt(A.F, 5) + '</td></tr>'
+    + '<tr><td>p-value P(F<sub>1,' + (n - 3) + '</sub> &gt; F)</td><td class="' + (A.pF < 0.05 ? 'ok' : 'mid') + '">' + (A.pF < 1e-300 ? '&lt; 1e-300' : fmt(A.pF, 3)) + (A.pF < 0.05 ? ' — under the stated assumptions, curvature this large would be rare if c = 0: significant at 5%' : ' — compatible with c = 0 at the 5% level (no evidence of curvature)') + '</td></tr>';
+  o += '</tbody></table></div>';
+  // checks
+  const res = P.res, u2 = P.u.map(v => v * v);
+  const orth = Math.max(Math.abs(res.reduce((a, b) => a + b, 0)) / Math.sqrt(n), Math.abs(dot(res, P.u)) / Math.sqrt(dot(P.u, P.u)), Math.abs(dot(res, u2)) / Math.sqrt(dot(u2, u2))) / Math.sqrt(L.SST);
+  const fwl = Math.abs(A.cFWLu - P.uCoef[2]) / Math.max(Math.abs(P.uCoef[2]), 1e-9 * Math.sqrt(L.SST / n)), rawErr = A.rawErr;
+  o += '<div class="table"><table class="wraptext"><thead><tr><th>Check on these data</th><th>Error</th></tr></thead><tbody>'
+    + '<tr><td>residuals ⟂ 1, x, x² (largest normalised inner product)</td>' + cell(orth, 1e-10) + '</tr>'
+    + '<tr><td>|SST − SSR − SSE| / SST</td>' + cell(Math.abs(L.SST - P.SSR - P.SSE) / L.SST, 1e-10) + '</tr>'
+    + '<tr><td>|R²<sub>par</sub> − corr(y, ŷ)²|</td>' + (A.fitConst ? naCell('ŷ constant, corr(y, ŷ) not defined (R² = ' + fmt(P.R2, 3) + ')') : cell(Math.abs(P.R2 - A.corrYfit ** 2), 1e-10)) + '</tr>'
+    + '<tr><td>|(1 − R²<sub>par</sub>) − (1 − r²)(1 − r²<sub>y z·x</sub>)|</td>' + (A.lineExact ? naCell('partial correlation not defined (line exact)') : cell(Math.abs((1 - P.R2) - (1 - r2) * (1 - A.rPart ** 2)), 1e-10)) + '</tr>'
+    + '<tr><td>R²<sub>par</sub> ≥ R²<sub>line</sub> (ΔSSE ≥ 0 up to rounding)</td><td class="' + (A.dSSEbad ? 'bad">no — ΔSSE = ' + fmtErr(A.dSSEraw) + ' is negative beyond rounding: numerical failure' : 'ok">yes') + '</td></tr>'
+    + '<tr><td>Frisch–Waugh–Lovell ĉ = ê<sub>y</sub>·ê<sub>z</sub>/‖ê<sub>z</sub>‖² vs QR ĉ (relative, in the centred-scaled variable)</td>' + cell(fwl, 1e-8) + '</tr>'
+    + (A.Fstatus === 'ok' ? '<tr><td>F = t² for ĉ (relative)</td>' + cell(Math.abs(A.F - A.tC ** 2) / Math.max(A.F, 1e-300), 1e-8) + '</tr>' : '')
+    + '<tr><td>raw normal equations vs QR: largest difference of the fitted values, in units of the standard deviation of y</td><td class="' + (rawErr <= 1e-6 ? 'ok' : rawErr <= 1e-2 ? 'mid' : 'bad') + '">' + (Number.isFinite(rawErr) ? fmtErr(rawErr) + (rawErr <= 1e-6 ? ' (agree)' : ' (the raw route lost digits)') : 'raw route failed: XᵀX or its solution is not representable in double precision at this scale') + '</td></tr>'
+    + '<tr><td>condition number of XᵀX: raw (1, x, x²) vs centred-scaled (1, u, u²)</td><td>' + (A.condRaw > 1e16 ? '&gt; 1e16 (numerically singular' + (A.condRaw === Infinity ? ' or not representable' : '') + ')' : A.condRaw.toExponential(1)) + ' vs ' + P.cond.toExponential(1) + '</td></tr>'
+    + '</tbody></table></div>';
+  o += '<p class="note">Green: within the stated tolerance (10⁻¹⁰ relative for identities, 10⁻⁸ for the FWL and F = t² comparisons); red: a failed check. Sums of squares below n·(32·2⁻⁵²·max|y|)² are treated as zero up to rounding. The raw-normal-equation row is a comparison, not a check of the method used: amber or red there shows how many digits the textbook route loses on these data.</p>';
+  // residual plot
+  const rr = L.res.concat(P.res), rb = autoBox(xs.concat(xs), rr);
+  o += '<h3>Residuals against x</h3><div class="legend"><span style="--c:' + C.amber + '">straight line</span><span style="--c:' + C.teal + '">parabola</span></div>' + chartSVG(makeScale(rb, 260), [{xs, ys: L.res, color: C.amber}, {xs, ys: P.res, color: C.teal}], [], {label: 'Residuals against x', zero: true, yLabel: 'residual y − ŷ'});
+  o += '<p class="note">A systematic curve in the straight-line residuals is what the parabola removes; if the parabola’s residuals still show a pattern, the parabola is not the right curve either, whatever its R².</p>';
+  $('labOut').innerHTML = o;
+}
+function onChartClick(ev) {
+  const svg = ev.currentTarget, rc = svg.getBoundingClientRect(), px = (ev.clientX - rc.left) / rc.width * CH.W, py = (ev.clientY - rc.top) / rc.height * CH.H;
+  if (px < CH.L || px > CH.W - CH.R || py < CH.T || py > CH.H - CH.B) return;
+  clickPts.push([Math.round(labScale.invX(px) * 100) / 100, Math.round(labScale.invY(py) * 100) / 100]); renderLab();
+}
+
+// ---------- Self-tests ----------
+function tests() {
+  const u = rng(4242), z = normalGen(u), close = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
+  const D = Array.from({length: 200}, () => { const n = 4 + Math.floor(u() * 200), a = 3 * z(), b = 3 * z(), c = z(), sd = Math.exp(2 * z()), off = 5 * z(), xs = [], ys = []; for (let i = 0; i < n; i++) { const x = off + 4 * z(); xs.push(x); ys.push(a + b * x + c * x * x + sd * z()); } return {xs, ys}; });
+  const A = D.map(d => analyse(d.xs, d.ys));
+  runChecks('testOut', [
+    ['exact parabola y = 1 − 2x + 0.5x² is recovered (coefficients to 1e-12, R² = 1)', () => { const xs = [-2, -1, 0, 0.5, 3, 7], f = polyFit(xs, xs.map(x => 1 - 2 * x + 0.5 * x * x), 2); return close(f.coef.a, 1, 1e-12) && close(f.coef.b, -2, 1e-12) && close(f.coef.c, 0.5, 1e-12) && close(f.R2, 1, 1e-12); }],
+    ['QR agrees with the normal equations on 200 well-conditioned random datasets (rel. 1e-7)', () => D.every((d, i) => { const r = A[i].raw, c = A[i].P.coef; return r && ['a', 'b', 'c'].every((k, j) => Math.abs(r[j] - c[k]) <= 1e-7 * (Math.abs(c.a) + Math.abs(c.b) + Math.abs(c.c) + 1)); })],
+    ['residuals are orthogonal to 1, x, x² (normal equations hold)', () => D.every((d, i) => { const P = A[i].P, x2 = d.xs.map(x => x * x); return Math.abs(P.res.reduce((a, b) => a + b, 0)) <= 1e-9 * Math.sqrt(P.SST * d.xs.length) && Math.abs(dot(P.res, P.u)) <= 1e-9 * Math.sqrt(P.SST * dot(P.u, P.u)) && Math.abs(dot(P.res, P.u.map(v => v * v))) <= 1e-9 * Math.sqrt(P.SST * dot(P.u.map(v => v * v), P.u.map(v => v * v))); })],
+    ['J(β) = J(β̂) + (β − β̂)ᵀXᵀX(β − β̂) at random β', () => D.slice(0, 50).every(d => { const P = polyFit(d.xs, d.ys, 2), da = z(), db = z(), dc = 0.3 * z(); const J = (a, b, c) => d.ys.reduce((s, y, i) => s + (y - a - b * d.xs[i] - c * d.xs[i] ** 2) ** 2, 0); const quad = d.xs.reduce((s, x) => s + (da + db * x + dc * x * x) ** 2, 0); return close(J(P.coef.a + da, P.coef.b + db, P.coef.c + dc), P.SSE + quad, 1e-7); })],
+    ['SST = SSR + SSE for line and parabola', () => A.every(a => close(a.L.SST, a.L.SSR + a.L.SSE, 1e-10) && close(a.P.SST, a.P.SSR + a.P.SSE, 1e-10))],
+    ['line: R² = r_xy²; parabola: R² = corr(y, ŷ)²', () => A.every(a => close(a.L.R2, a.r * a.r, 1e-10) && close(a.P.R2, a.corrYfit ** 2, 1e-10))],
+    ['R²_par ≥ R²_line and decomposition 1 − R²_par = (1 − r²)(1 − r²_partial)', () => A.every(a => a.P.R2 >= a.L.R2 - 1e-12 && Math.abs((1 - a.P.R2) - (1 - a.r * a.r) * (1 - a.rPart ** 2)) <= 1e-10)],
+    ['Frisch–Waugh–Lovell: ĉ = ê_y·ê_z/‖ê_z‖² equals the QR coefficient', () => A.every(a => Math.abs(a.cFWL - a.P.coef.c) <= 1e-8 * (Math.abs(a.P.coef.c) + 1e-3))],
+    ['F = t² of ĉ (whenever the F test applies); ΔSSE never negative beyond rounding', () => A.every(a => (a.Fstatus !== 'ok' || close(a.F, a.tC ** 2, 1e-8)) && !a.dSSEbad)],
+    ['F distribution: P(F₁,₁₀ > 4.964603) = 0.05, P(F₁,₃₀ > 7.5624761) = 0.01, F₁,ₙ = t² (P(t₂₀ > 2.085963) two-sided = 0.05)', () => close(fSf(4.964602743730711, 1, 10), 0.05, 1e-8) && close(fSf(7.5624760946386305, 1, 30), 0.01, 1e-8) && close(fSf(2.0859634472658648 ** 2, 1, 20), 0.05, 1e-8)],
+    ['F p-value for large n (n − 3 = 20000) stays accurate: P(F₁,₂₀₀₀₀ > 3.841903) ≈ 0.05', () => Math.abs(fSf(3.8419, 1, 20000) - 0.05) < 1e-4],
+    ['Cauchy–Binet: det(XᵀX) = Σ over triples of squared Vandermonde determinants', () => { for (let k = 0; k < 30; k++) { const n = 3 + Math.floor(u() * 6), xs = Array.from({length: n}, () => Math.round(10 * z()) / 2); const S = p => xs.reduce((s, x) => s + x ** p, 0), M = [[n, S(1), S(2)], [S(1), S(2), S(3)], [S(2), S(3), S(4)]]; const det = M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]); let cb = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let l = j + 1; l < n; l++) cb += ((xs[j] - xs[i]) * (xs[l] - xs[i]) * (xs[l] - xs[j])) ** 2; if (!close(det, cb, 1e-9)) return false; } return true; }],
+    ['y exactly linear: R²_par = r² = 1, ĉ = 0, partial correlation undefined (not 0), equality reported as the degenerate case', () => { const xs = [0, 1, 2, 3, 5], a = analyse(xs, xs.map(x => 3 - 2 * x)); return close(a.P.R2, 1, 1e-12) && close(a.r * a.r, 1, 1e-12) && Math.abs(a.P.coef.c) < 1e-12 && Number.isNaN(a.rPart) && a.equal === 'line'; }],
+    ['perfect line x = 0…4, y = 1, 3, 5, 7, 9: F test not applicable (was F = −2), no F or p computed', () => { const a = analyse([0, 1, 2, 3, 4], [1, 3, 5, 7, 9]); return a.Fstatus === 'line' && a.F === undefined && a.pF === undefined && a.lineExact && a.parExact && a.dSSE === 0; }],
+    ['exact parabola but line not exact (y = x², x = 0…5): F test not applicable for a separate reason, no F = ∞ or p = 0', () => { const xs = [0, 1, 2, 3, 4, 5], a = analyse(xs, xs.map(x => x * x)); return a.Fstatus === 'exactquad' && !a.lineExact && a.parExact && a.F === undefined && a.equal === 'gap'; }],
+    ['constant fitted values: x = −2…2, y = (−1, 2, 0, −2, 1) gives b̂ = ĉ = 0, R² = 0, corr(y, ŷ) undefined (not 0), equality via ΔSSE = 0', () => { const a = analyse([-2, -1, 0, 1, 2], [-1, 2, 0, -2, 1]); return a.fitConst && Number.isNaN(a.corrYfit) && Math.abs(a.P.R2) < 1e-12 && a.equal === 'c0' && Math.abs(a.r) < 1e-12; }],
+    ['degenerate datasets render without NaN, undefined or Infinity and say “not applicable” where needed', () => { const sv = {ds: $('ds').value, csv: csvData}; try { $('ds').value = 'csv'; return [[[0, 1, 2, 3, 4], [1, 3, 5, 7, 9]], [[0, 1, 2, 3, 4, 5], [0, 1, 4, 9, 16, 25]], [[-2, -1, 0, 1, 2], [-1, 2, 0, -2, 1]], [[1, 2, 3], [4, 4, 4]], [[1, 1, 2, 2], [1, 2, 3, 4]]].every(([xs, ys]) => { csvData = {xs, ys, skipped: 0, over: 0, extraCols: false}; renderLab(); const t = $('labOut').textContent + $('labStatus').textContent; return !/NaN|undefined|Infinity/.test(t); }); } finally { $('ds').value = sv.ds; csvData = sv.csv; renderLab(); } }],
+    ['ĉ = 0 exactly ⇒ R²_par = r² (y = line + a residual orthogonal to 1, x, x²)', () => { const xs = [-2, -1, 0, 1, 2, 3], w = [1, -3, 2, 2, -3, 1]; /* w ⟂ 1, x, x² */ if (dot(w, xs.map(() => 1)) !== 0 || dot(w, xs) !== 0 || dot(w, xs.map(x => x * x)) !== 0) return false; const a = analyse(xs, xs.map((x, i) => 1 + 0.5 * x + 0.3 * w[i])); return Math.abs(a.P.coef.c) < 1e-12 && close(a.P.R2, a.r * a.r, 1e-12); }],
+    ['symmetric U: r_xy = 0 and R²_par = 1 for y = x² on a symmetric grid', () => { const xs = [-3, -2, -1, 0, 1, 2, 3], a = analyse(xs, xs.map(x => x * x)); return Math.abs(a.r) < 1e-12 && close(a.P.R2, 1, 1e-12); }],
+    ['n = 3 distinct x: the parabola interpolates, R² = 1 for any y', () => { const a = analyse([1, 4, 6], [5, -2, 9]); return close(a.P.R2, 1, 1e-12) && a.P.SSE < 1e-20; }],
+    ['Anscombe II: r² = 0.6662 and a parabola fits almost exactly (R² > 0.99999)', () => { const a = analyse(ANS2[0], ANS2[1]); return Math.abs(a.r * a.r - 0.66624) < 1e-4 && a.P.R2 > 0.99999; }],
+    ['asymmetry: R² of x = g(y) differs from R² of y = f(x) for a parabola, but not for a line', () => { const d = makeData('quad', 60, 1, 3), f = polyFit(d.xs, d.ys, 2), g = polyFit(d.ys, d.xs, 2); return Math.abs(f.R2 - g.R2) > 1e-3 && close(polyFit(d.xs, d.ys, 1).R2, polyFit(d.ys, d.xs, 1).R2, 1e-12); }],
+    ['large offset (x ≈ 2000): QR recovers the coefficients of an exact parabola; condition of raw XᵀX > 1e12', () => { const xs = Array.from({length: 31}, (_, i) => 2000 + i), f = polyFit(xs, xs.map(x => 50 + 2 * (x - 2015) + 0.1 * (x - 2015) ** 2), 2), a = analyse(xs, xs.map(x => 50 + 2 * (x - 2015) + 0.1 * (x - 2015) ** 2 + Math.sin(x))); return close(f.coef.c, 0.1, 1e-9) && close(f.R2, 1, 1e-12) && a.condRaw > 1e12; }],
+    ['fewer than 3 distinct x: parabola undefined with a message, line still defined', () => { const a = analyse([1, 1, 2, 2], [1, 2, 3, 5]); return a.L.ok && !a.P.ok && /distinct/.test(a.P.msg); }],
+    ['scale robustness: x and y multiplied by 1e150 or 1e-150 give the same R²', () => { const d = makeData('quad', 30, 1, 8), r0 = polyFit(d.xs, d.ys, 2).R2; return [1e150, 1e-150].every(k => close(polyFit(d.xs.map(x => x * k), d.ys.map(y => y * k), 2).R2, r0, 1e-10)); }],
+    ['overfitting: if the truth is a line with normal noise, E[R²_par − r²] = E[(1 − r²)]/(n − 2) (simulation, n = 12, 4000 runs)', () => { let g = 0, h = 0; const n = 12; for (let k = 0; k < 4000; k++) { const xs = Array.from({length: n}, (_, i) => i), ys = xs.map(x => 1 + 0.4 * x + 2 * z()), a = analyse(xs, ys); g += a.P.R2 - a.r * a.r; h += (1 - a.r * a.r) / (n - 2); } return Math.abs(g / h - 1) < 0.06; }],
+    ['CSV parser: header, decimal comma with semicolons, extra columns', () => { const p = parseCSV('x;y\n1,5;2\n3\t4\t9'); return p.xs.join() === '1.5,3' && p.ys.join() === '2,4' && p.skipped === 1 && p.extraCols; }],
+    ['CSV parser: empty fields are not skipped over — “1;;3”, “1,,3”, “;2”, “1;” are rejected, “1;2;” is accepted', () => { const p = parseCSV('1;;3\n1,,3\n;2\n1;\n1;2;\n4 5'); return p.xs.join() === '1,4' && p.ys.join() === '2,5' && p.skipped === 4; }],
+    ['CSV limit is real: 200 000 rows are read and analysed (≤ 3 s), row 200 001 is counted as ignored; no spread on large arrays', () => { const lines = []; for (let i = 0; i < 200001; i++) lines.push(i + ',' + ((i % 97) + 0.5 * (i % 13))); const t0 = performance.now(), p = parseCSV(lines.join('\n')), a = analyse(p.xs, p.ys), b = autoBox(p.xs, p.ys), dt = performance.now() - t0; return p.xs.length === 200000 && p.over === 1 && a.P.ok && Number.isFinite(a.P.R2) && b.x1 > b.x0 && dt < 3000; }],
+    ['input validation: n = 4.5, n = 3, σ empty, σ = −1, seed = −1 or 2³² are rejected without rounding; the controls are restored', () => { const ids = ['ds', 'n', 'sd', 'seed'], saved = ids.map(id => $(id).value); let ok = true; try { $('ds').value = 'quad'; for (const [id, v] of [['n', '4.5'], ['n', '3'], ['sd', ''], ['sd', '-1'], ['seed', '-1'], ['seed', '4294967296']]) { const old = $(id).value; $(id).value = v; if (!labData().err) ok = false; $(id).value = old; } } finally { ids.forEach((id, i) => { $(id).value = saved[i]; }); renderLab(); } return ok && ids.every((id, i) => $(id).value === saved[i]); }],
+    ['symmetric 3×3 eigenvalues (Jacobi): [[2,1,0],[1,2,1],[0,1,2]] has eigenvalues 2 − √2, 2, 2 + √2', () => { const e = symEig([[2, 1, 0], [1, 2, 1], [0, 1, 2]]).sort((a, b) => a - b); return close(e[0], 2 - Math.SQRT2, 1e-12) && close(e[1], 2, 1e-12) && close(e[2], 2 + Math.SQRT2, 1e-12); }],
+    ['symmetric design: Σu³ = 0 makes u and u² uncorrelated and the parabola’s u-coefficient equals the line slope', () => { const xs = [-3, -1, 0, 1, 3], ys = [2, -1, 4, 0, 5], P = polyFit(xs, ys, 2), L = polyFit(xs, ys, 1); return Math.abs(xs.reduce((s, x) => s + x ** 3, 0)) === 0 && close(P.uCoef[1] / P.s, L.coef.b, 1e-12); }],
+    ['Pearson scale invariance, perfect line x = 0…4, y = 1, 3, …, 9: r = 1 for factors 1, 1e100, 1e-100 (was 0 and Infinity)', () => [1, 1e100, 1e-100].every(k => { const a = analyse([0, 1, 2, 3, 4].map(v => v * k), [1, 3, 5, 7, 9].map(v => v * k)); return Math.abs(pearson([0, 1, 2, 3, 4].map(v => v * k), [1, 3, 5, 7, 9].map(v => v * k)) - 1) < 1e-15 && Math.abs(a.r - 1) < 1e-15 && a.lineExact && Number.isNaN(a.rPart) && a.Fstatus === 'line'; })],
+    ['Pearson scale invariance, noisy data: r, corr(y, ŷ), partial r and R² unchanged (rel. 1e-12) for factors 1e100 and 1e-100', () => { const d = makeData('quad', 40, 1, 5), a0 = analyse(d.xs, d.ys); return [1e100, 1e-100].every(k => { const a = analyse(d.xs.map(v => v * k), d.ys.map(v => v * k)); return [['r'], ['corrYfit'], ['rPart']].every(([f]) => close(a[f], a0[f], 1e-12)) && close(a.P.R2, a0.P.R2, 1e-12) && close(a.dSSE / a.L.SST, a0.dSSE / a0.L.SST, 1e-10); }); }],
+    ['negative factor on y only (−1e100, −1e-100): r and the partial correlation change sign, R² and corr(y, ŷ) do not', () => { const d = makeData('quad', 40, 1, 5), a0 = analyse(d.xs, d.ys); return [-1, -1e100, -1e-100].every(k => { const a = analyse(d.xs, d.ys.map(v => v * k)); return close(a.r, -a0.r, 1e-12) && close(a.rPart, -a0.rPart, 1e-12) && close(a.corrYfit, a0.corrYfit, 1e-12) && close(a.P.R2, a0.P.R2, 1e-12); }) && close(pearson(d.xs.map(v => -1e100 * v), d.ys), -a0.r, 1e-12); }],
+    ['Pearson input checks: fewer than 2 pairs, different lengths, non-finite values or a constant variable give NaN (not defined), never 0', () => [pearson([1], [2]), pearson([1, 2, 3], [1, 2]), pearson([1, NaN, 3], [1, 2, 3]), pearson([1, Infinity, 3], [1, 2, 3]), pearson([2, 2, 2], [1, 2, 3]), pearson([1, 2, 3], [5, 5, 5]), normDot([0, 0], [1, 2])].every(Number.isNaN) && Math.abs(normDot([1e-300, 2e-300], [3e300, 6e300]) - 1) < 1e-15],
+    ['displayed quantities (KPIs, table, status) are identical for factors 1, 1e100 and 1e-100, and flip the sign of r when only y is multiplied by −1e100', () => { const sv = {ds: $('ds').value, csv: csvData}, d = makeData('quad', 40, 1, 5), view = (xs, ys) => { csvData = {xs, ys, skipped: 0, over: 0, extraCols: false}; renderLab(); return {kpi: [...$('labOut').querySelectorAll('.kpis .panel')].map(e => e.textContent), status: $('labStatus').textContent, all: $('labOut').textContent}; }; try { $('ds').value = 'csv'; const v0 = view(d.xs, d.ys), ok = [1e100, 1e-100].every(k => { const v = view(d.xs.map(t => t * k), d.ys.map(t => t * k)); return v.kpi.every((t, i) => t === v0.kpi[i]) && v.status === v0.status && !/NaN|undefined|Infinity/.test(v.all); }); const vn = view(d.xs, d.ys.map(t => -1e100 * t)), r0 = fmt(analyse(d.xs, d.ys).r, 6); return ok && v0.kpi[0].includes('= ' + r0) && vn.kpi[0].includes('= ' + fmt(-analyse(d.xs, d.ys).r, 6)) && vn.kpi[1] === v0.kpi[1] && vn.status === v0.status && !/NaN|undefined|Infinity/.test(vn.all); } finally { $('ds').value = sv.ds; csvData = sv.csv; renderLab(); } }]
+  ], $('runTests'));
+}
+
+// ---------- Wiring ----------
+for (const id of ['ds', 'n', 'sd', 'seed', 'showXY']) $(id).addEventListener('input', renderLab);
+$('useCsv').addEventListener('click', () => { csvData = parseCSV($('csv').value); renderLab(); });
+$('undo').addEventListener('click', () => { clickPts.pop(); renderLab(); });
+$('clear').addEventListener('click', () => { clickPts = []; renderLab(); });
+$('runTests').addEventListener('click', tests);
+renderLab();
+</script>
+</body>
+</html>

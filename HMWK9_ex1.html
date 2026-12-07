@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 9 · Ex. 1 — Poisson Process</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg)}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:0;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+table.wraptext td,table.wraptext th{white-space:normal;min-width:110px}
+/* On narrow screens wide charts and tables keep a readable size and scroll inside their box: say so. */
+@media(max-width:760px){.chart svg{min-width:560px}.chart::before,.table::before{display:block;font-size:.75rem;color:var(--muted);padding:2px 4px;position:sticky;left:0}.chart::before{content:"← swipe sideways to see the whole chart →"}.table::before{content:"← swipe sideways to see all columns →"}}
+details.more{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fbfcfc}
+details.more[open] summary{margin-bottom:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.guide ol{margin:6px 0 0;padding-left:20px}
+.proof{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow"><a href="HMWK9.html">HMWK 9</a> · Exercise 1</p>
+<h1>The Poisson process: arrival times and interarrival times</h1>
+<p class="lead">A Poisson process of rate λ is simulated in three different ways; the empirical distributions of the interarrival times and of the arrival times are compared with the exponential and Erlang (Gamma) laws, and every theoretical result used is proved from the definition of the process.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#def">01 · Definition</a><a href="#proofs">02 · Proofs</a><a href="#sim">03 · Simulation</a><a href="#inter">04 · Interarrivals</a><a href="#arr">05 · Arrival times</a><a href="#more">06 · Counts &amp; uniformity</a><a href="#pitfalls">07 · Pitfalls</a><a href="#tests">08 · Tests</a><a href="HMWK9_ex1b.html">Ex. 1.B →</a>
+</div></nav>
+<main class="wrap">
+<div class="panel guide noPrint">
+<h3>How to use this page</h3>
+<ol>
+<li>Section 01 defines the process; section 02 proves the theoretical distributions (counts, interarrival times, arrival times, conditional uniformity). Alternative proofs are in collapsible boxes.</li>
+<li>Section 03 simulates many independent paths with the chosen rate and method; sections 04–06 compare the empirical distributions with the theory (histograms, empirical CDFs, Kolmogorov–Smirnov and χ² tests), with a sentence that reads each p-value.</li>
+<li>Section 07 (collapsible) shows two ways of measuring interarrival times that give <em>wrong</em> answers, with the exact formulas for the bias. Self-tests are at the bottom.</li>
+</ol>
+</div>
+
+<section id="def">
+<h2><small>01</small>Definition</h2>
+<div class="grid2">
+<div class="panel"><h3>Counting process</h3>
+<p>N(t), t ≥ 0, counts the events (arrivals) in [0, t] — e.g. connection attempts on a server or alerts from a sensor. It is a <b>Poisson process of rate λ &gt; 0</b> if</p>
+<ol>
+<li>N(0) = 0;</li>
+<li><b>independent increments:</b> counts in disjoint intervals are independent;</li>
+<li><b>stationary increments:</b> the law of N(t + s) − N(s) depends only on t;</li>
+<li><b>orderliness:</b> P(N(h) = 1) = λh + o(h) and P(N(h) ≥ 2) = o(h) as h → 0.</li>
+</ol>
+</div>
+<div class="panel"><h3>Times</h3>
+<p>The <b>arrival times</b> are S<sub>n</sub> = inf{t : N(t) ≥ n} (S<sub>0</sub> = 0), and the <b>interarrival times</b> are T<sub>n</sub> = S<sub>n</sub> − S<sub>n−1</sub>, so S<sub>n</sub> = T<sub>1</sub> + … + T<sub>n</sub> and N(t) = max{n : S<sub>n</sub> ≤ t}. The results proved below are:</p>
+<div class="table"><table class="wraptext"><thead><tr><th>Quantity</th><th>Distribution</th><th>Mean</th><th>Variance</th></tr></thead><tbody>
+<tr><td>N(t)</td><td>Poisson(λt)</td><td>λt</td><td>λt</td></tr>
+<tr><td>T<sub>n</sub> (iid)</td><td>Exp(λ): f(t) = λe<sup>−λt</sup></td><td>1/λ</td><td>1/λ²</td></tr>
+<tr><td>S<sub>n</sub></td><td>Erlang(n, λ) = Gamma(n, λ)</td><td>n/λ</td><td>n/λ²</td></tr>
+<tr><td>(S<sub>1</sub>, …, S<sub>n</sub>) | N(T) = n</td><td>order statistics of n iid U(0, T)</td><td colspan="2" style="text-align:left">—</td></tr>
+</tbody></table></div>
+</div>
+</div>
+</section>
+
+<section id="proofs">
+<h2><small>02</small>Proofs of the theoretical results</h2>
+<div class="panel">
+<h3>Theorem 1 — N(t) ~ Poisson(λt)</h3>
+<p>Let P<sub>k</sub>(t) = P(N(t) = k). Split [0, t + h] into [0, t] and (t, t + h]; by independent and stationary increments and orderliness,</p>
+<div class="math">P<sub>0</sub>(t + h) = P<sub>0</sub>(t)·P(N(h) = 0) = P<sub>0</sub>(t)(1 − λh + o(h))</div>
+<div class="math">P<sub>k</sub>(t + h) = P<sub>k</sub>(t)(1 − λh) + P<sub>k−1</sub>(t)·λh + o(h), &nbsp; k ≥ 1</div>
+<p>(two or more arrivals in (t, t + h] contribute o(h)). Subtracting P<sub>k</sub>(t), dividing by h and letting h → 0 gives the Kolmogorov forward equations P<sub>0</sub>′ = −λP<sub>0</sub>, P<sub>k</sub>′ = −λP<sub>k</sub> + λP<sub>k−1</sub>, with P<sub>0</sub>(0) = 1, P<sub>k</sub>(0) = 0. Hence P<sub>0</sub>(t) = e<sup>−λt</sup>, and with Q<sub>k</sub>(t) = e<sup>λt</sup>P<sub>k</sub>(t) the equations become Q<sub>k</sub>′ = λQ<sub>k−1</sub>, Q<sub>0</sub> = 1, so by induction Q<sub>k</sub>(t) = (λt)<sup>k</sup>/k! and</p>
+<div class="math boxed">P(N(t) = k) = e<sup>−λt</sup> (λt)<sup>k</sup> / k!, &nbsp; k = 0, 1, 2, …</div>
+<p class="note">By stationarity the same holds for N(s + t) − N(s). (The left derivative is handled in the same way, so the P<sub>k</sub> are differentiable.)</p>
+
+<div class="proof"><h3>Theorem 2 — the interarrival times are iid Exp(λ)</h3>
+<p><b>First arrival.</b> {T<sub>1</sub> &gt; t} = {N(t) = 0}, so P(T<sub>1</sub> &gt; t) = e<sup>−λt</sup>: T<sub>1</sub> ~ Exp(λ).</p>
+<p><b>Joint law.</b> Fix 0 &lt; s<sub>1</sub> &lt; … &lt; s<sub>n</sub> and small h<sub>i</sub> &gt; 0 with the intervals I<sub>i</sub> = (s<sub>i</sub>, s<sub>i</sub> + h<sub>i</sub>] disjoint. Up to an event of probability o(h<sub>1</sub>⋯h<sub>n</sub>) (two arrivals in some I<sub>i</sub>), {S<sub>i</sub> ∈ I<sub>i</sub> for all i ≤ n} means: no arrival in (0, s<sub>1</sub>], exactly one in each I<sub>i</sub>, none in the gaps between them. By independent increments and Theorem 1 its probability is</p>
+<div class="math">e<sup>−λs<sub>1</sub></sup> · Π<sub>i</sub> λh<sub>i</sub>e<sup>−λh<sub>i</sub></sup> · Π<sub>i&lt;n</sub> e<sup>−λ(s<sub>i+1</sub> − s<sub>i</sub> − h<sub>i</sub>)</sup> + o(Πh<sub>i</sub>) = λ<sup>n</sup> e<sup>−λ(s<sub>n</sub> + h<sub>n</sub>)</sup> Π<sub>i</sub>h<sub>i</sub> + o(Πh<sub>i</sub>)</div>
+<p>Dividing by Πh<sub>i</sub> and letting h<sub>i</sub> → 0, the joint density of (S<sub>1</sub>, …, S<sub>n</sub>) is</p>
+<div class="math">f(s<sub>1</sub>, …, s<sub>n</sub>) = λ<sup>n</sup> e<sup>−λs<sub>n</sub></sup> &nbsp; on 0 &lt; s<sub>1</sub> &lt; … &lt; s<sub>n</sub></div>
+<p>The map (s<sub>1</sub>, …, s<sub>n</sub>) ↦ (t<sub>1</sub>, …, t<sub>n</sub>) with t<sub>i</sub> = s<sub>i</sub> − s<sub>i−1</sub> is linear and triangular with unit diagonal (Jacobian 1) and maps the ordered region onto (0, ∞)<sup>n</sup>; since s<sub>n</sub> = t<sub>1</sub> + … + t<sub>n</sub>,</p>
+<div class="math boxed">f(t<sub>1</sub>, …, t<sub>n</sub>) = λ<sup>n</sup> e<sup>−λ(t<sub>1</sub>+…+t<sub>n</sub>)</sup> = Π<sub>i=1</sub><sup>n</sup> λe<sup>−λt<sub>i</sub></sup></div>
+<p>The density factorises into identical exponential factors: T<sub>1</sub>, …, T<sub>n</sub> are <b>independent and Exp(λ)</b>, for every n. Mean ∫<sub>0</sub><sup>∞</sup> t λe<sup>−λt</sup>dt = 1/λ, E[T<sup>2</sup>] = 2/λ<sup>2</sup>, variance 1/λ<sup>2</sup>.</p>
+<p><b>Memorylessness.</b> P(T &gt; s + t | T &gt; s) = e<sup>−λ(s+t)</sup>/e<sup>−λs</sup> = e<sup>−λt</sup> = P(T &gt; t): having waited s gives no information on the remaining wait.</p>
+<details class="more"><summary>Why the exponential is the only continuous memoryless law</summary>
+<p>A survival function G(t) = P(T &gt; t) with G(s + t) = G(s)G(t) for all s, t ≥ 0, right-continuous and with 0 &lt; G(1) &lt; 1, satisfies ln G(s + t) = ln G(s) + ln G(t); the only monotone solutions of Cauchy’s functional equation are linear, so ln G(t) = −λt with λ = −ln G(1) &gt; 0. This is why the exponential appears in a process with independent and stationary increments.</p></details></div>
+
+<div class="proof"><h3>Theorem 3 — the arrival times are Erlang(n, λ)</h3>
+<p>The n-th arrival has occurred by time t iff at least n arrivals are in [0, t]: {S<sub>n</sub> ≤ t} = {N(t) ≥ n}. By Theorem 1</p>
+<div class="math">F<sub>n</sub>(t) = P(S<sub>n</sub> ≤ t) = 1 − Σ<sub>k=0</sub><sup>n−1</sup> e<sup>−λt</sup> (λt)<sup>k</sup>/k!</div>
+<p>Since d/dt [e<sup>−λt</sup>(λt)<sup>k</sup>/k!] = λe<sup>−λt</sup>[(λt)<sup>k−1</sup>/(k−1)! − (λt)<sup>k</sup>/k!] for k ≥ 1 and −λe<sup>−λt</sup> for k = 0, the derivative of the sum telescopes to −λe<sup>−λt</sup>(λt)<sup>n−1</sup>/(n−1)!, so</p>
+<div class="math boxed">f<sub>n</sub>(t) = λ e<sup>−λt</sup> (λt)<sup>n−1</sup> / (n − 1)!, &nbsp; t &gt; 0 &nbsp; (Gamma with shape n, rate λ)</div>
+<p>Mean and variance add over the n independent gaps: E[S<sub>n</sub>] = n/λ, Var S<sub>n</sub> = n/λ<sup>2</sup>; by the CLT, S<sub>n</sub> is approximately N(n/λ, n/λ<sup>2</sup>) for large n.</p>
+<details class="more"><summary>Second proof: convolution</summary>
+<p>S<sub>n+1</sub> = S<sub>n</sub> + T<sub>n+1</sub> with T<sub>n+1</sub> independent of S<sub>n</sub> (Theorem 2), so by induction f<sub>n+1</sub>(t) = ∫<sub>0</sub><sup>t</sup> f<sub>n</sub>(s) λe<sup>−λ(t−s)</sup> ds = λ<sup>n+1</sup>e<sup>−λt</sup> ∫<sub>0</sub><sup>t</sup> s<sup>n−1</sup>/(n−1)! ds = λ<sup>n+1</sup>e<sup>−λt</sup> t<sup>n</sup>/n!. Equivalently, the moment generating function of S<sub>n</sub> is (λ/(λ − u))<sup>n</sup> for u &lt; λ, the n-th power of that of Exp(λ).</p></details>
+<p class="note">Numerically, F<sub>n</sub>(t) is the regularised incomplete gamma function P(n, λt). The page evaluates it with a series for λt &lt; n + 1 and a continued fraction otherwise, each giving directly the <em>smaller</em> tail, with the prefactor computed by Loader’s saddle-point formula; the textbook sum above, started from e<sup>−λt</sup>, underflows to 0 for λt &gt; 745 and would return F = 1 for, say, n = λt = 1000 (true value 0.5042…).</p></div>
+
+<div class="proof"><h3>Theorem 4 — conditional uniformity, and the converse construction</h3>
+<p><b>Given N(T) = n, the arrival times are uniform.</b> On 0 &lt; s<sub>1</sub> &lt; … &lt; s<sub>n</sub> &lt; T the event also requires no arrival in (s<sub>n</sub>, T], so the joint density of the arrivals together with {N(T) = n} is λ<sup>n</sup>e<sup>−λs<sub>n</sub></sup>·e<sup>−λ(T − s<sub>n</sub>)</sup> = λ<sup>n</sup>e<sup>−λT</sup>. Dividing by P(N(T) = n) = e<sup>−λT</sup>(λT)<sup>n</sup>/n!:</p>
+<div class="math boxed">f(s<sub>1</sub>, …, s<sub>n</sub> | N(T) = n) = n! / T<sup>n</sup>, &nbsp; 0 &lt; s<sub>1</sub> &lt; … &lt; s<sub>n</sub> &lt; T</div>
+<p>which is the density of the order statistics of n iid U(0, T) variables. Hence, as an unordered set, the arrivals in [0, T] are iid uniform.</p>
+<p><b>Converse.</b> If T<sub>1</sub>, T<sub>2</sub>, … are iid Exp(λ) and N(t) = max{n : T<sub>1</sub> + … + T<sub>n</sub> ≤ t}, then P(N(t) = n) = P(S<sub>n</sub> ≤ t) − P(S<sub>n+1</sub> ≤ t) = F<sub>n</sub>(t) − F<sub>n+1</sub>(t) = e<sup>−λt</sup>(λt)<sup>n</sup>/n! by the Erlang CDF above; independence and stationarity of the increments follow from memorylessness (after any time s the residual wait is again Exp(λ), independent of the past). So the process <em>built</em> from exponential gaps is a Poisson process: this justifies simulation method A, and Theorem 4 justifies method B.</p></div>
+</div>
+</section>
+
+<section id="sim">
+<h2><small>03</small>Simulation</h2>
+<div class="panel">
+<p>Each replication simulates one path. Three methods are available:</p>
+<ul>
+<li><b>A — exponential gaps</b> (exact): T<sub>i</sub> = −ln(U<sub>i</sub>)/λ with U<sub>i</sub> uniform on (0, 1] (inverse transform: P(−ln U/λ &gt; t) = P(U &lt; e<sup>−λt</sup>) = e<sup>−λt</sup>), S<sub>n</sub> = cumulative sums.</li>
+<li><b>B — Poisson count + uniform points</b> (exact, Theorem 4): in consecutive windows of length w = 20/λ draw a Poisson(20) count by inversion, place that many uniform points in the window and sort; windows are independent by independent increments.</li>
+<li><b>C — Bernoulli trials on a grid</b> (closest to the definition, <em>not</em> a Poisson process): time is cut into steps (jΔt − Δt, jΔt] and each step contains an arrival, recorded at jΔt, independently with probability p = λΔt. Its exact laws are discrete: gaps = Δt × Geometric(p), S<sub>k</sub> = Δt × NegativeBinomial(k, p), and N(T) ~ <b>Binomial(K, p)</b> with K = ⌊T/Δt⌋ grid steps in [0, T]. The page tracks the integer step index, and K is computed as ⌊(T/Δt)(1 + 10⁻¹²)⌋ so that a ratio such as 0.3/0.1 = 2.9999999999999996 still counts 3 steps; an arrival on the last step jΔt = T is inside [0, T]. The exponential, Erlang and Poisson laws are only the <b>limits</b> as Δt → 0 (P(gap &gt; t) = (1 − λΔt)<sup>⌊t/Δt⌋</sup> → e<sup>−λt</sup>; Binomial(K, λT/K) → Poisson(λT)): with method C those references are approximations, and the χ² test of the counts uses the exact Binomial law.</li>
+</ul>
+<div class="controls noPrint">
+<label>rate λ (events per unit time, 0 &lt; λ ≤ 10⁶)<input type="number" id="lam" value="2" min="0" step="any" style="width:110px"></label>
+<label>horizon T (&gt; 0)<input type="number" id="T" value="10" min="0" step="any" style="width:90px"></label>
+<label>replications M (10–20000)<input type="number" id="M" value="2000" min="10" max="20000" step="1" style="width:100px"></label>
+<label>arrival index k (1–100)<input type="number" id="k" value="3" min="1" max="100" step="1" style="width:80px"></label>
+<label>method<select id="method"><option value="A" selected>A — exponential gaps</option><option value="B">B — count + uniform points</option><option value="C">C — Bernoulli grid</option></select></label>
+<label id="pL" hidden>p = λΔt<select id="p"><option>0.5</option><option selected>0.2</option><option>0.05</option><option>0.01</option></select></label>
+<label>seed (0 – 4294967295)<input type="number" id="seed" value="9" min="0" max="4294967295" step="1" style="width:110px"></label>
+<button id="run">Simulate</button>
+</div>
+<p class="note" id="simInfo" role="status" aria-live="polite"></p>
+<div id="paths"></div>
+</div>
+</section>
+
+<section id="inter">
+<h2><small>04</small>Interarrival times vs Exp(λ)</h2>
+<div class="panel"><div id="interOut"></div></div>
+</section>
+
+<section id="arr">
+<h2><small>05</small>Arrival times S<sub>k</sub> vs Erlang(k, λ)</h2>
+<div class="panel"><div id="arrOut"></div></div>
+</section>
+
+<section id="more">
+<h2><small>06</small>Counts N(T) and conditional uniformity</h2>
+<div class="panel"><div id="moreOut"></div></div>
+</section>
+
+<section id="pitfalls">
+<h2><small>07</small>Two ways to measure interarrival times wrongly</h2>
+<div class="panel">
+<details class="more"><summary>Open the explanation and the simulated check</summary>
+<p>The sample of section 04 uses the <b>first J = 10 gaps of every path</b>, a number fixed in advance: by Theorem 2 these are iid Exp(λ). Two natural alternatives are biased, and the bias can be computed exactly.</p>
+<ul>
+<li><b>Only the gaps that end inside [0, T].</b> Long gaps are less likely to be complete before T, so they are under-represented. Pooling all complete gaps of all paths estimates E[S<sub>N(T)</sub>]/E[N(T)]. Since E[N(T)] = λT and the time from the last arrival to T has mean E[T − S<sub>N(T)</sub>] = ∫<sub>0</sub><sup>T</sup> P(no arrival in (T − a, T]) da = (1 − e<sup>−λT</sup>)/λ, the limit is <b>(1/λ)·(1 − (1 − e<sup>−λT</sup>)/(λT))</b> &lt; 1/λ.</li>
+<li><b>The gap that contains a given instant t₀</b> (inspection paradox). It is the sum of the time since the last arrival, min(age, t₀), with mean (1 − e<sup>−λt₀</sup>)/λ, and the time to the next arrival, Exp(λ) by memorylessness: mean <b>(2 − e<sup>−λt₀</sup>)/λ</b>, almost twice 1/λ. An observer arriving at a random time sees a long gap, because long gaps cover more of the time axis.</li>
+</ul>
+<div id="pitOut"></div>
+</details>
+</div>
+</section>
+
+<section id="tests">
+<h2><small>08</small>Self-tests</h2>
+<div class="panel">
+<p>The tests check the special functions against independent references (published critical values; Poisson, Gamma and binomial probabilities computed with 40-digit arithmetic in mpmath, including large counts and far tails), the Erlang CDF against numerical integration of its density, the χ² classes, the three samplers, empty samples, the reservoir selection, input validation and the exact bias formulas of section 07. They test the code, not the interpretation.</p>
+<button id="runTests">Run self-tests</button>
+<div id="testOut" role="status" aria-live="polite"><p class="note">Not run yet.</p></div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">Ludovico Toto · Statistics · HMWK 9, Ex. 1 · <a href="HMWK9.html">HMWK 9 overview</a> · <a href="HMWK9_ex1b.html">Ex. 1.B — Cauchy–Schwarz and Hölder</a> · <a href="HMWK9_ex2.html">Ex. 2 — Parabolic regression and R²</a><br>
+Sources: S. M. Ross, <i>Introduction to Probability Models</i>, ch. 5 (the exponential distribution and the Poisson process); C. Loader, “Fast and accurate computation of binomial probabilities” (2000); <a href="https://en.wikipedia.org/wiki/Poisson_point_process">Poisson point process</a>; <a href="https://en.wikipedia.org/wiki/Erlang_distribution">Erlang distribution</a>; <a href="https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test">Kolmogorov–Smirnov test</a> (M. A. Stephens’ small-sample correction); <a href="https://en.wikipedia.org/wiki/Reservoir_sampling">Reservoir sampling</a>. Plain HTML/CSS/JavaScript, no external libraries, no network requests. Prepared with AI assistance; all numbers are computed in the browser and the core functions are checked by the self-tests, which do not by themselves guarantee the correctness of every interpretation.</div></footer>
+
+<script>
+'use strict';
+// ---------- Shared helpers: formatting and small SVG charts (no libraries) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Up to `sig` significant digits; exponent notation for extreme magnitudes.
+const fmt = (x, sig = 6) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : !Number.isFinite(x) ? 'N/A' : x === 0 ? '0' : (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4) ? x.toExponential(Math.max(1, sig - 3)) : Number(x.toPrecision(sig)).toLocaleString('en-US', {maximumFractionDigits: 15});
+const fmtErr = x => !Number.isFinite(x) ? (Number.isNaN(x) ? 'N/A' : '∞') : x === 0 ? '0' : x.toExponential(1);
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  // A range below the resolution of the values (e.g. 2 ± 4e-16) would give a step that does not advance t:
+  // widen it to a relative 1e-6 around its centre. Ticks are computed by index, not by accumulating the step.
+  const scale = Math.max(Math.abs(lo), Math.abs(hi));
+  if (hi - lo < scale * 1e-9) { const c = (lo + hi) / 2, h = Math.max(scale * 1e-6, 1e-300); lo = c - h; hi = c + h; }
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = [], first = Math.ceil(lo / step);
+  for (let i = 0; i <= 4 * count + 2; i++) { const t = (first + i) * step; if (t > hi + step * 1e-9) break; out.push(Math.abs(t) < step * 1e-9 ? 0 : t); }
+  return out;
+}
+
+// Keeps sign and mantissa: 2e-5 stays 2e-5, −5e-5 stays −5e-5.
+const tickLabel = v => v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(Math.abs(v / 10 ** Math.floor(Math.log10(Math.abs(v))) - Math.round(v / 10 ** Math.floor(Math.log10(Math.abs(v))))) < 1e-9 ? 0 : 1).replace('e+', 'e') : fmt(v, 3);
+// Runs the self-tests one at a time, yielding to the browser between tests (progress is shown and the page stays
+// responsive); the button is disabled until the run ends, whatever happens.
+async function runChecks(target, list, button) {
+  if (button) button.disabled = true;
+  const out = [];
+  try {
+    for (let i = 0; i < list.length; i++) {
+      $(target).innerHTML = '<p class="note">Running test ' + (i + 1) + ' of ' + list.length + '…</p>';
+      await new Promise(r => setTimeout(r, 0));
+      const [name, fn] = list[i]; let ok = false, msg = '';
+      try { ok = !!(await fn()); } catch (e) { msg = ' (exception: ' + e.message + ')'; }
+      out.push([ok, name + msg]);
+    }
+  } finally { if (button) button.disabled = false; }
+  const pass = out.filter(r => r[0]).length;
+  $(target).innerHTML = '<pre>' + out.map(r => (r[0] ? 'PASS — ' : 'FAIL — ') + esc(r[1])).join('\n') + '\n\n' + pass + ' passed, ' + (out.length - pass) + ' failed.</pre>';
+}
+
+
+// ---------- Random numbers (seeded, reproducible) ----------
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// u() ∈ [0, 1); for −ln(U) we use 1 − u() ∈ (0, 1], never 0.
+const uOpen = u => 1 - u();
+// Largest / smallest value of an array by a plain scan (no spread: safe for very large arrays).
+const maxOf = a => { let m = -Infinity; for (const v of a) if (v > m) m = v; return m; };
+const minOf = a => { let m = Infinity; for (const v of a) if (v < m) m = v; return m; };
+
+// Reads a numeric input strictly: empty, non-finite, non-integer (when an integer is required) or out-of-range values are
+// rejected with a message instead of being rounded or clamped silently.
+function readNumber(id, name, {integer = false, min = -Infinity, max = Infinity, minExclusive = false} = {}) {
+  const raw = $(id).value.trim();
+  if (raw === '') return {err: name + ' is empty.'};
+  const v = Number(raw);
+  if (!Number.isFinite(v)) return {err: name + ' must be a finite number.'};
+  if (integer && !Number.isInteger(v)) return {err: name + ' must be an integer (got ' + raw + ').'};
+  if (minExclusive ? !(v > min) : v < min) return {err: name + ' must be ' + (minExclusive ? '> ' : '≥ ') + min + '.'};
+  if (v > max) return {err: name + ' must be ≤ ' + max + '.'};
+  return {v};
+}
+const SEED_MAX = 4294967295; // seeds are 32-bit unsigned integers: 0 … 2³² − 1
+
+// ---------- Special functions (log-gamma, incomplete gamma and beta) ----------
+function logGamma(x) { // Lanczos approximation, g = 7 (relative error ~1e-15 for x > 0)
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5; for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+
+// ---------- Poisson, binomial and incomplete-gamma probabilities without overflow or cancellation ----------
+// C. Loader (2000), "Fast and accurate computation of binomial probabilities": probabilities are written as
+// exp(−stirlerr − bd0)/√(2πk), where every term is O(1) or computed without cancellation. Starting a recurrence
+// from e^(−μ) instead underflows for μ > 745 (e^(−1000) = 0 in double precision).
+const LN_2PI = 1.8378770664093453;
+// stirlerr(n) = ln Γ(n + 1) − (n + ½) ln n + n − ½ ln(2π), the error of Stirling's formula (n > 0, real).
+function stirlerr(n) {
+  if (n <= 15) return logGamma(n + 1) - (n + 0.5) * Math.log(n) + n - LN_2PI / 2;
+  const S0 = 1 / 12, S1 = 1 / 360, S2 = 1 / 1260, S3 = 1 / 1680, S4 = 1 / 1188, nn = n * n;
+  if (n > 500) return (S0 - S1 / nn) / n;
+  if (n > 80) return (S0 - (S1 - S2 / nn) / nn) / n;
+  if (n > 35) return (S0 - (S1 - (S2 - S3 / nn) / nn) / nn) / n;
+  return (S0 - (S1 - (S2 - (S3 - S4 / nn) / nn) / nn) / nn) / n;
+}
+// bd0(x, m) = x ln(x/m) + m − x ≥ 0, by a series when x ≈ m (where the direct formula cancels).
+function bd0(x, m) {
+  if (Math.abs(x - m) < 0.1 * (x + m)) {
+    const v = (x - m) / (x + m); let s = (x - m) * v, ej = 2 * x * v;
+    for (let j = 1; j < 1000; j++) { ej *= v * v; const s1 = s + ej / (2 * j + 1); if (s1 === s) return s1; s = s1; }
+    return s;
+  }
+  return x * Math.log(x / m) + m - x;
+}
+// ln P(N = k), N ~ Poisson(mu); k ≥ 0 may be real (used by the incomplete gamma below).
+function logDpois(k, mu) {
+  if (mu === 0) return k === 0 ? 0 : -Infinity;
+  if (k === 0) return -mu;
+  return -stirlerr(k) - bd0(k, mu) - 0.5 * (LN_2PI + Math.log(k));
+}
+const poissonPmf = (k, mu) => k < 0 || !Number.isInteger(k) ? 0 : Math.exp(logDpois(k, mu));
+// ln P(X = k), X ~ Binomial(n, p), 0 < p < 1.
+function logDbinom(k, n, p) {
+  if (k < 0 || k > n) return -Infinity;
+  if (k === 0) return n * Math.log1p(-p);
+  if (k === n) return n * Math.log(p);
+  const lc = stirlerr(n) - stirlerr(k) - stirlerr(n - k) - bd0(k, n * p) - bd0(n - k, n * (1 - p));
+  return lc - 0.5 * (LN_2PI + Math.log(k) + Math.log1p(-k / n));
+}
+const binomPmf = (k, n, p) => Math.exp(logDbinom(k, n, p));
+// Regularised incomplete gamma P(a, x) and Q(a, x) = 1 − P. The prefactor x^a e^(−x)/Γ(a) = a·P(Poisson(x) = a) comes
+// from logDpois (no underflow); the series gives P directly for x < a + 1, the continued fraction (Lentz) gives Q
+// directly otherwise. In each regime the tail computed directly is the smaller one, so neither tail loses digits.
+function gammaPQ(a, x) {
+  if (!(x > 0)) return {P: 0, Q: 1, ok: true};
+  const front = Math.log(a) + logDpois(a, x);
+  if (x < a + 1) {
+    let ap = a, sum = 1 / a, del = sum, it = 0;
+    for (; it < 200000; it++) { ap += 1; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-17) break; }
+    const P = Math.min(1, sum * Math.exp(front)); return {P, Q: 1 - P, ok: it < 200000};
+  }
+  const tiny = 1e-300; let b = x + 1 - a, c = 1 / tiny, d = 1 / b, h = d, it = 1;
+  for (; it < 200000; it++) { const an = -it * (it - a); b += 2; d = an * d + b; if (Math.abs(d) < tiny) d = tiny; c = b + an / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; }
+  const Q = Math.min(1, Math.exp(front) * h); return {P: 1 - Q, Q, ok: it < 200000};
+}
+
+// ---------- χ² and Kolmogorov–Smirnov ----------
+const chi2Sf = (x, df) => gammaPQ(df / 2, x / 2).Q; // P(χ²_df > x)
+// Kolmogorov distribution: P(sup|B| > z) for the Brownian bridge, two series that converge fast in their ranges.
+function kolmogorovQ(z) {
+  if (!(z > 0)) return 1;
+  if (z < 1.18) { let s = 0; for (let k = 1; k <= 20; k++) s += Math.exp(-((2 * k - 1) ** 2) * Math.PI * Math.PI / (8 * z * z)); return Math.min(1, Math.max(0, 1 - Math.sqrt(2 * Math.PI) / z * s)); }
+  let s = 0; for (let k = 1; k <= 100; k++) { const t = Math.exp(-2 * k * k * z * z); s += (k % 2 ? 1 : -1) * t; if (t < 1e-17) break; } return Math.min(1, Math.max(0, 2 * s));
+}
+// KS statistic of a sample against a continuous CDF F; p-value with Stephens' small-sample correction (approximate).
+// An empty sample gives no test at all ({ok: false}), never p = 1.
+function ksTest(sample, F) {
+  const n = sample.length;
+  if (!n) return {ok: false, n: 0, reason: 'empty sample'};
+  const x = Float64Array.from(sample).sort(); let D = 0, at = x[0];
+  for (let i = 0; i < n; i++) { const f = F(x[i]), d = Math.max((i + 1) / n - f, f - i / n); if (d > D) { D = d; at = x[i]; } }
+  const sn = Math.sqrt(n); return {ok: true, D, at, n, p: kolmogorovQ((sn + 0.12 + 0.11 / sn) * D)};
+}
+// χ² classes fixed in advance from the reference pmf and the number of replications M only (never from the sample):
+// consecutive values are merged until each class expects ≥ 5 observations; the last class is the whole upper tail,
+// and its expectation is M minus the others, so the expected counts add up to M exactly.
+function chi2Classes(pmf, M, lo, hi) {
+  const cells = []; let cum = 0, cur = null;
+  for (let k = lo; k <= hi; k++) {
+    const e = M * pmf(k); cum += e; cur = cur ? {lo: cur.lo, hi: k, e: cur.e + e} : {lo: k, hi: k, e};
+    const rest = M - cum;
+    if (k === hi || rest < 5) { cur.hi = hi; cur.e += Math.max(0, rest); cells.push(cur); cur = null; break; }
+    if (cur.e >= 5) { cells.push(cur); cur = null; }
+  }
+  if (cells.length > 1 && cells[cells.length - 1].e < 5) { const last = cells.pop(); const prev = cells[cells.length - 1]; prev.hi = last.hi; prev.e += last.e; }
+  return cells; // Σ e = M up to rounding (checked in the page and in the self-tests, not forced)
+}
+function chi2Observed(cells, values) {
+  const ob = new Array(cells.length).fill(0);
+  for (const v of values) { let a = 0, b = cells.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (cells[m].lo <= v) a = m; else b = m - 1; } ob[a]++; }
+  return ob;
+}
+
+// ---------- Small layered SVG chart: bars, lines, steps (no libraries) ----------
+// layers: {type:'bars', x0, width, heights, color} | {type:'line'|'step', points:[[x,y]…], color, dash, width} | {type:'vline', x, color}
+// Everything is drawn in data coordinates and cut by an SVG clipPath at the plot area: values outside the axes are hidden,
+// not squashed onto the border.
+let plotId = 0;
+function plotSVG({layers, xmin, xmax, ymin = 0, ymax, xLabel = '', yLabel = '', title = 'Chart', height = 300, legend = []}) {
+  const W = 900, H = height, L = 58, R = 18, T = 20, B = 40, id = 'clip' + (++plotId);
+  if (!(xmax > xmin)) xmax = xmin + 1; if (!(ymax > ymin)) ymax = ymin + 1;
+  const X = v => L + (v - xmin) / (xmax - xmin) * (W - L - R), Y = v => T + (ymax - v) / (ymax - ymin) * (H - T - B);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><title>' + esc(title) + '</title><defs><clipPath id="' + id + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
+  for (const t of niceTicks(ymin, ymax, 5)) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 7) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of niceTicks(xmin, xmax, 8)) s += '<text x="' + X(t) + '" y="' + (H - B + 17) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  s += '<g clip-path="url(#' + id + ')">';
+  for (const ly of layers) {
+    if (ly.type === 'bars') ly.heights.forEach((h, i) => { if (h > 0) { const x0 = ly.x0 + i * ly.width; s += '<rect x="' + X(x0).toFixed(1) + '" y="' + Y(h).toFixed(1) + '" width="' + Math.max(0.5, X(x0 + ly.width) - X(x0) - 1).toFixed(1) + '" height="' + (Y(ymin) - Y(h)).toFixed(1) + '" fill="' + ly.color + '"/>'; } });
+    else if (ly.type === 'vline') s += '<line x1="' + X(ly.x) + '" x2="' + X(ly.x) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + ly.color + '" stroke-dasharray="3 3"/>';
+    else {
+      let pts = (ly.points || []).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+      if (pts.length < 2) continue;
+      if (ly.type === 'step') { const q = []; pts.forEach((p, i) => { if (i) q.push([p[0], pts[i - 1][1]]); q.push(p); }); pts = q; }
+      s += '<polyline fill="none" stroke="' + ly.color + '" stroke-width="' + (ly.width || 2) + '" ' + (ly.dash ? 'stroke-dasharray="6 4"' : '') + ' stroke-linejoin="round" points="' + pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '"/>';
+    }
+  }
+  s += '</g><line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + L + '" y="13" font-size="11" fill="#526575">' + esc(yLabel) + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">' + esc(xLabel) + '</text></svg>';
+  const lg = legend.length ? '<div class="legend">' + legend.map(l => '<span class="' + (l.dash ? 'dash' : '') + '" style="--c:' + l.color + '">' + l.name + '</span>').join('') + '</div>' : '';
+  return lg + '<div class="chart">' + s + '</div>';
+}
+// Histogram as a density: counts / (n · width). Returns {x0, width, heights, outside}.
+function histogram(values, lo, hi, bins) {
+  const w = (hi - lo) / bins, c = new Array(bins).fill(0); let out = 0;
+  for (const v of values) { const b = Math.floor((v - lo) / w); if (b >= 0 && b < bins) c[b]++; else if (v === hi) c[bins - 1]++; else out++; }
+  return {x0: lo, width: w, heights: values.length ? c.map(k => k / (values.length * w)) : c, outside: out};
+}
+// Empirical CDF as step points for drawing only, thinned to at most maxPts points (the KS test always uses all values).
+function ecdfPoints(values, maxPts = 1500) {
+  const n = values.length; if (!n) return [];
+  const x = Float64Array.from(values).sort(), step = Math.max(1, Math.floor(n / maxPts)), pts = [[x[0], 0]];
+  for (let i = 0; i < n; i += step) pts.push([x[i], (i + 1) / n]);
+  pts.push([x[n - 1], 1]); return pts;
+}
+
+
+// ---------- Theoretical distributions ----------
+const expCdf = (t, lam) => t <= 0 ? 0 : -Math.expm1(-lam * t);
+const expPdf = (t, lam) => t < 0 ? 0 : lam * Math.exp(-lam * t);
+// Erlang CDF = P(N(t) ≥ n) = P(n, λt) (Theorem 3), and its density λ·P(Poisson(λt) = n − 1).
+const erlangCdf = (t, n, lam) => t <= 0 ? 0 : gammaPQ(n, lam * t).P;
+const erlangSf = (t, n, lam) => t <= 0 ? 1 : gammaPQ(n, lam * t).Q;
+const erlangPdf = (t, n, lam) => t < 0 ? 0 : lam * Math.exp(logDpois(n - 1, lam * t));
+
+// ---------- Samplers: next() gives {t, j}: the next arrival time of one path (j = grid step index for method C) ----------
+function poissonSample(mu, u) { // inversion, used only with mu ≤ 20 (e^−20 ≈ 2e−9, no underflow)
+  let k = 0, p = Math.exp(-mu), F = p; const U = u();
+  while (U > F && k < 1000) { k++; p *= mu / k; F += p; } return k;
+}
+function pathSampler(method, lam, u, pGrid) {
+  if (method === 'A') { let s = 0; return () => ({t: (s += -Math.log(uOpen(u)) / lam), j: 0}); }
+  if (method === 'C') { const dt = pGrid / lam, l1p = Math.log1p(-pGrid); let j = 0;
+    return () => { j += Math.max(1, Math.ceil(Math.log(uOpen(u)) / l1p)); return {t: j * dt, j}; }; }
+  const w = 20 / lam; let base = 0, buf = [], i = 0; // method B
+  return () => { while (i >= buf.length) { const n = poissonSample(20, u); buf = Array.from({length: n}, () => base + w * u()).sort((a, b) => a - b); i = 0; base += w; } return {t: buf[i++], j: 0}; };
+}
+const J = 10;               // gaps per path used for the interarrival sample (fixed in advance)
+const UNIF_MAX = 300000;    // arrival positions analysed (reservoir sample); drawing uses at most 1500 ECDF points
+const gridSteps = (T, dt) => Math.floor(T / dt * (1 + 1e-12)); // K = ⌊T/Δt⌋, robust to rounding of T/Δt
+// The simulation is a state machine so that the page can run it in chunks (responsive, with progress) and the
+// self-tests can run it in one go. Arrival positions are selected by reservoir sampling with a separate random
+// stream, so the selection is uniform over all arrivals and does not change the simulated paths.
+function createSim({lam, T, M, k, method, p, seed, unifMax = UNIF_MAX}) {
+  const u = rng(seed), rs = rng((seed ^ 0x5bd1e995) >>> 0), K = Math.max(k, J), dt = p / lam, Kgrid = method === 'C' ? gridSteps(T, dt) : 0;
+  const gaps = new Float64Array(M * J), Sk = new Float64Array(M), NT = new Int32Array(M), unif = [], paths = [];
+  let total = 0, completeSum = 0, completeCnt = 0, straddle = 0, m = 0; const t0 = T / 2;
+  const inside = method === 'C' ? a => a.j <= Kgrid : a => a.t <= T;
+  function onePath() {
+    const next = pathSampler(method, lam, u, p); let prev = 0, n = 0, inT = true, got = false; const keep = m < 6 ? [] : null;
+    while (n < K || inT) {
+      const a = next(), s = a.t; n++; inT = inside(a);
+      if (n <= J) gaps[m * J + n - 1] = s - prev;
+      if (n === k) Sk[m] = s;
+      if (inT) {
+        NT[m]++; completeSum += s - prev; completeCnt++; total++;
+        const v = s / T; if (unif.length < unifMax) unif.push(v); else { const r = Math.floor(rs() * total); if (r < unifMax) unif[r] = v; }
+        if (keep) keep.push(s);
+      }
+      if (!got && prev <= t0 && s > t0) { straddle += s - prev; got = true; }
+      prev = s;
+    }
+    if (keep) paths.push(keep);
+  }
+  return {
+    step(count) { for (let c = 0; c < count && m < M; c++) { onePath(); m++; } return m / M; },
+    finished: () => m >= M,
+    result: () => ({gaps, Sk, NT, unif, total, paths, completeMean: completeCnt ? completeSum / completeCnt : NaN, completeCnt, straddleMean: straddle / M, t0, Kgrid, dt})
+  };
+}
+function simulate(P) { const s = createSim(P); s.step(P.M); return s.result(); }
+
+// ---------- Input ----------
+function readParams() {
+  const f = [['lam', 'λ', {min: 0, minExclusive: true, max: 1e6}], ['T', 'T', {min: 0, minExclusive: true, max: 1e9}], ['M', 'M', {integer: true, min: 10, max: 20000}], ['k', 'k', {integer: true, min: 1, max: 100}], ['seed', 'seed', {integer: true, min: 0, max: SEED_MAX}]];
+  const P = {method: $('method').value, p: +$('p').value};
+  for (const [id, name, o] of f) { const r = readNumber(id, name, o); if (r.err) return {err: r.err}; P[id] = r.v; }
+  if (P.M * (P.lam * P.T + Math.max(P.k, J)) > 6e6) return {err: 'Too much work for the browser: M·(λT + max(k, 10)) must be ≤ 6·10⁶ (now ' + fmt(P.M * (P.lam * P.T + Math.max(P.k, J)), 3) + '). Reduce M, λ or T.'};
+  return P;
+}
+
+// ---------- Rendering ----------
+const C = {teal: '#147d71', purple: '#7353a8', amber: '#ae7016', red: '#b13d4a', bar: '#9cc9c0', ink: '#1b3041'};
+function statsOf(a) { const n = a.length; if (!n) return {mean: NaN, var: NaN}; let m = 0; for (const v of a) m += v; m /= n; let s = 0; for (const v of a) s += (v - m) ** 2; return {mean: m, var: n > 1 ? s / (n - 1) : NaN}; }
+const na = (v, digits = 5, why = 'not available') => Number.isFinite(v) ? fmt(v, digits) : 'N/A (' + why + ')';
+const pcls = p => p < 0.01 ? 'bad' : p < 0.05 ? 'mid' : 'ok';
+function reading(p, approx) {
+  if (!Number.isFinite(p)) return '—';
+  const s = p < 0.01 ? 'strong evidence against the reference law (p < 0.01)' : p < 0.05 ? 'evidence against the reference law at the 5% level' : 'no evidence against the reference law at the 5% level';
+  return s + (approx ? '; for method C the reference is only a Δt → 0 limit, so a rejection is expected when Δt is coarse and the sample large' : '');
+}
+const ksHead = '<div class="table"><table class="wraptext"><thead><tr><th>Kolmogorov–Smirnov</th><th>n</th><th>D = sup|F̂ − F|</th><th>5% critical ≈ 1.358/√n</th><th>p-value</th><th style="text-align:left">Reading</th></tr></thead><tbody>';
+function ksRow(name, ks, approx) {
+  if (!ks.ok) return '<tr><td>' + name + '</td><td>0</td><td colspan="3">not available</td><td style="text-align:left">no test: ' + ks.reason + '</td></tr>';
+  return '<tr><td>' + name + '</td><td>' + ks.n + '</td><td>' + fmt(ks.D, 4) + '</td><td>' + fmt(1.358 / Math.sqrt(ks.n), 3) + '</td><td class="' + pcls(ks.p) + '">' + fmt(ks.p, 3) + '</td><td style="text-align:left">' + reading(ks.p, approx) + '</td></tr>';
+}
+// Builds every output block as HTML strings (no DOM access), so that the self-tests can check them for NaN/undefined.
+function renderParts(P, R) {
+  const {lam, T, k, method} = P, approx = method === 'C', out = {};
+  // paths: at most 2000 drawn points per path (a thinned path is drawn as a line through every r-th arrival)
+  let thin = 1; const ser = R.paths.map((ar, i) => { const r = Math.max(1, Math.ceil(ar.length / 2000)); thin = Math.max(thin, r); const col = ['#147d71', '#7353a8', '#ae7016', '#3a6ea5', '#b13d4a', '#5b7d2b'][i];
+    if (r === 1) return {type: 'step', color: col, width: 1.6, points: [[0, 0], ...ar.map((s, j) => [s, j + 1]), [T, ar.length]]};
+    const pts = [[0, 0]]; for (let j = r - 1; j < ar.length; j += r) pts.push([ar[j], j + 1]); pts.push([T, ar.length]); return {type: 'line', color: col, width: 1.6, points: pts}; });
+  const ymax = Math.max(lam * T, maxOf(R.paths.map(a => a.length))) * 1.08 + 1;
+  out.paths = plotSVG({layers: [...ser, {type: 'line', points: [[0, 0], [T, lam * T]], color: C.ink, dash: true, width: 1.5}], xmin: 0, xmax: T, ymin: 0, ymax, xLabel: 't', yLabel: 'N(t)', title: 'Six simulated paths', legend: [{name: 'six simulated paths N(t)', color: C.teal}, {name: 'E[N(t)] = λt', color: C.ink, dash: true}]})
+    + (thin > 1 ? '<p class="note">Paths with many arrivals are drawn through one arrival in every ' + thin + ' (at most 2000 points per path); all arrivals are used in the computations.</p>' : '');
+  // interarrivals
+  const g = R.gaps, gs = statsOf(g), ksG = ksTest(g, t => expCdf(t, lam)), hi = 5 / lam, hG = histogram(g, 0, hi, 50), s0 = 1 / lam;
+  let a = 0, b = 0; for (const v of g) { if (v > s0) { a++; if (v > 2 * s0) b++; } }
+  let o = '<div class="grid2"><div>' + plotSVG({layers: [{type: 'bars', ...hG, color: C.bar}, {type: 'line', points: Array.from({length: 121}, (_, i) => [i * hi / 120, expPdf(i * hi / 120, lam)]), color: C.teal}], xmin: 0, xmax: hi, ymax: Math.max(lam, maxOf(hG.heights)) * 1.08, xLabel: 't', yLabel: 'density', title: 'Interarrival histogram', legend: [{name: 'empirical density', color: C.bar}, {name: 'λe^(−λt)' + (approx ? ' (Δt → 0 limit)' : ''), color: C.teal}]})
+    + '</div><div>' + plotSVG({layers: [{type: 'step', points: ecdfPoints(g), color: C.purple, width: 2.5}, {type: 'line', points: Array.from({length: 121}, (_, i) => [i * hi / 120, expCdf(i * hi / 120, lam)]), color: C.teal, dash: true}], xmin: 0, xmax: hi, ymax: 1.02, xLabel: 't', yLabel: 'CDF', title: 'Interarrival ECDF', legend: [{name: 'empirical CDF', color: C.purple}, {name: '1 − e^(−λt)', color: C.teal, dash: true}]}) + '</div></div>';
+  o += '<div class="table"><table><thead><tr><th>Interarrival times (first ' + J + ' gaps × ' + P.M + ' paths)</th><th>Simulated</th><th>Theory' + (approx ? ' (Δt → 0 limit)' : '') + '</th></tr></thead><tbody>'
+    + '<tr><td>mean</td><td>' + na(gs.mean) + '</td><td>1/λ = ' + fmt(1 / lam, 5) + '</td></tr>'
+    + '<tr><td>variance</td><td>' + na(gs.var) + '</td><td>1/λ² = ' + fmt(1 / lam ** 2, 5) + (approx ? ' (exact for the grid: (1 − p)/λ² = ' + fmt((1 - P.p) / lam ** 2, 5) + ')' : '') + '</td></tr>'
+    + '<tr><td>P(T &gt; 1/λ)</td><td>' + na(a / g.length, 4) + '</td><td>e⁻¹ = ' + fmt(Math.exp(-1), 4) + '</td></tr>'
+    + '<tr><td>memorylessness: P(T &gt; 2/λ | T &gt; 1/λ)</td><td>' + (a ? fmt(b / a, 4) : 'N/A (no gap longer than 1/λ)') + '</td><td>P(T &gt; 1/λ) = e⁻¹ = ' + fmt(Math.exp(-1), 4) + '</td></tr></tbody></table></div>';
+  o += ksHead + ksRow('gaps vs Exp(λ)', ksG, approx) + '</tbody></table></div>';
+  if (hG.outside) o += '<p class="note">' + hG.outside + ' gap(s) beyond 5/λ are outside the histogram (they are used in every statistic).</p>';
+  if (approx) o += '<p class="note">Method C: the gaps are multiples of Δt (exact law Δt × Geometric(p)); their mean is exactly 1/λ but their variance is (1 − p)/λ². Exp(λ) is the Δt → 0 limit, so with coarse p and many gaps the KS test is expected to detect the difference; try smaller p.</p>';
+  out.inter = o;
+  // arrival times S_k
+  const S = R.Sk, ss = statsOf(S), ksS = ksTest(S, t => erlangCdf(t, k, lam)), hiS = (k + 5 * Math.sqrt(k) + 3) / lam, hS = histogram(S, 0, hiS, 50);
+  const pdfPts = Array.from({length: 161}, (_, i) => [i * hiS / 160, erlangPdf(i * hiS / 160, k, lam)]);
+  let o2 = '<div class="grid2"><div>' + plotSVG({layers: [{type: 'bars', ...hS, color: C.bar}, {type: 'line', points: pdfPts, color: C.teal}, {type: 'line', points: pdfPts.map(([t]) => [t, Math.exp(-((t - k / lam) ** 2) / (2 * k / lam ** 2)) / Math.sqrt(2 * Math.PI * k / lam ** 2)]), color: C.amber, dash: true}], xmin: 0, xmax: hiS, ymax: Math.max(maxOf(hS.heights), maxOf(pdfPts.map(p => p[1]))) * 1.08, xLabel: 't', yLabel: 'density', title: 'Histogram of S_k', legend: [{name: 'empirical density of S<sub>' + k + '</sub>', color: C.bar}, {name: 'Erlang(' + k + ', λ)' + (approx ? ' (limit)' : ''), color: C.teal}, {name: 'normal approximation (CLT)', color: C.amber, dash: true}]})
+    + '</div><div>' + plotSVG({layers: [{type: 'step', points: ecdfPoints(S), color: C.purple, width: 2.5}, {type: 'line', points: pdfPts.map(([t]) => [t, erlangCdf(t, k, lam)]), color: C.teal, dash: true}], xmin: 0, xmax: hiS, ymax: 1.02, xLabel: 't', yLabel: 'CDF', title: 'ECDF of S_k', legend: [{name: 'empirical CDF', color: C.purple}, {name: 'Erlang CDF = P(N(t) ≥ k)', color: C.teal, dash: true}]}) + '</div></div>';
+  o2 += '<div class="table"><table><thead><tr><th>Arrival time S<sub>' + k + '</sub> (' + P.M + ' paths)</th><th>Simulated</th><th>Theory' + (approx ? ' (Δt → 0 limit)' : '') + '</th></tr></thead><tbody>'
+    + '<tr><td>mean</td><td>' + na(ss.mean) + '</td><td>k/λ = ' + fmt(k / lam, 5) + '</td></tr>'
+    + '<tr><td>variance</td><td>' + na(ss.var) + '</td><td>k/λ² = ' + fmt(k / lam ** 2, 5) + (approx ? ' (exact for the grid: k(1 − p)/λ² = ' + fmt(k * (1 - P.p) / lam ** 2, 5) + ')' : '') + '</td></tr></tbody></table></div>';
+  o2 += ksHead + ksRow('S<sub>' + k + '</sub> vs Erlang(' + k + ', λ)', ksS, approx) + '</tbody></table></div>';
+  if (hS.outside) o2 += '<p class="note">' + hS.outside + ' value(s) of S<sub>' + k + '</sub> lie beyond the histogram range (they are used in every statistic).</p>';
+  o2 += '<p class="note">Change k to see the shape move from the exponential (k = 1) towards the normal curve (CLT). The p-values use the asymptotic Kolmogorov distribution with Stephens’ correction; with M independent paths about 5% of runs give p &lt; 0.05 even when the model is right, so a single small p-value is not by itself a contradiction.</p>';
+  out.arr = o2;
+  // counts N(T): exact reference law (Poisson for A and B, Binomial(K, p) for C); classes fixed from the law and M only
+  const mu = lam * T, ref = approx ? {name: 'Binomial(K = ' + R.Kgrid + ', p = ' + P.p + ')', pmf: n => binomPmf(n, R.Kgrid, P.p), hi: R.Kgrid, mean: R.Kgrid * P.p, var: R.Kgrid * P.p * (1 - P.p)} : {name: 'Poisson(λT)', pmf: n => poissonPmf(n, mu), hi: Infinity, mean: mu, var: mu};
+  const cells = chi2Classes(ref.pmf, P.M, 0, ref.hi), ob = chi2Observed(cells, R.NT), drift = cells.reduce((s, c) => s + c.e, 0) - P.M;
+  let chi = 0; cells.forEach((c, i) => { chi += (ob[i] - c.e) ** 2 / c.e; }); const df = cells.length - 1, pChi = df > 0 ? chi2Sf(chi, df) : NaN;
+  const nStats = statsOf(R.NT), nMin = minOf(R.NT), nMax = maxOf(R.NT), span = nMax - nMin + 1, bw = Math.max(1, Math.ceil(span / 200));
+  const nb = Math.ceil(span / bw), freq = new Array(nb).fill(0); for (const v of R.NT) freq[Math.floor((v - nMin) / bw)]++;
+  const pmfPts = []; const stepP = Math.max(1, Math.ceil(span / 400)); for (let n = nMin; n <= nMax; n += stepP) pmfPts.push([n, ref.pmf(n)]);
+  const ksU = ksTest(R.unif, x => Math.min(1, Math.max(0, x)));
+  let o3 = '<div class="grid2"><div>' + plotSVG({layers: [{type: 'bars', x0: nMin - 0.5, width: bw, heights: freq.map(c => c / (P.M * bw)), color: C.bar}, {type: 'line', points: pmfPts, color: C.teal}], xmin: nMin - 0.5, xmax: nMin - 0.5 + nb * bw, ymax: Math.max(maxOf(freq) / (P.M * bw), maxOf(pmfPts.map(q => q[1]))) * 1.1, xLabel: 'n', yLabel: 'P(N(T) = n)', title: 'Distribution of N(T)', legend: [{name: 'empirical frequency of N(T)' + (bw > 1 ? ' (per value, drawn in bins of ' + bw + ' values)' : ''), color: C.bar}, {name: ref.name, color: C.teal}]})
+    + '</div><div>' + (ksU.ok ? plotSVG({layers: [{type: 'step', points: ecdfPoints(R.unif), color: C.purple, width: 2.5}, {type: 'line', points: [[0, 0], [1, 1]], color: C.teal, dash: true}], xmin: 0, xmax: 1, ymax: 1.02, xLabel: 's / T', yLabel: 'CDF', title: 'Arrival positions in [0, T]', legend: [{name: 'ECDF of S<sub>i</sub>/T (analysed arrivals)', color: C.purple}, {name: 'uniform', color: C.teal, dash: true}]}) : '<p class="note">No arrival fell in [0, T] in any path: the uniformity check cannot be made.</p>') + '</div></div>';
+  o3 += '<div class="table"><table class="wraptext"><thead><tr><th>Counts N(T), T = ' + fmt(T) + '</th><th>Simulated</th><th>Theory: ' + ref.name + '</th></tr></thead><tbody>'
+    + '<tr><td>mean</td><td>' + na(nStats.mean) + '</td><td>' + fmt(ref.mean, 6) + (approx ? ' (Poisson limit λT = ' + fmt(mu, 6) + ')' : '') + '</td></tr>'
+    + '<tr><td>variance</td><td>' + na(nStats.var) + '</td><td>' + fmt(ref.var, 6) + '</td></tr>'
+    + '<tr><td>χ² goodness of fit: ' + cells.length + ' classes fixed from the reference law and M before looking at the sample (each expects ≥ 5); Σ expected − M = ' + fmtErr(drift) + '</td><td>' + (df > 0 ? 'χ² = ' + fmt(chi, 4) + ', df = ' + df : '—') + '</td><td class="' + (df > 0 ? pcls(pChi) : '') + '">' + (df > 0 ? 'p = ' + fmt(pChi, 3) + ': ' + reading(pChi, false) : 'not applicable: with M = ' + P.M + ' the whole law fits in one class (expected counts &lt; 5 elsewhere); increase M or λT') + '</td></tr></tbody></table></div>';
+  o3 += ksHead + ksRow('S<sub>i</sub>/T vs U(0, 1)', ksU, approx) + '</tbody></table></div>';
+  o3 += '<p class="note">Arrivals in [0, T]: <b>' + R.total + '</b> in total; <b>' + R.unif.length + '</b> analysed' + (R.total > R.unif.length ? ' — a uniformly random subset of ' + UNIF_MAX + ' chosen by reservoir sampling with a separate random stream (the paths are not changed)' : ' (all of them)') + '. '
+    + '<b>Why the pooled KS test is valid.</b> Given the counts N<sub>1</sub>, …, N<sub>M</sub>, the arrivals of each path, as an unordered set, are iid U(0, T) (Theorem 4), and different paths are independent; so, conditionally on the counts, all pooled positions are iid U(0, 1). The ECDF and D do not depend on the order in which the values are listed, so the fact that each path produces its arrivals in increasing order is irrelevant. What breaks the test is a selection that depends on the values: keeping the first 300 000 arrivals in time order keeps the early ones (with λ = 1, T = 400 000, M = 10 their mean position would be about 0.375, not 0.5). Reservoir sampling picks a subset independently of the values, so the selected positions are still iid uniform.'
+    + (approx ? ' With method C the positions lie on the grid jΔt/T, so the continuous uniform law is again only a limit.' : '') + '</p>';
+  out.more = o3;
+  // pitfalls
+  const theoComplete = (1 / lam) * (1 - (-Math.expm1(-lam * T)) / (lam * T)), theoStr = (2 - Math.exp(-lam * R.t0)) / lam;
+  out.pit = '<div class="table"><table class="wraptext"><thead><tr><th>Estimate of the mean gap</th><th>Simulated</th><th>Exact limit' + (approx ? ' (for the Poisson process)' : '') + '</th><th>Correct value 1/λ</th></tr></thead><tbody>'
+    + '<tr><td>first ' + J + ' gaps of each path (section 04)</td><td>' + na(gs.mean) + '</td><td>1/λ = ' + fmt(1 / lam, 5) + '</td><td rowspan="3">' + fmt(1 / lam, 5) + '</td></tr>'
+    + '<tr><td>all gaps that end inside [0, T], pooled (' + R.completeCnt + ' gaps)</td><td>' + na(R.completeMean, 5, 'no complete gap in [0, T]') + '</td><td>' + fmt(theoComplete, 5) + '</td></tr>'
+    + '<tr><td>gap containing t₀ = T/2 = ' + fmt(R.t0) + '</td><td>' + na(R.straddleMean) + '</td><td>' + fmt(theoStr, 5) + '</td></tr></tbody></table></div>'
+    + '<p class="note">The first bias vanishes as λT → ∞ (relative bias ≈ 1/(λT)); the second does not: for large λt₀ the observed gap has mean 2/λ. Try T = 1 with λ = 2 to see a large first bias. ' + (approx ? 'With method C the exact limits hold only approximately (time is discrete).' : '') + '</p>';
+  return out;
+}
+
+let runToken = 0;
+const OUT_IDS = ['paths', 'interOut', 'arrOut', 'moreOut', 'pitOut'];
+async function run() {
+  const P = readParams();
+  if (P.err) { for (const id of OUT_IDS) $(id).innerHTML = ''; $('simInfo').textContent = 'Not simulated: ' + P.err; return; }
+  const token = ++runToken; $('run').disabled = true;
+  try {
+    const sim = createSim(P), chunk = Math.max(1, Math.floor(300000 / (P.lam * P.T + Math.max(P.k, J) + 1))), t0 = performance.now();
+    while (!sim.finished()) {
+      const prog = sim.step(chunk); $('simInfo').textContent = 'Simulating… ' + Math.round(100 * prog) + '%';
+      await new Promise(r => setTimeout(r, 0)); if (token !== runToken) return;
+    }
+    const R = sim.result(), parts = renderParts(P, R), dt = performance.now() - t0;
+    $('paths').innerHTML = parts.paths; $('interOut').innerHTML = parts.inter; $('arrOut').innerHTML = parts.arr; $('moreOut').innerHTML = parts.more; $('pitOut').innerHTML = parts.pit;
+    $('simInfo').textContent = 'Done: ' + P.M + ' paths, λ = ' + P.lam + ', T = ' + P.T + ', k = ' + P.k + ', method ' + P.method + (P.method === 'C' ? ' (p = λΔt = ' + P.p + ', Δt = ' + fmt(R.dt, 4) + ', K = ' + R.Kgrid + ' steps)' : '') + ', seed ' + P.seed + ', ' + fmt(dt, 3) + ' ms.';
+  } catch (e) { $('simInfo').textContent = 'Simulation failed: ' + e.message; }
+  finally { if (token === runToken) $('run').disabled = false; }
+}
+
+// ---------- Self-tests ----------
+function integrate(f, a, b, n = 4000) { const h = (b - a) / n; let s = f(a) + f(b); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h); return s * h / 3; }
+function tests() {
+  const close = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), rel = (a, b, tol) => Math.abs(a / b - 1) <= tol;
+  runChecks('testOut', [
+    ['χ² survival: P(χ²₁ > 3.841459) = 0.05, P(χ²₁₀ > 18.307038) = 0.05, P(χ²₂ > x) = e^(−x/2)', () => close(chi2Sf(3.841458820694124, 1), 0.05, 1e-9) && close(chi2Sf(18.307038053275146, 10), 0.05, 1e-9) && close(chi2Sf(5.3, 2), Math.exp(-2.65), 1e-12)],
+    ['Kolmogorov: Q(1.3581) ≈ 0.05, Q(1.6276) ≈ 0.01, both series agree at z = 1.18', () => Math.abs(kolmogorovQ(1.3581) - 0.05) < 2e-4 && Math.abs(kolmogorovQ(1.6276) - 0.01) < 1e-4 && Math.abs(kolmogorovQ(1.1799999) - kolmogorovQ(1.18)) < 1e-6],
+    ['Poisson pmf sums to 1 and has mean = variance = μ (μ = 0.3, 7, 150)', () => [0.3, 7, 150].every(mu => { let s = 0, m = 0, v = 0; for (let k = 0; k < 600; k++) { const p = poissonPmf(k, mu); s += p; m += k * p; v += k * k * p; } return close(s, 1, 1e-12) && close(m, mu, 1e-10) && close(v - m * m, mu, 1e-8); })],
+    ['large counts vs mpmath (40 digits): pmf(10⁵; 10⁵), pmf(5·10⁵; 5·10⁵), pmf(3; 0.001), relative 1e-12', () => rel(poissonPmf(100000, 100000), 0.0012615652097053006, 1e-12) && rel(poissonPmf(500000, 500000), 0.00056418948951616686, 1e-12) && rel(poissonPmf(3, 0.001), 1.665000833055625e-10, 1e-12)],
+    ['Erlang/Poisson tails vs mpmath: erlangCdf(1, 1000, 1000) = 0.5042052441802155 (was 1 with the e^(−λt) recurrence)', () => rel(erlangCdf(1, 1000, 1000), 0.50420524418021551, 1e-12)],
+    ['both tails without cancellation vs mpmath: P(N ≥ 10⁵; 10⁵), P(N ≤ 99000; 10⁵), P(N ≥ 101500; 10⁵), P(S₅₀ > 200; λ = 1) = 1.6928e-37 (upper tail computed directly in mpmath)', () => rel(gammaPQ(100000, 100000).P, 0.50042052211036518, 1e-10) && rel(gammaPQ(99001, 100000).Q, 0.00077420082944473886, 1e-9) && rel(gammaPQ(101500, 100000).P, 1.1193749619998004e-6, 1e-9) && rel(erlangSf(200, 50, 1), 1.6927979958857088e-37, 1e-9)],
+    ['incomplete gamma: P + Q = 1 and continuity across the switch x = a + 1', () => [3, 40, 1000].every(a => { const l = gammaPQ(a, a + 1 - 1e-9), r = gammaPQ(a, a + 1 + 1e-9); return Math.abs(l.P - r.P) < 1e-9 && close(l.P + l.Q, 1, 1e-15); })],
+    ['Theorem 1: P_k(t) solves P_k′ = −λP_k + λP_(k−1) (finite differences)', () => { const lam = 1.7, h = 1e-5; return [0.4, 2, 6].every(t => [1, 3, 8].every(k => { const d = (poissonPmf(k, lam * (t + h)) - poissonPmf(k, lam * (t - h))) / (2 * h); return close(d, -lam * poissonPmf(k, lam * t) + lam * poissonPmf(k - 1, lam * t), 1e-6); })); }],
+    ['Erlang CDF = ∫ Erlang density (Simpson), n = 1, 3, 20; density at 0 is λ for n = 1', () => [1, 3, 20].every(n => [0.5, 2, 9, 15].every(t => close(erlangCdf(t, n, 1.3), integrate(s => erlangPdf(s, n, 1.3), 0, t), 1e-8))) && erlangPdf(0, 1, 1.3) === 1.3 && erlangPdf(0, 2, 1.3) === 0],
+    ['Erlang(1, λ) = Exp(λ); P(Gamma(3,1) ≤ 2) = 0.3233235838169365; far left tail P(S₅ ≤ 0.01) = 8.2641856418e-13 (mpmath)', () => close(erlangCdf(0.7, 1, 2), expCdf(0.7, 2), 1e-14) && rel(erlangCdf(2, 3, 1), 0.32332358381693654, 1e-12) && rel(erlangCdf(0.01, 5, 1), 8.2641856418064978e-13, 1e-12)],
+    ['binomial pmf vs mpmath: b(20; 100, 0.2), b(5000; 10⁶, 0.005), b(0; 100, 0.2); sums to 1 for n = 100', () => { let s = 0; for (let k = 0; k <= 100; k++) s += binomPmf(k, 100, 0.2); return rel(binomPmf(20, 100, 0.2), 0.09930021480882469, 1e-12) && rel(binomPmf(5000, 1000000, 0.005), 0.005655959420050526, 1e-11) && rel(binomPmf(0, 100, 0.2), 2.0370359763344861e-10, 1e-12) && close(s, 1, 1e-13); }],
+    ['convolution: ∫₀ᵗ f₃(s) λe^(−λ(t−s)) ds = f₄(t)', () => [0.5, 2, 5].every(t => close(integrate(s => erlangPdf(s, 3, 2) * expPdf(t - s, 2), 0, t), erlangPdf(t, 4, 2), 1e-8))],
+    ['Theorem 4 normalisation: e^(−λT)λⁿ·Tⁿ/n! = P(N(T) = n)', () => close(Math.exp(-2 * 3) * 2 ** 4 * 3 ** 4 / 24, poissonPmf(4, 6), 1e-12)],
+    ['χ² classes depend only on the law and M: Σ expected = M (to 1e-9·M), every class expects ≥ 5, last class = upper tail (μ = 0.3, 4, 60, 10⁵; M = 10, 500, 20000)', () => [0.3, 4, 60, 1e5].every(mu => [10, 500, 20000].every(M => { const c = chi2Classes(n => poissonPmf(n, mu), M, 0, Infinity), tot = c.reduce((s, x) => s + x.e, 0); return Math.abs(tot - M) <= 1e-9 * M && (c.length === 1 || c.every(x => x.e >= 5 - 1e-9)) && c[c.length - 1].hi === Infinity && (c.length === 1 || Math.abs(c[c.length - 1].e - M * gammaPQ(c[c.length - 1].lo, mu).P) <= 1e-6 * M); }))],
+    ['empty sample: ksTest([]) is “not available”, ecdfPoints([]) draws nothing', () => { const k = ksTest([], x => x); return k.ok === false && !('p' in k) && ecdfPoints([]).length === 0; }],
+    ['zero events in [0, T] (λ = 0.001, T = 0.001): no KS on positions, no NaN or undefined in any output', () => { const P = {lam: 0.001, T: 0.001, M: 50, k: 1, method: 'A', p: 0.2, seed: 3}, R = simulate(P); if (R.total !== 0) return false; const parts = renderParts(P, R); return Object.values(parts).every(h => !/NaN|undefined/.test(h)); }],
+    ['method A: gaps pass KS vs Exp(λ) and S_5 passes KS vs Erlang (seeded)', () => { const R = simulate({lam: 3, T: 2, M: 3000, k: 5, method: 'A', p: 0.2, seed: 101}); return ksTest(R.gaps, t => expCdf(t, 3)).p > 0.01 && ksTest(R.Sk, t => erlangCdf(t, 5, 3)).p > 0.01; }],
+    ['method B gives the same laws (KS gaps, S_4, N(T) mean)', () => { const R = simulate({lam: 0.5, T: 30, M: 3000, k: 4, method: 'B', p: 0.2, seed: 102}); return ksTest(R.gaps, t => expCdf(t, 0.5)).p > 0.01 && ksTest(R.Sk, t => erlangCdf(t, 4, 0.5)).p > 0.01 && Math.abs(statsOf(R.NT).mean - 15) < 0.3; }],
+    ['method C: mean gap exactly 1/λ, variance (1 − p)/λ², KS rejects for p = 0.5 and accepts for p = 0.005', () => { const a = simulate({lam: 2, T: 1, M: 4000, k: 1, method: 'C', p: 0.5, seed: 103}), b = simulate({lam: 2, T: 1, M: 4000, k: 1, method: 'C', p: 0.005, seed: 104}), sa = statsOf(a.gaps); return Math.abs(sa.mean - 0.5) < 0.01 && Math.abs(sa.var - 0.5 / 4) < 0.006 && ksTest(a.gaps, t => expCdf(t, 2)).p < 1e-6 && ksTest(b.gaps, t => expCdf(t, 2)).p > 0.01; }],
+    ['method C counts: χ² accepts the exact Binomial(K, p) and rejects Poisson(λT) with coarse p = 0.5', () => { const P = {lam: 2, T: 10, M: 20000, k: 1, method: 'C', p: 0.5, seed: 111}, R = simulate(P), test = pmf => { const c = chi2Classes(pmf, P.M, 0, R.Kgrid), ob = chi2Observed(c, R.NT); let x = 0; c.forEach((q, i) => { x += (ob[i] - q.e) ** 2 / q.e; }); return chi2Sf(x, c.length - 1); }; return R.Kgrid === 40 && test(n => binomPmf(n, 40, 0.5)) > 0.01 && test(n => poissonPmf(n, 20)) < 1e-6; }],
+    ['method C boundary: K = ⌊T/Δt⌋ survives rounding (0.3/0.1 → 3, 10/0.1 → 100) and N(T) ≤ K always', () => { if (gridSteps(0.3, 0.1) !== 3 || gridSteps(10, 0.1) !== 100 || gridSteps(1, 0.3) !== 3) return false; const R = simulate({lam: 10, T: 0.3, M: 3000, k: 1, method: 'C', p: 0.5, seed: 112}); return R.Kgrid === 6 && maxOf(R.NT) <= 6 && maxOf(R.NT) === 6; }],
+    ['conditional uniformity: arrival positions S_i/T pass KS vs U(0, 1)', () => ksTest(simulate({lam: 4, T: 3, M: 2000, k: 1, method: 'A', p: 0.2, seed: 105}).unif, x => x).p > 0.01],
+    ['reservoir selection: λ = 1, T = 400000, M = 10 → 4·10⁶ arrivals, 300000 analysed, mean position ≈ 0.5, KS accepts; paths identical with any reservoir size', () => { const P = {lam: 1, T: 400000, M: 10, k: 3, method: 'A', p: 0.2, seed: 9}, R = simulate(P), R2 = simulate({...P, unifMax: 1000}); let m = 0; for (const v of R.unif) m += v; m /= R.unif.length; return R.unif.length === 300000 && R.total === R.NT.reduce((a, b) => a + b, 0) && Math.abs(m - 0.5) < 0.003 && ksTest(R.unif, x => x).p > 0.001 && R2.gaps.every((v, i) => v === R.gaps[i]) && R2.NT.every((v, i) => v === R.NT[i]); }],
+    ['section 07: mean of complete gaps → (1/λ)(1 − (1 − e^(−λT))/(λT)) (λT = 2)', () => { const R = simulate({lam: 2, T: 1, M: 20000, k: 1, method: 'A', p: 0.2, seed: 106}); return Math.abs(R.completeMean - 0.5 * (1 - (1 - Math.exp(-2)) / 2)) < 0.01; }],
+    ['section 07: gap containing t₀ has mean (2 − e^(−λt₀))/λ', () => { const R = simulate({lam: 2, T: 4, M: 20000, k: 1, method: 'A', p: 0.2, seed: 107}); return Math.abs(R.straddleMean - (2 - Math.exp(-4)) / 2) < 0.02; }],
+    ['KS statistic: exact small case D for sample {0.1, 0.5, 0.9} vs U(0,1) is 0.2333…', () => close(ksTest([0.9, 0.1, 0.5], x => x).D, 0.7 - 0.5 + 1 / 30, 1e-12)],
+    ['input validation rejects empty, non-integer, non-finite and out-of-range values; every control is restored afterwards', () => {
+      const ids = ['lam', 'T', 'M', 'k', 'seed'], saved = ids.map(id => $(id).value); let ok = true;
+      try {
+        for (const [id, bad] of [['lam', ''], ['lam', '-1'], ['lam', '1e400'], ['M', '10.5'], ['k', '0'], ['k', '2.5'], ['seed', '-1'], ['seed', '4294967296'], ['seed', '3.5'], ['T', 'abc']]) { const old = $(id).value; $(id).value = bad; if (!readParams().err) ok = false; $(id).value = old; }
+        $('lam').value = '1000'; $('T').value = '1000'; $('M').value = '20000'; if (!readParams().err) ok = false; // too much work
+      } finally { ids.forEach((id, i) => { $(id).value = saved[i]; }); }
+      return ok && ids.every((id, i) => $(id).value === saved[i]) && !readParams().err;
+    }]
+  ], $('runTests'));
+}
+
+$('method').addEventListener('input', () => { $('pL').hidden = $('method').value !== 'C'; });
+for (const id of ['lam', 'T', 'M', 'k', 'seed', 'method', 'p']) $(id).addEventListener('input', () => { if (!$('run').disabled) $('simInfo').textContent = 'Parameters changed: press Simulate to update the results below (they still refer to the previous run).'; });
+$('run').addEventListener('click', run);
+$('runTests').addEventListener('click', tests);
+run();
+</script>
+</body>
+</html>

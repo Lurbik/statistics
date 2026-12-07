@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 9 · Ex. 1.B — Cauchy–Schwarz and Hölder</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg)}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:0;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+table.wraptext td,table.wraptext th{white-space:normal;min-width:110px}
+/* On narrow screens wide charts and tables keep a readable size and scroll inside their box: say so. */
+@media(max-width:760px){.chart svg{min-width:560px}.chart::before,.table::before{display:block;font-size:.75rem;color:var(--muted);padding:2px 4px;position:sticky;left:0}.chart::before{content:"← swipe sideways to see the whole chart →"}.table::before{content:"← swipe sideways to see all columns →"}}
+details.more{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fbfcfc}
+details.more[open] summary{margin-bottom:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.guide ol{margin:6px 0 0;padding-left:20px}
+.proof{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+@media(max-width:760px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.kpis .panel{margin:0;padding:12px 14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow"><a href="HMWK9.html">HMWK 9</a> · Exercise 1.B</p>
+<h1>The Cauchy–Schwarz inequality and Hölder’s inequality</h1>
+<p class="lead">Four proofs of |x · y| ≤ ‖x‖ ‖y‖ with the case of equality, why it is exactly what makes the correlation coefficient lie in [−1, 1], and its generalisation to conjugate exponents p and q (Hölder), proved through Young’s inequality — each statement checked numerically on vectors you can edit.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#stmt">01 · Statement</a><a href="#cs">02 · Proofs</a><a href="#r">03 · Normalising r</a><a href="#holder">04 · Hölder</a><a href="#lab">05 · Check it</a><a href="#tests">06 · Tests</a><a href="HMWK9_ex1.html">← Ex. 1</a><a href="HMWK9_ex2.html">Ex. 2 →</a>
+</div></nav>
+<main class="wrap">
+<div class="panel guide noPrint">
+<h3>How to use this page</h3>
+<ol>
+<li>Sections 01–02 state and prove Cauchy–Schwarz; section 03 applies it to the correlation coefficient of <a href="https://lurbik.github.io/statistics/HMWK8.html">HMWK 8</a> and to covariances.</li>
+<li>Section 04 proves Young’s and Hölder’s inequalities and the consequences used in statistics (Lyapunov, Minkowski).</li>
+<li>Section 05 evaluates both sides of every inequality on vectors you type or generate, and plots the Hölder bound as a function of p. Self-tests are at the bottom.</li>
+</ol>
+</div>
+
+<section id="stmt">
+<h2><small>01</small>Statement</h2>
+<div class="panel">
+<p>For x, y ∈ ℝ<sup>n</sup> with x · y = Σ x<sub>i</sub>y<sub>i</sub> and ‖x‖ = √(x · x):</p>
+<div class="math boxed">|x · y| ≤ ‖x‖ ‖y‖, &nbsp; with equality iff x and y are linearly dependent (one is a multiple of the other)</div>
+<p>The same holds in any real inner-product space, |⟨u, v⟩| ≤ ‖u‖ ‖v‖, because the proofs below use only bilinearity, symmetry and ⟨v, v⟩ ≥ 0. Two instances matter in statistics: for random variables with finite second moments, ⟨U, V⟩ = E[UV] gives <b>|E[UV]| ≤ √(E[U²] E[V²])</b>; for data, the centred vectors x̃, ỹ give |S<sub>xy</sub>| ≤ √(S<sub>xx</sub> S<sub>yy</sub>).</p>
+</div>
+</section>
+
+<section id="cs">
+<h2><small>02</small>Proofs of Cauchy–Schwarz</h2>
+<div class="panel">
+<h3>Proof 1 — the discriminant</h3>
+<p>If y = 0 both sides are 0. Otherwise, for every real t,</p>
+<div class="math">0 ≤ p(t) = ‖x − t y‖<sup>2</sup> = ‖x‖<sup>2</sup> − 2t (x · y) + t<sup>2</sup>‖y‖<sup>2</sup></div>
+<p>A quadratic with positive leading coefficient that is never negative has at most one real root, so its discriminant is ≤ 0: 4(x · y)<sup>2</sup> − 4‖x‖<sup>2</sup>‖y‖<sup>2</sup> ≤ 0, i.e. |x · y| ≤ ‖x‖ ‖y‖. <b>Equality</b> means discriminant 0, i.e. a (double) root t₀ with p(t₀) = ‖x − t₀y‖<sup>2</sup> = 0, i.e. x = t₀ y. ∎</p>
+
+<details class="more"><summary>Three alternative proofs (projection, Lagrange’s identity, normalisation)</summary>
+<h3>Proof 2 — projection (least squares through the origin)</h3>
+<p>The minimum of p(t) is at t* = (x · y)/‖y‖<sup>2</sup>, the coefficient of the orthogonal projection of x on y; the minimum value is the squared length of the residual:</p>
+<div class="math">0 ≤ ‖x − t*y‖<sup>2</sup> = ‖x‖<sup>2</sup> − (x · y)<sup>2</sup>/‖y‖<sup>2</sup></div>
+<p>which is the inequality again. This is exactly the least-squares problem of HMWK 8 without intercept; with centred vectors it becomes J(a*, b*) = S<sub>yy</sub>(1 − r<sup>2</sup>) ≥ 0. ∎</p>
+
+<h3>Proof 3 — Lagrange’s identity</h3>
+<div class="math">‖x‖<sup>2</sup>‖y‖<sup>2</sup> − (x · y)<sup>2</sup> = ½ Σ<sub>i</sub>Σ<sub>j</sub> (x<sub>i</sub>y<sub>j</sub> − x<sub>j</sub>y<sub>i</sub>)<sup>2</sup> ≥ 0</div>
+<p>Expanding the right-hand side: ½ΣΣ(x<sub>i</sub><sup>2</sup>y<sub>j</sub><sup>2</sup> + x<sub>j</sub><sup>2</sup>y<sub>i</sub><sup>2</sup> − 2x<sub>i</sub>y<sub>i</sub>x<sub>j</sub>y<sub>j</sub>) = (Σx<sub>i</sub><sup>2</sup>)(Σy<sub>j</sub><sup>2</sup>) − (Σx<sub>i</sub>y<sub>i</sub>)<sup>2</sup>. The gap is a sum of squares, zero iff every 2×2 minor x<sub>i</sub>y<sub>j</sub> − x<sub>j</sub>y<sub>i</sub> vanishes, i.e. iff x and y are proportional. This proof is purely algebraic and gives the gap exactly (in ℝ<sup>3</sup> it is ‖x × y‖<sup>2</sup>). ∎</p>
+
+<h3>Proof 4 — normalise, then use 2|ab| ≤ a² + b²</h3>
+<p>For x, y ≠ 0 put a = x/‖x‖, b = y/‖y‖ (unit vectors). From (|a<sub>i</sub>| − |b<sub>i</sub>|)<sup>2</sup> ≥ 0,</p>
+<div class="math">|a · b| ≤ Σ|a<sub>i</sub>||b<sub>i</sub>| ≤ Σ (a<sub>i</sub><sup>2</sup> + b<sub>i</sub><sup>2</sup>)/2 = (1 + 1)/2 = 1</div>
+<p>and multiplying by ‖x‖ ‖y‖ gives the result. This is the template of Hölder’s proof in section 04: normalise, then use an inequality between a product and a sum of powers. ∎</p></details>
+</div>
+</section>
+
+<section id="r">
+<h2><small>03</small>Why r lies in [−1, 1]</h2>
+<div class="grid2">
+<div class="panel"><h3>Sample correlation</h3>
+<p>With centred data x̃<sub>i</sub> = x<sub>i</sub> − x̄, ỹ<sub>i</sub> = y<sub>i</sub> − ȳ, r is defined only when both sample variances are strictly positive (x̃ ≠ 0 and ỹ ≠ 0, i.e. neither variable is constant):</p>
+<div class="math boxed">r = x̃ · ỹ / (‖x̃‖ ‖ỹ‖) ∈ [−1, 1]</div>
+<p>by Cauchy–Schwarz: the denominator is exactly the largest value the numerator can reach, so r is the <b>normalised</b> inner product, the cosine of the angle between x̃ and ỹ. Equality |r| = 1 holds iff ỹ = c x̃ for some c ≠ 0, i.e. iff all points (x<sub>i</sub>, y<sub>i</sub>) lie on the line y − ȳ = c(x − x̄); the sign of r is the sign of c.</p></div>
+<div class="panel"><h3>Covariance and correlation of random variables</h3>
+<p>For random variables with <b>finite and strictly positive variances</b> (0 &lt; σ<sub>X</sub>, σ<sub>Y</sub> &lt; ∞; otherwise ρ is not defined), apply the inequality to U = X − μ<sub>X</sub>, V = Y − μ<sub>Y</sub> with ⟨U, V⟩ = E[UV]:</p>
+<div class="math">|Cov(X, Y)| ≤ σ<sub>X</sub> σ<sub>Y</sub> &nbsp;⇒&nbsp; −1 ≤ ρ ≤ 1</div>
+<p>with |ρ| = 1 iff Y − μ<sub>Y</sub> = c(X − μ<sub>X</sub>) almost surely. (Here ‖U‖ = 0 only means U = 0 almost surely, which is why equality is “almost surely”.) Other consequences: the triangle inequality ‖x + y‖ ≤ ‖x‖ + ‖y‖ (square both sides and use x · y ≤ ‖x‖‖y‖), hence σ<sub>X+Y</sub> ≤ σ<sub>X</sub> + σ<sub>Y</sub>; and E|X| ≤ √E[X<sup>2</sup>] (take V = 1).</p></div>
+</div>
+</section>
+
+<section id="holder">
+<h2><small>04</small>Hölder’s inequality</h2>
+<div class="panel">
+<p>Let ‖x‖<sub>p</sub> = (Σ|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup> for 1 ≤ p &lt; ∞ and ‖x‖<sub>∞</sub> = max|x<sub>i</sub>|, and let p, q be <b>conjugate exponents</b>: 1/p + 1/q = 1, i.e. either <b>1 &lt; p &lt; ∞</b> with q = p/(p − 1) ∈ (1, ∞), or the extreme pair <b>p = 1, q = ∞</b> (or p = ∞, q = 1, by symmetry). Then</p>
+<div class="math boxed">|x · y| ≤ Σ |x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub> ‖y‖<sub>q</sub></div>
+<p>For p = q = 2 this is Cauchy–Schwarz. <b>Extreme case p = 1, q = ∞</b> (proved directly, Young’s inequality is not needed): Σ|x<sub>i</sub>y<sub>i</sub>| ≤ Σ|x<sub>i</sub>|·max<sub>j</sub>|y<sub>j</sub>| = ‖x‖<sub>1</sub>‖y‖<sub>∞</sub>, with equality iff |y<sub>i</sub>| = ‖y‖<sub>∞</sub> wherever x<sub>i</sub> ≠ 0. The proof below is for <b>1 &lt; p &lt; ∞</b>.</p>
+<div class="grid2">
+<div><h3>Lemma — Young’s inequality (1 &lt; p &lt; ∞)</h3>
+<p>For a, b ≥ 0: <b>ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q</b>, with equality iff a<sup>p</sup> = b<sup>q</sup>.</p>
+<p><i>Proof.</i> If a = 0 or b = 0 it is obvious. Otherwise, ln is strictly concave and 1/p + 1/q = 1, so</p>
+<div class="math">ln(a<sup>p</sup>/p + b<sup>q</sup>/q) ≥ (1/p) ln a<sup>p</sup> + (1/q) ln b<sup>q</sup> = ln a + ln b = ln(ab)</div>
+<p>and exponentiating gives the claim; strict concavity gives equality only when the two points coincide, a<sup>p</sup> = b<sup>q</sup>. For p = 2 it is ab ≤ (a<sup>2</sup> + b<sup>2</sup>)/2. ∎</p></div>
+<div><h3>Proof of Hölder for 1 &lt; p &lt; ∞</h3>
+<p>If ‖x‖<sub>p</sub> = 0 then x = 0 and there is nothing to prove; same for y. Otherwise normalise: a<sub>i</sub> = |x<sub>i</sub>|/‖x‖<sub>p</sub>, b<sub>i</sub> = |y<sub>i</sub>|/‖y‖<sub>q</sub>, so Σa<sub>i</sub><sup>p</sup> = Σb<sub>i</sub><sup>q</sup> = 1. Young term by term:</p>
+<div class="math">Σ a<sub>i</sub>b<sub>i</sub> ≤ Σ a<sub>i</sub><sup>p</sup>/p + Σ b<sub>i</sub><sup>q</sup>/q = 1/p + 1/q = 1</div>
+<p>and multiplying by ‖x‖<sub>p</sub>‖y‖<sub>q</sub> gives Σ|x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub>‖y‖<sub>q</sub>; |x · y| ≤ Σ|x<sub>i</sub>y<sub>i</sub>| is the triangle inequality. ∎</p></div>
+</div>
+<p><b>Equality (1 &lt; p &lt; ∞, x, y ≠ 0).</b> Σ|x<sub>i</sub>y<sub>i</sub>| = ‖x‖<sub>p</sub>‖y‖<sub>q</sub> iff a<sub>i</sub><sup>p</sup> = b<sub>i</sub><sup>q</sup> for every i, i.e. |y<sub>i</sub>|<sup>q</sup> ∝ |x<sub>i</sub>|<sup>p</sup>; for |x · y| one also needs x<sub>i</sub>y<sub>i</sub> of one sign. The extremal choice <b>y<sub>i</sub> = sign(x<sub>i</sub>)|x<sub>i</sub>|<sup>p−1</sup></b> gives x · y = ‖x‖<sub>p</sub><sup>p</sup> and ‖y‖<sub>q</sub> = (Σ|x<sub>i</sub>|<sup>(p−1)q</sup>)<sup>1/q</sup> = ‖x‖<sub>p</sub><sup>p/q</sup> = ‖x‖<sub>p</sub><sup>p−1</sup>, so both sides equal ‖x‖<sub>p</sub><sup>p</sup>: the bound is sharp, and ‖x‖<sub>p</sub> = max{x · y : ‖y‖<sub>q</sub> = 1} (duality of ℓ<sup>p</sup> and ℓ<sup>q</sup>). For p = 1 the same formula gives y<sub>i</sub> = sign(x<sub>i</sub>), which attains ‖x‖<sub>1</sub>‖y‖<sub>∞</sub>. Since the inequality is homogeneous, x may be divided by max|x<sub>i</sub>| first: the lab does so before raising to the power p − 1, so that large p never overflows.</p>
+<details class="more"><summary>Versions and consequences used in probability (expectations, Lyapunov, Minkowski, three factors)</summary>
+<ul style="margin:6px 0 0">
+<li><b>Expectations:</b> E|XY| ≤ (E|X|<sup>p</sup>)<sup>1/p</sup>(E|Y|<sup>q</sup>)<sup>1/q</sup> — same proof with Σ replaced by E (Young pointwise, then take expectations).</li>
+<li><b>Lyapunov:</b> for 0 &lt; r &lt; s, (E|X|<sup>r</sup>)<sup>1/r</sup> ≤ (E|X|<sup>s</sup>)<sup>1/s</sup>: apply Hölder to |X|<sup>r</sup> · 1 with p = s/r. So a finite variance implies a finite mean, and a finite third moment (Berry–Esseen, <a href="https://lurbik.github.io/statistics/HMWK7_ex1.html">HMWK 7</a>) implies a finite variance. For data with weights 1/n the same statement says that power means increase with the exponent.</li>
+<li><b>Minkowski</b> (triangle inequality for ‖·‖<sub>p</sub>, p ≥ 1). <i>p = 1:</i> sum the scalar inequalities |x<sub>i</sub> + y<sub>i</sub>| ≤ |x<sub>i</sub>| + |y<sub>i</sub>|. <i>p &gt; 1 and x + y = 0:</i> the left side is 0, nothing to prove. <i>p &gt; 1 and x + y ≠ 0:</i> ‖x + y‖<sub>p</sub><sup>p</sup> ≤ Σ|x<sub>i</sub>||x<sub>i</sub> + y<sub>i</sub>|<sup>p−1</sup> + Σ|y<sub>i</sub>||x<sub>i</sub> + y<sub>i</sub>|<sup>p−1</sup> ≤ (‖x‖<sub>p</sub> + ‖y‖<sub>p</sub>) ‖x + y‖<sub>p</sub><sup>p−1</sup> by Hölder with (p − 1)q = p; dividing by ‖x + y‖<sub>p</sub><sup>p−1</sup> &gt; 0 gives the claim.</li>
+<li><b>Three factors:</b> Σ|x<sub>i</sub>y<sub>i</sub>z<sub>i</sub>| ≤ ‖x‖<sub>p</sub>‖y‖<sub>q</sub>‖z‖<sub>s</sub> when 1/p + 1/q + 1/s = 1 (apply Hölder twice).</li>
+</ul></details>
+</div>
+</section>
+
+<section id="lab">
+<h2><small>05</small>Check it on your own vectors</h2>
+<div class="panel">
+<div class="controls noPrint">
+<label style="flex:1 1 260px">x (numbers separated by commas or spaces; at most 2000 components)<input type="text" id="xv" value="3, -1, 4, 1, -5, 9, 2, -6"></label>
+<label style="flex:1 1 260px">y<input type="text" id="yv" value="2, 7, -1, 8, 2, 8, -1, 8"></label>
+</div>
+<div class="controls noPrint" style="margin-top:10px">
+<button class="ghost" id="rand">Random x, y</button><button class="ghost" id="prop">y = −2.5·x (equality)</button><button class="ghost" id="orth">y ⟂ x</button><button class="ghost" id="ext">y = extremal vector for p</button>
+<label>Hölder exponent p = <span id="pV"></span><input type="range" id="p" min="0" max="1" step="0.005" value="0.15"></label>
+</div>
+<p class="note">The direct check of Lagrange’s identity sums n² terms, hence the limit of 2000 components (4·10⁶ terms). All comparisons are made on x/max|x<sub>i</sub>| and y/max|y<sub>i</sub>|: every inequality on this page is homogeneous, so the common factors cancel, and values too large or too small for double precision are still compared correctly; such values are displayed in scientific notation computed from logarithms and marked as not representable.</p>
+<div id="labOut" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="tests">
+<h2><small>06</small>Self-tests</h2>
+<div class="panel">
+<p>Random and exact (integer) checks of every inequality, identity and equality case on this page. They test the code, not the interpretation.</p>
+<button id="runTests">Run self-tests</button>
+<div id="testOut" role="status" aria-live="polite"><p class="note">Not run yet.</p></div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">Ludovico Toto · Statistics · HMWK 9, Ex. 1.B · <a href="HMWK9.html">HMWK 9 overview</a> · <a href="HMWK9_ex1.html">Ex. 1 — Poisson process</a> · <a href="HMWK9_ex2.html">Ex. 2 — Parabolic regression and R²</a><br>
+Sources: J. M. Steele, <i>The Cauchy–Schwarz Master Class</i>, Cambridge University Press (2004), ch. 1 and 9; <a href="https://en.wikipedia.org/wiki/Cauchy%E2%80%93Schwarz_inequality">Cauchy–Schwarz inequality</a>; <a href="https://en.wikipedia.org/wiki/H%C3%B6lder%27s_inequality">Hölder’s inequality</a>; <a href="https://en.wikipedia.org/wiki/Young%27s_inequality_for_products">Young’s inequality for products</a>. Plain HTML/CSS/JavaScript, no external libraries, no network requests. Prepared with AI assistance; all numbers are computed in the browser and checked by the self-tests, which do not by themselves guarantee the correctness of every interpretation.</div></footer>
+
+<script>
+'use strict';
+// ---------- Shared helpers: formatting and small SVG charts (no libraries) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Up to `sig` significant digits; exponent notation for extreme magnitudes.
+const fmt = (x, sig = 6) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : !Number.isFinite(x) ? 'N/A' : x === 0 ? '0' : (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4) ? x.toExponential(Math.max(1, sig - 3)) : Number(x.toPrecision(sig)).toLocaleString('en-US', {maximumFractionDigits: 15});
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  // A range below the resolution of the values (e.g. 2 ± 4e-16) would give a step that does not advance t:
+  // widen it to a relative 1e-6 around its centre. Ticks are computed by index, not by accumulating the step.
+  const scale = Math.max(Math.abs(lo), Math.abs(hi));
+  if (hi - lo < scale * 1e-9) { const c = (lo + hi) / 2, h = Math.max(scale * 1e-6, 1e-300); lo = c - h; hi = c + h; }
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = [], first = Math.ceil(lo / step);
+  for (let i = 0; i <= 4 * count + 2; i++) { const t = (first + i) * step; if (t > hi + step * 1e-9) break; out.push(Math.abs(t) < step * 1e-9 ? 0 : t); }
+  return out;
+}
+
+// Keeps sign and mantissa: 2e-5 stays 2e-5, −5e-5 stays −5e-5.
+const tickLabel = v => v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(Math.abs(v / 10 ** Math.floor(Math.log10(Math.abs(v))) - Math.round(v / 10 ** Math.floor(Math.log10(Math.abs(v))))) < 1e-9 ? 0 : 1).replace('e+', 'e') : fmt(v, 3);
+// Runs the self-tests one at a time, yielding to the browser between tests (progress is shown and the page stays
+// responsive); the button is disabled until the run ends, whatever happens.
+async function runChecks(target, list, button) {
+  if (button) button.disabled = true;
+  const out = [];
+  try {
+    for (let i = 0; i < list.length; i++) {
+      $(target).innerHTML = '<p class="note">Running test ' + (i + 1) + ' of ' + list.length + '…</p>';
+      await new Promise(r => setTimeout(r, 0));
+      const [name, fn] = list[i]; let ok = false, msg = '';
+      try { ok = !!(await fn()); } catch (e) { msg = ' (exception: ' + e.message + ')'; }
+      out.push([ok, name + msg]);
+    }
+  } finally { if (button) button.disabled = false; }
+  const pass = out.filter(r => r[0]).length;
+  $(target).innerHTML = '<pre>' + out.map(r => (r[0] ? 'PASS — ' : 'FAIL — ') + esc(r[1])).join('\n') + '\n\n' + pass + ' passed, ' + (out.length - pass) + ' failed.</pre>';
+}
+
+
+// ---------- Random numbers (seeded, reproducible) ----------
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function logTicks(lo, hi) {
+  const out = [], dec = Math.log10(hi / lo), every = dec > 12 ? 4 : dec > 7 ? 2 : 1;
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) {
+    if (dec > 2.5) { if (e % every === 0 && 10 ** e >= lo * 0.999 && 10 ** e <= hi * 1.001) out.push(10 ** e); continue; }
+    for (const k of [1, 2, 5]) { const v = k * 10 ** e; if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v); }
+  }
+  return out;
+}
+// series: [{name, color, dash, points:[[x,y],…]}]; points with non-positive y are skipped on a log y axis.
+function lineChart(series, {title, xLabel, yLabel, logX = false, logY = false, height = 300, yFloor = 1e-17}) {
+  const W = 900, H = height, L = 66, R = 18, T = 26, B = 42;
+  const ok = p => Number.isFinite(p[0]) && Number.isFinite(p[1]) && (!logY || p[1] > 0) && (!logX || p[0] > 0);
+  const clean = series.map(s => ({...s, points: (s.points || []).map(p => logY && p[1] === 0 ? [p[0], yFloor] : p).filter(ok)}));
+  const pts = clean.flatMap(s => s.points);
+  if (!pts.length) return '<p class="note">No finite values to plot.</p>';
+  let xmin = Math.min(...pts.map(p => p[0])), xmax = Math.max(...pts.map(p => p[0])), ymin = Math.min(...pts.map(p => p[1])), ymax = Math.max(...pts.map(p => p[1]));
+  if (logY) { ymin /= 2; ymax *= 2; } else { const pad = (ymax - ymin || Math.abs(ymax) || 1) * 0.08; ymin -= pad; ymax += pad; }
+  if (xmax === xmin) { xmax = xmin * (logX ? 10 : 1) + (logX ? 0 : 1); }
+  const fx = v => logX ? Math.log10(v) : v, fy = v => logY ? Math.log10(v) : v;
+  const X = v => L + (fx(v) - fx(xmin)) / (fx(xmax) - fx(xmin)) * (W - L - R), Y = v => T + (fy(ymax) - fy(v)) / (fy(ymax) - fy(ymin)) * (H - T - B);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><title>' + esc(title) + '</title>';
+  for (const t of (logY ? logTicks(ymin, ymax) : niceTicks(ymin, ymax))) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 7) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of (logX ? logTicks(xmin, xmax) : niceTicks(xmin, xmax, 8))) s += '<text x="' + X(t) + '" y="' + (H - B + 17) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + L + '" y="14" font-size="11" fill="#526575">' + esc(yLabel) + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">' + esc(xLabel) + '</text>';
+  for (const se of clean) {
+    if (!se.points.length) continue;
+    s += '<polyline fill="none" stroke="' + se.color + '" stroke-width="2" ' + (se.dash ? 'stroke-dasharray="6 4"' : '') + ' points="' + se.points.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ') + '"/>';
+    if (!se.dash && se.points.length <= 40) for (const q of se.points) s += '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="2.8" fill="' + se.color + '"><title>' + esc(se.name) + ': (' + fmt(q[0], 4) + ', ' + fmt(q[1], 4) + ')</title></circle>';
+  }
+  const legend = '<div class="legend">' + clean.map(se => '<span class="' + (se.dash ? 'dash' : '') + '" style="--c:' + se.color + '">' + esc(se.name) + '</span>').join('') + '</div>';
+  return legend + '<div class="chart">' + s + '</svg></div>';
+}
+
+
+// ---------- Norms and inequalities ----------
+const dot = (x, y) => { let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * y[i]; return s; };
+// ‖x‖_p, scaled by max|x_i| so that large p neither overflows nor underflows; p = Infinity gives the max norm.
+function pnorm(x, p) {
+  let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); if (m === 0 || p === Infinity) return m;
+  let s = 0; for (const v of x) s += (Math.abs(v) / m) ** p; return m * s ** (1 / p);
+}
+const conj = p => p === 1 ? Infinity : p === Infinity ? 1 : p / (p - 1);
+const lagrangeGap = (x, y) => { let s = 0; for (let i = 0; i < x.length; i++) for (let j = 0; j < x.length; j++) s += (x[i] * y[j] - x[j] * y[i]) ** 2; return s / 2; };
+const NMAX = 2000; // Lagrange's identity is checked directly with n² terms: 2000 components = 4·10⁶ terms
+function maxAbs(v) { let m = 0; for (const t of v) { const a = Math.abs(t); if (a > m) m = a; } return m; }
+// v / max|v_i|: every inequality on the page is homogeneous, so comparisons are made on these rescaled vectors.
+function rescale(v) { const m = maxAbs(v); return {m, v: m > 0 ? v.map(t => t / m) : v.slice()}; }
+// Extremal vector for Hölder, computed from x/max|x| (equality is invariant under a positive common factor), so that
+// |x_i|^(p−1) never overflows. For p = 1 it is sign(x).
+const extremalNorm = (x, p) => rescale(x).v.map(t => Math.sign(t) * Math.abs(t) ** (p - 1));
+// Displays vS·F where ln F = logF. If the product is outside the double range it is written from logarithms and marked.
+function show(vS, logF) {
+  if (vS === 0) return '0';
+  if (!Number.isFinite(vS) || !Number.isFinite(logF)) return 'N/A';
+  const L = Math.log10(Math.abs(vS)) + logF / Math.LN10;
+  if (L > -307 && L < 308) { const val = vS * Math.exp(logF); if (Number.isFinite(val) && val !== 0) return fmt(val); }
+  const e = Math.floor(L);
+  return (vS < 0 ? '−' : '') + (10 ** (L - e)).toFixed(4) + '·10^' + e + ' (not representable in double precision)';
+}
+// Parses a vector; empty components (e.g. "1,,2"), text, non-finite values and more than NMAX components are rejected.
+function parseVec(s, name) {
+  const raw = s.trim(); if (!raw) return {err: name + ' is empty.'};
+  const t = raw.split(/\s*[,;]\s*|\s+/);
+  if (t.some(w => w === '')) return {err: name + ' has an empty component (two separators in a row or a trailing separator).'};
+  if (t.length > NMAX) return {err: name + ' has ' + t.length + ' components; at most ' + NMAX + ' are allowed (the Lagrange check needs n² terms).'};
+  const v = t.map(w => /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(w) ? Number(w) : NaN);
+  const bad = t.findIndex((w, i) => !Number.isFinite(v[i]));
+  return bad >= 0 ? {err: name + ': component ' + (bad + 1) + ' (“' + esc(t[bad]) + '”) is not a finite number.'} : {v};
+}
+const pFromSlider = v => Number((10 ** (2 * v)).toPrecision(3)); // slider 0…1 ↦ p = 1…100 on a log scale, 3 significant digits
+
+// ---------- Lab ----------
+function analyseVecs(x, y, p) {
+  const q = conj(p), X = rescale(x), Y = rescale(y), xs = X.v, ys = Y.v, lx = X.m > 0 ? Math.log(X.m) : 0, ly = Y.m > 0 ? Math.log(Y.m) : 0, lf = lx + ly;
+  const dS = dot(xs, ys), nxS = pnorm(xs, 2), nyS = pnorm(ys, 2); let absS = 0; for (let i = 0; i < xs.length; i++) absS += Math.abs(xs[i] * ys[i]);
+  const prodS = nxS * nxS * nyS * nyS, gapS = prodS - dS * dS, lgS = lagrangeGap(xs, ys), discS = 4 * dS * dS - 4 * prodS, hbS = pnorm(xs, p) * pnorm(ys, q);
+  const yStar = extremalNorm(x, p), dStar = dot(xs, yStar), eStar = pnorm(xs, p) * pnorm(yStar, q);
+  // correlation of the pairs, from the rescaled data (r is scale-invariant); the means are computed once
+  const n = xs.length; let mx = 0, my = 0; for (let i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; } mx /= n; my /= n;
+  const xc = xs.map(t => t - mx), yc = ys.map(t => t - my), nxc = pnorm(xc, 2), nyc = pnorm(yc, 2);
+  return {q, lf, lx, dS, nxS, nyS, absS, prodS, gapS, lgS, discS, hbS, yStar, dStar, eStar, xs, ys,
+    cos: nxS > 0 && nyS > 0 ? dS / (nxS * nyS) : NaN, holderRatio: hbS > 0 ? absS / hbS : NaN, r: n > 1 && nxc > 0 && nyc > 0 ? dot(xc, yc) / (nxc * nyc) : NaN,
+    csOK: Math.abs(dS) <= nxS * nyS * (1 + 1e-12), lgOK: Math.abs(gapS - lgS) <= 1e-12 * Math.max(1, prodS), discOK: discS <= 1e-12 * Math.max(1, prodS),
+    hOK: Math.abs(dS) <= absS * (1 + 1e-15) && absS <= hbS * (1 + 1e-12), eqOK: Math.abs(dStar - eStar) <= 1e-10 * Math.max(eStar, 1e-300)};
+}
+// A gap smaller than the rounding tolerance (10⁻¹² of ‖x‖²‖y‖²) is shown as 0, not as a meaningless tiny number.
+const gapShow = (vS, A) => Math.abs(vS) <= 1e-12 * Math.max(1, A.prodS) ? '0 up to rounding' : show(vS, 2 * A.lf);
+const yes = (ok, word = 'yes') => '<td class="' + (ok ? 'ok">' + word : 'bad">no — check failed') + '</td>';
+function renderLab() {
+  const p = pFromSlider(+$('p').value), q = conj(p), px = parseVec($('xv').value, 'x'), py = parseVec($('yv').value, 'y');
+  $('pV').textContent = fmt(p, 4) + ' (q = ' + (q === Infinity ? '∞' : fmt(q, 4)) + ')';
+  if (px.err || py.err) { $('labOut').innerHTML = '<p class="note">' + [px.err, py.err].filter(Boolean).join(' ') + '</p>'; return; }
+  const x = px.v, y = py.v;
+  if (x.length !== y.length) { $('labOut').innerHTML = '<p class="note">x has ' + x.length + ' components and y has ' + y.length + ': they must have the same length.</p>'; return; }
+  const A = analyseVecs(x, y, p), lf = A.lf;
+  let o = '<div class="kpis"><div class="panel"><span class="note">|x · y| / (‖x‖₂‖y‖₂) = |cos θ|</span><div class="kpi">' + (Number.isFinite(A.cos) ? fmt(Math.abs(A.cos), 8) : 'undefined') + '</div><span class="note">' + (Number.isFinite(A.cos) ? '≤ 1 (Cauchy–Schwarz)' : 'a zero vector has no direction') + '</span></div>'
+    + '<div class="panel"><span class="note">Σ|x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>), p = ' + fmt(p, 4) + '</span><div class="kpi">' + (Number.isFinite(A.holderRatio) ? fmt(A.holderRatio, 8) : 'undefined') + '</div><span class="note">≤ 1 (Hölder)</span></div>'
+    + '<div class="panel"><span class="note">correlation r of the pairs (x<sub>i</sub>, y<sub>i</sub>)</span><div class="kpi">' + (Number.isFinite(A.r) ? fmt(A.r, 8) : 'undefined') + '</div><span class="note">' + (Number.isFinite(A.r) ? 'cos of the angle between the centred vectors' : 'needs n ≥ 2 and both variables non-constant') + '</span></div></div>';
+  o += '<div class="table"><table class="wraptext"><thead><tr><th>Statement</th><th>Left side</th><th>Right side</th><th>Holds</th></tr></thead><tbody>'
+    + '<tr><td>Cauchy–Schwarz: |x · y| ≤ ‖x‖₂‖y‖₂</td><td>' + show(Math.abs(A.dS), lf) + '</td><td>' + show(A.nxS * A.nyS, lf) + '</td>' + yes(A.csOK) + '</tr>'
+    + '<tr><td>Lagrange: ‖x‖²‖y‖² − (x · y)² = ½ΣΣ(x<sub>i</sub>y<sub>j</sub> − x<sub>j</sub>y<sub>i</sub>)²</td><td>' + gapShow(A.gapS, A) + '</td><td>' + gapShow(A.lgS, A) + '</td>' + yes(A.lgOK, 'equal') + '</tr>'
+    + '<tr><td>discriminant 4(x · y)² − 4‖x‖²‖y‖² ≤ 0</td><td>' + gapShow(A.discS, A) + '</td><td>0</td>' + yes(A.discOK) + '</tr>'
+    + '<tr><td>Hölder: |x · y| ≤ Σ|x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub>‖y‖<sub>q</sub></td><td>' + show(Math.abs(A.dS), lf) + ' ≤ ' + show(A.absS, lf) + '</td><td>' + show(A.hbS, lf) + '</td>' + yes(A.hOK) + '</tr>'
+    + '<tr><td>extremal y* = sign(x)|x/max|x||<sup>p−1</sup>: x · y* = ‖x‖<sub>p</sub>‖y*‖<sub>q</sub></td><td>' + show(A.dStar, A.lx) + '</td><td>' + show(A.eStar, A.lx) + '</td>' + yes(A.eqOK, 'equality') + '</tr>'
+    + '</tbody></table></div><p class="note">“Holds” is decided on the rescaled vectors with a relative tolerance of 10⁻¹² for rounding; “no — check failed” would indicate a numerical problem, never a counterexample to the theorem.</p>';
+  // Hölder bound as a function of p: in original units when representable, otherwise in units of max|x|·max|y|
+  const ps = Array.from({length: 121}, (_, i) => 10 ** (2 * i / 120)), F = Math.exp(lf), useF = Number.isFinite(F) && F > 1e-290 && F < 1e290, k = useF ? F : 1;
+  o += lineChart([
+    {name: 'Hölder bound ‖x‖_p ‖y‖_q', color: '#147d71', points: ps.map(t => [t, k * pnorm(A.xs, t) * pnorm(A.ys, conj(t))])},
+    {name: 'Σ|x_i y_i|', color: '#7353a8', dash: true, points: [[1, k * A.absS], [100, k * A.absS]]},
+    {name: '|x · y|', color: '#ae7016', dash: true, points: [[1, k * Math.abs(A.dS)], [100, k * Math.abs(A.dS)]]},
+    {name: 'chosen p', color: '#b13d4a', points: [[p, k * A.absS], [p, k * A.hbS]]}
+  ], {title: 'Hölder bound as a function of p', xLabel: 'p (log scale; q = p/(p − 1))', yLabel: useF ? 'value' : 'value / (max|x|·max|y|)', logX: true});
+  o += '<p class="note">' + (useF ? '' : 'The values are outside the double range, so the chart shows them divided by max|x<sub>i</sub>|·max|y<sub>i</sub>|. ') + 'Every p gives a valid bound; the best one depends on the vectors. At p = 1 the bound is ‖x‖₁·max|y<sub>i</sub>|, as p → ∞ it tends to max|x<sub>i</sub>|·‖y‖₁. The curve touches Σ|x<sub>i</sub>y<sub>i</sub>| only if |y<sub>i</sub>|<sup>q</sup> ∝ |x<sub>i</sub>|<sup>p</sup> for that p (try the “extremal vector” button).</p>';
+  $('labOut').innerHTML = o;
+}
+let seedCounter = 1;
+function setVecs(x, y) { const f = v => v.map(t => Number(t.toPrecision(12))).join(', '); $('xv').value = f(x); $('yv').value = f(y); renderLab(); }
+const currentX = () => { const r = parseVec($('xv').value, 'x'); return r.err ? [1, 2, 3] : r.v; };
+
+// ---------- Self-tests ----------
+function tests() {
+  const u = rng(909), rnd = () => 2 * u() - 1;
+  const vecs = Array.from({length: 2000}, () => { const n = 1 + Math.floor(u() * 12), s = 10 ** (6 * u() - 3); return [Array.from({length: n}, () => s * rnd()), Array.from({length: n}, () => s * rnd() * 10 ** (2 * u() - 1))]; });
+  const withInputs = (xv, yv, fn) => { const sx = $('xv').value, sy = $('yv').value; try { $('xv').value = xv; $('yv').value = yv; renderLab(); return fn($('labOut')); } finally { $('xv').value = sx; $('yv').value = sy; renderLab(); } };
+  runChecks('testOut', [
+    ['Cauchy–Schwarz holds on 2000 random vector pairs (n = 1…12, scales 1e-3…1e3)', () => vecs.every(([x, y]) => Math.abs(dot(x, y)) <= pnorm(x, 2) * pnorm(y, 2) * (1 + 1e-13))],
+    ['Lagrange identity exact on 500 integer pairs (all quantities are exact integers in double precision)', () => { for (let k = 0; k < 500; k++) { const n = 1 + Math.floor(u() * 8), x = Array.from({length: n}, () => Math.floor(41 * u()) - 20), y = Array.from({length: n}, () => Math.floor(41 * u()) - 20); if (dot(x, x) * dot(y, y) - dot(x, y) ** 2 !== lagrangeGap(x, y)) return false; } return true; }],
+    ['equality: |x · y| = ‖x‖‖y‖ for y = c·x (c = −2.5, 0.3, 7), strict for non-proportional vectors', () => [-2.5, 0.3, 7].every(c => { const x = [3, -1, 4, 1, -5], y = x.map(v => c * v); return Math.abs(Math.abs(dot(x, y)) - pnorm(x, 2) * pnorm(y, 2)) < 1e-12 * pnorm(x, 2) * pnorm(y, 2) && lagrangeGap(x, y) < 1e-9; }) && lagrangeGap([1, 2], [2, 3]) === 1],
+    ['discriminant of p(t) = ‖x − ty‖² is ≤ 0 and p(t*) = ‖x‖² − (x·y)²/‖y‖² at t* = x·y/‖y‖²', () => vecs.slice(0, 300).every(([x, y]) => { const a = dot(y, y), b = dot(x, y), c = dot(x, x), ts = b / a, pt = dot(x.map((v, i) => v - ts * y[i]), x.map((v, i) => v - ts * y[i])); return 4 * b * b - 4 * a * c <= 1e-12 * a * c && Math.abs(pt - (c - b * b / a)) <= 1e-9 * c; })],
+    ['|r| ≤ 1 for the correlation of 500 random datasets', () => vecs.slice(0, 500).filter(([x]) => x.length > 1).every(([x, y]) => { const A = analyseVecs(x, y, 2); return !Number.isFinite(A.r) || Math.abs(A.r) <= 1 + 1e-12; })],
+    ['Young: ab ≤ aᵖ/p + b^q/q on 5000 random (a, b, p); equality when aᵖ = b^q', () => { for (let k = 0; k < 5000; k++) { const a = 10 * u(), b = 10 * u(), p = 1 + 20 * u() + 1e-9, q = conj(p); if (a * b > (a ** p / p + b ** q / q) * (1 + 1e-12)) return false; } const p = 3, q = 1.5, a = 2, b = a ** (p / q); return Math.abs(a * b - (a ** p / p + b ** q / q)) < 1e-12 * a * b; }],
+    ['Hölder holds for 2000 random pairs and random p ∈ (1, 50]', () => vecs.every(([x, y]) => { const p = 1 + 49 * u() + 1e-6, abs = x.reduce((s, v, i) => s + Math.abs(v * y[i]), 0); return abs <= pnorm(x, p) * pnorm(y, conj(p)) * (1 + 1e-12); })],
+    ['Hölder with p = 2 is Cauchy–Schwarz (same bound)', () => vecs.slice(0, 200).every(([x, y]) => Math.abs(pnorm(x, 2) * pnorm(y, conj(2)) - pnorm(x, 2) * pnorm(y, 2)) <= 1e-14 * pnorm(x, 2) * pnorm(y, 2))],
+    ['extremal y attains equality (p = 1.3, 2, 3.7, 12) and equals the unnormalised sign(x)|x|^(p−1) up to a positive factor', () => [1.3, 2, 3.7, 12].every(p => vecs.slice(0, 200).every(([x]) => { const y = extremalNorm(x, p), d = dot(x, y), b = pnorm(x, p) * pnorm(y, conj(p)), raw = x.map(v => Math.sign(v) * Math.abs(v) ** (p - 1)), c = maxAbs(x) ** (p - 1); return Math.abs(d - b) <= 1e-10 * b && raw.every((v, i) => Math.abs(v - c * y[i]) <= 1e-12 * Math.max(Math.abs(v), c * 1e-300)); }))],
+    ['extremes p = 1, q = ∞: ‖x‖₁·max|y| bound, equality for y = sign(x); and ‖x‖_p → max|x| as p → ∞', () => { const x = [3, -1, 4, 0], y = [2, -7, 1, 5], ys = extremalNorm(x, 1); return pnorm(x, 1) * pnorm(y, conj(1)) === 8 * 7 && ys.join() === '1,-1,1,0' && dot(x, ys) === pnorm(x, 1) * pnorm(ys, Infinity) && Math.abs(pnorm(x, 400) - 4) < 0.01 && pnorm(x, Infinity) === 4; }],
+    ['pnorm is stable for large values and large p (no overflow): ‖(1e200, 1e200)‖₄ = 2^(1/4)·1e200', () => Math.abs(pnorm([1e200, 1e200], 4) / (2 ** 0.25 * 1e200) - 1) < 1e-14],
+    ['overflow: x = y = (1e200, 1e200): every statement holds, cos θ = 1, values beyond 1e308 are declared not representable', () => withInputs('1e200, 1e200', '1e200, 1e200', el => el.querySelectorAll('td.bad').length === 0 && el.querySelectorAll('td.ok').length === 5 && /not representable/.test(el.textContent) && /\b1\b/.test(el.querySelector('.kpi').textContent) && !/NaN|Infinity/.test(el.textContent))],
+    ['underflow: x = (1e-200, 3e-200), y = (2e-200, −1e-200): statements hold, no zero or NaN artefacts', () => withInputs('1e-200, 3e-200', '2e-200, -1e-200', el => el.querySelectorAll('td.bad').length === 0 && /not representable/.test(el.textContent) && !/NaN|Infinity/.test(el.textContent))],
+    ['extremal vector with large entries and p = 100 does not overflow (x up to 1e5)', () => { const x = [1e5, -3e4, 2, 7e4], A = analyseVecs(x, x, 100); return A.yStar.every(Number.isFinite) && A.eqOK; }],
+    ['Lyapunov: power means ((1/n)Σ|x_i|^r)^(1/r) increase with r', () => vecs.slice(0, 300).every(([x]) => { let prev = 0; for (const r of [0.5, 1, 1.5, 2, 3, 5, 9]) { const m = pnorm(x, r) / x.length ** (1 / r); if (m < prev * (1 - 1e-12)) return false; prev = m; } return true; })],
+    ['Minkowski: ‖x + y‖_p ≤ ‖x‖_p + ‖y‖_p for p = 1, 1.5, 2, 4, 10, including y = −x (sum zero)', () => vecs.slice(0, 300).every(([x, y]) => [1, 1.5, 2, 4, 10].every(p => pnorm(x.map((v, i) => v + y[i]), p) <= (pnorm(x, p) + pnorm(y, p)) * (1 + 1e-12) && pnorm(x.map(v => v - v), p) === 0))],
+    ['three-factor Hölder with exponents 3, 3, 3', () => vecs.slice(0, 300).every(([x, y]) => { const z = x.map((_, i) => Math.sin(i + 1)); return x.reduce((s, v, i) => s + Math.abs(v * y[i] * z[i]), 0) <= pnorm(x, 3) * pnorm(y, 3) * pnorm(z, 3) * (1 + 1e-12); })],
+    ['vector parser: commas/semicolons/spaces; rejects text, empty components (“1,,2”, “1,2,”), empty input and more than 2000 components', () => { const ok = parseVec('1, -2.5 3e2;4', 'x'); return ok.v + '' === '1,-2.5,300,4' && parseVec('1, a', 'x').err && parseVec('1,,2', 'x').err && parseVec('1,2,', 'x').err && parseVec('  ', 'x').err && parseVec(Array(2001).fill(1).join(','), 'x').err && parseVec(Array(2000).fill(1).join(','), 'x').v; }],
+    ['zero vector: cos θ and r undefined, inequalities hold with equality 0 = 0', () => { const A = analyseVecs([0, 0, 0], [1, 2, 3], 2); return !Number.isFinite(A.cos) && !Number.isFinite(A.r) && A.csOK && A.lgOK && A.dS === 0; }]
+  ], $('runTests'));
+}
+
+// ---------- Wiring ----------
+for (const id of ['xv', 'yv', 'p']) $(id).addEventListener('input', renderLab);
+$('rand').addEventListener('click', () => { const u = rng(seedCounter++), n = 8, x = Array.from({length: n}, () => Math.round(200 * u() - 100) / 10); setVecs(x, x.map(v => Math.round(0.6 * v * 10 + (100 * u() - 50)) / 10)); });
+$('prop').addEventListener('click', () => { const x = currentX(); setVecs(x, x.map(v => -2.5 * v)); });
+$('orth').addEventListener('click', () => { const x = currentX(); if (x.length < 2 || maxAbs(x) === 0) return; const xs = rescale(x).v, z = x.map((_, i) => (i % 3) - 1), c = dot(z, xs) / dot(xs, xs); setVecs(x, z.map((v, i) => v - c * xs[i])); });
+$('ext').addEventListener('click', () => { const x = currentX(); setVecs(x, extremalNorm(x, pFromSlider(+$('p').value))); });
+$('runTests').addEventListener('click', tests);
+renderLab();
+</script>
+</body>
+</html>
