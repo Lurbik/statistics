@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 10 · Ex. 2 — Multinomial to Poisson</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg)}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:0;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+table.wraptext td,table.wraptext th{white-space:normal;min-width:110px}
+/* On narrow screens wide charts and tables keep a readable size and scroll inside their box: say so. */
+@media(max-width:760px){.chart svg{min-width:560px}.chart::before,.table::before{display:block;font-size:.75rem;color:var(--muted);padding:2px 4px;position:sticky;left:0}.chart::before{content:"← swipe sideways to see the whole chart →"}.table::before{content:"← swipe sideways to see all columns →"}}
+details.more{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fbfcfc}
+details.more[open] summary{margin-bottom:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+
+.guide ol{margin:6px 0 0;padding-left:20px}
+.proof{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+@media(max-width:760px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.kpis .panel{margin:0;padding:12px 14px}
+@media screen and (max-width:1000px){.grid2:has(.chart){grid-template-columns:minmax(0,1fr)}}
+.grid2>*,.kpis>*{min-width:0}
+.chart svg text{font-size:15px}
+.chart,.table{overflow-x:auto}
+pre,.legend span,.kpi{overflow-wrap:anywhere}
+pre{white-space:pre-wrap}
+@media print{.grid2:has(.chart){display:block}.chart,.legend{break-inside:avoid}.table table.wraptext :is(td,th){min-width:0;font-size:8pt;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow"><a href="HMWK10.html">HMWK 10</a> · Exercise 2</p>
+<h1>The Poisson distribution as the limit of the multinomial</h1>
+<p class="lead">n independent trials, each falling into one of k rare categories with probability λ<sub>i</sub>/n or into a common “nothing happened” category: as n → ∞ with the λ<sub>i</sub> fixed, the counts of the rare categories become independent Poisson(λ<sub>i</sub>) variables. Two proofs, an explicit error bound Λ²/n, the exact distance computed for every n, and a simulation.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#setting">01 · Setting</a><a href="#proof">02 · Proof</a><a href="#rate">03 · How fast</a><a href="#lab">04 · Lab</a><a href="#discussion">05 · Discussion</a><a href="#tests">06 · Tests</a><a href="HMWK10_ex1.html">← Ex. 1</a><a href="HMWK10_ex3.html">Ex. 3 →</a>
+</div></nav>
+<main class="wrap">
+<div class="panel guide noPrint">
+<h3>How to use this page</h3>
+<ol>
+<li>Section 01 sets up the multinomial model with rare categories; section 02 proves the limit theorem (the main proof uses the probability mass function, a second proof with generating functions is collapsible); section 03 gives an explicit bound on the error.</li>
+<li>Section 04 computes the exact total-variation distance between the multinomial counts and independent Poisson variables for your λ<sub>i</sub> and n, and simulates the multinomial to compare the empirical frequencies with both laws.</li>
+<li>Self-tests are at the bottom.</li>
+</ol>
+</div>
+
+<section id="setting">
+<h2><small>01</small>Setting</h2>
+<div class="panel">
+<p>Perform n independent trials. Each trial falls into category i ∈ {1, …, k} with probability p<sub>i</sub>, or into category 0 (“nothing happened”) with probability p<sub>0</sub> = 1 − Σp<sub>i</sub>. The counts (N<sub>0</sub>, N<sub>1</sub>, …, N<sub>k</sub>) are <b>multinomial</b>:</p>
+<div class="math boxed">P(N<sub>1</sub> = n<sub>1</sub>, …, N<sub>k</sub> = n<sub>k</sub>) = n! / (n<sub>1</sub>! ⋯ n<sub>k</sub>! (n − m)!) · p<sub>1</sub><sup>n<sub>1</sub></sup> ⋯ p<sub>k</sub><sup>n<sub>k</sub></sup> · p<sub>0</sub><sup>n − m</sup>, &nbsp; m = n<sub>1</sub> + … + n<sub>k</sub> ≤ n</div>
+<p>Now let the categories 1, …, k be <b>rare</b>: p<sub>i</sub> = λ<sub>i</sub>/n with λ<sub>i</sub> &gt; 0 fixed and Λ = Σλ<sub>i</sub> &lt; n, so that the expected count E[N<sub>i</sub>] = np<sub>i</sub> = λ<sub>i</sub> does not change while n grows. Example: n packets, of which a few trigger one of k kinds of alert; the number of packets grows, the expected number of alerts of each kind does not. (k = 1 is the binomial case, Binomial(n, λ/n) → Poisson(λ), the “law of rare events” already used in <a href="https://lurbik.github.io/statistics/HMWK9_ex1.html">HMWK 9</a> for the grid method.)</p>
+</div>
+</section>
+
+<section id="proof">
+<h2><small>02</small>The limit theorem and its proof</h2>
+<div class="panel">
+<p><b>Theorem.</b> If p<sub>i</sub> = λ<sub>i</sub>/n with λ<sub>1</sub>, …, λ<sub>k</sub> &gt; 0 fixed, then for every (n<sub>1</sub>, …, n<sub>k</sub>) ∈ ℕ<sup>k</sup></p>
+<div class="math boxed">lim<sub>n→∞</sub> P(N<sub>1</sub> = n<sub>1</sub>, …, N<sub>k</sub> = n<sub>k</sub>) = Π<sub>i=1</sub><sup>k</sup> e<sup>−λ<sub>i</sub></sup> λ<sub>i</sub><sup>n<sub>i</sub></sup> / n<sub>i</sub>!</div>
+<p>i.e. (N<sub>1</sub>, …, N<sub>k</sub>) converges in distribution to <b>independent</b> Poisson(λ<sub>1</sub>), …, Poisson(λ<sub>k</sub>) variables.</p>
+<p><b>Proof.</b> Fix (n<sub>1</sub>, …, n<sub>k</sub>) and m = Σn<sub>i</sub>; for n &gt; m, substituting p<sub>i</sub> = λ<sub>i</sub>/n and p<sub>0</sub> = 1 − Λ/n and regrouping,</p>
+<div class="math">P(…) = [n(n − 1)⋯(n − m + 1) / n<sup>m</sup>] · Π<sub>i</sub> (λ<sub>i</sub><sup>n<sub>i</sub></sup>/n<sub>i</sub>!) · (1 − Λ/n)<sup>n</sup> · (1 − Λ/n)<sup>−m</sup></div>
+<p>(the n<sup>m</sup> in the denominator collects the factors 1/n of the p<sub>i</sub><sup>n<sub>i</sub></sup>). As n → ∞ with m fixed:</p>
+<ul>
+<li>n(n − 1)⋯(n − m + 1)/n<sup>m</sup> = Π<sub>j&lt;m</sub>(1 − j/n) → 1 (a fixed number m of factors, each → 1);</li>
+<li>(1 − Λ/n)<sup>n</sup> → e<sup>−Λ</sup> (since n ln(1 − Λ/n) = −Λ + O(1/n));</li>
+<li>(1 − Λ/n)<sup>−m</sup> → 1.</li>
+</ul>
+<p>Hence P(…) → Π<sub>i</sub> λ<sub>i</sub><sup>n<sub>i</sub></sup>/n<sub>i</sub>! · e<sup>−Λ</sup> = Π<sub>i</sub> e<sup>−λ<sub>i</sub></sup>λ<sub>i</sub><sup>n<sub>i</sub></sup>/n<sub>i</sub>!, using e<sup>−Λ</sup> = Πe<sup>−λ<sub>i</sub></sup>. The limit <b>factorises</b> into Poisson probabilities, so the limit variables are independent. For integer-valued vectors, pointwise convergence of the probability mass functions to a probability mass function is convergence in distribution, and by Scheffé’s lemma even convergence in total variation. ∎</p>
+<p class="note">For finite n the counts are <em>not</em> independent: they compete for the same n trials, and Cov(N<sub>i</sub>, N<sub>j</sub>) = −np<sub>i</sub>p<sub>j</sub> = −λ<sub>i</sub>λ<sub>j</sub>/n, Var N<sub>i</sub> = λ<sub>i</sub>(1 − λ<sub>i</sub>/n). Both tend to the Poisson values (0 and λ<sub>i</sub>) at rate 1/n.</p>
+<details class="more"><summary>Second proof: probability generating functions</summary>
+<p>Each trial contributes the vector e<sub>i</sub> with probability p<sub>i</sub> (or 0), so by independence E[z<sub>1</sub><sup>N<sub>1</sub></sup>⋯z<sub>k</sub><sup>N<sub>k</sub></sup>] = (p<sub>0</sub> + Σp<sub>i</sub>z<sub>i</sub>)<sup>n</sup> = (1 + Σλ<sub>i</sub>(z<sub>i</sub> − 1)/n)<sup>n</sup> → exp(Σλ<sub>i</sub>(z<sub>i</sub> − 1)) = Π e<sup>λ<sub>i</sub>(z<sub>i</sub> − 1)</sup> for |z<sub>i</sub>| ≤ 1. The limit is the generating function of independent Poisson(λ<sub>i</sub>) variables, and pointwise convergence of generating functions of ℕ<sup>k</sup>-valued vectors implies convergence in distribution (continuity theorem).</p></details>
+</div>
+</section>
+
+<section id="rate">
+<h2><small>03</small>How fast: Le Cam’s bound</h2>
+<div class="panel">
+<p>The total-variation distance d<sub>TV</sub>(P, Q) = ½Σ|P(x) − Q(x)| = max<sub>A</sub>|P(A) − Q(A)| bounds the error of every probability computed with the Poisson law instead of the multinomial. With P = Λ/n:</p>
+<div class="math boxed">d<sub>TV</sub>( law(N<sub>1</sub>, …, N<sub>k</sub>), ⊗<sub>i</sub> Poisson(λ<sub>i</sub>) ) ≤ n·P(1 − e<sup>−P</sup>) ≤ Λ²/n</div>
+<p><b>Proof (coupling).</b> Write the counts as a sum of n independent trial vectors X<sub>j</sub> ∈ {0, e<sub>1</sub>, …, e<sub>k</sub>}, and let Y<sub>j</sub> be independent vectors with independent Poisson(p<sub>i</sub>) components; then ΣY<sub>j</sub> has independent Poisson(np<sub>i</sub>) = Poisson(λ<sub>i</sub>) components. For one trial, P(Y = 0) = e<sup>−P</sup>, P(Y = e<sub>i</sub>) = p<sub>i</sub>e<sup>−P</sup>, and</p>
+<div class="math">d<sub>TV</sub>(X<sub>j</sub>, Y<sub>j</sub>) = ½[(e<sup>−P</sup> − 1 + P) + Σp<sub>i</sub>(1 − e<sup>−P</sup>) + (1 − e<sup>−P</sup> − Pe<sup>−P</sup>)] = P(1 − e<sup>−P</sup>) ≤ P<sup>2</sup></div>
+<p>(using e<sup>−P</sup> ≥ 1 − P). The distance between the laws of two sums of independent terms is at most the sum of the distances of the terms (couple each pair maximally and use P(ΣX ≠ ΣY) ≤ ΣP(X<sub>j</sub> ≠ Y<sub>j</sub>)), so the total is ≤ n·P(1 − e<sup>−P</sup>) ≤ nP² = Λ²/n. ∎ The lab computes the exact distance and shows that it indeed decreases like 1/n.</p>
+</div>
+</section>
+
+<section id="lab">
+<h2><small>04</small>Lab</h2>
+<div class="panel"><h3>Why one count is enough</h3>
+<p>Let R = Σ Nᵢ. Then R has law Binomial(n, Λ/n), converging to Poisson(Λ). Under the independent Poisson model the total already has law Poisson(Λ). Given R = r, both models allocate r events according to Multinomial(r, λ₁/Λ, …, λₖ/Λ), as follows by dividing the joint mass by the mass of the total. Grouping the absolute differences by r therefore gives</p>
+<div class="math">d<sub>TV</sub> = Σ<sub>r</sub> max{Pr(Binomial = r) − Pr(Poisson = r), 0}.</div>
+<p>The binomial-to-Poisson mass ratio changes by a factor (n − r)/(n − Λ) from r to r + 1. Once it drops below one after the mode, no further positive terms occur. This finite sum needs no multidimensional truncation. Values are rounded numerically.</p></div>
+<div class="panel">
+<div class="controls noPrint">
+<label style="flex:1 1 220px">λ₁, …, λₖ (1–4 values, each in (0, 50], Λ ≤ 100)<input type="text" id="lams" value="2, 0.5, 4"></label>
+<label>n trials (integer &gt; Λ, ≤ 10⁹)<input type="number" id="n" value="20" step="1" style="width:120px"></label>
+<label>samples M (100–200000)<input type="number" id="M" value="20000" step="1" style="width:110px"></label>
+<label>seed (0 – 4294967295)<input type="number" id="seed" value="4" step="1" style="width:110px"></label>
+<button id="run">Compute and simulate</button>
+</div>
+<div class="controls noPrint" style="margin-top:8px"><span class="note">n:</span><button class="ghost" data-n="10">10</button><button class="ghost" data-n="20">20</button><button class="ghost" data-n="100">100</button><button class="ghost" data-n="1000">1 000</button><button class="ghost" data-n="100000">100 000</button><button class="ghost" data-n="10000000">10⁷</button></div>
+<p class="note" id="status" role="status" aria-live="polite"></p>
+<div id="out"></div>
+</div>
+</section>
+
+<section id="discussion">
+<h2><small>05</small>Discussion</h2>
+<div class="panel">
+<ul>
+<li><b>Why it matters.</b> Counting rare events among many independent opportunities (alerts among packets, failures among components, typos among characters) gives approximately Poisson counts in the rare-event regime: only the means λ<sub>i</sub> survive in the limit. This is the reason the Poisson process of HMWK 9 is the default model for arrivals.</li>
+<li><b>Independence appears in the limit.</b> In the multinomial, a trial that is an alert of type 1 cannot be an alert of type 2: the counts are negatively correlated. The correlation −√(λ<sub>i</sub>λ<sub>j</sub>)/n·(1 + O(1/n)) disappears only as n → ∞; the comparison P(N<sub>1</sub> = 0, N<sub>2</sub> = 0) = (1 − p<sub>1</sub> − p<sub>2</sub>)<sup>n</sup> versus (1 − p<sub>1</sub>)<sup>n</sup>(1 − p<sub>2</sub>)<sup>n</sup> in the lab shows the same thing.</li>
+<li><b>When not to use it.</b> A small upper bound certifies accuracy. A large bound is inconclusive. For example, Λ = 10 and n = 100 give Λ²/n = 1, yet the actual distance is about 0.02583. Compare the distance with the accuracy required for your event.</li>
+</ul>
+</div>
+</section>
+
+<section id="tests">
+<h2><small>06</small>Self-tests</h2>
+<div class="panel">
+<p>The tests check the multinomial probabilities against direct factorial formulas, the pointwise limit, the exact distance against Le Cam’s bound and its 1/n rate, the per-trial coupling distance, the generating functions, the sampler (moments and χ² against the exact law), input validation and the absence of NaN in the outputs. They test the code, not the interpretation.</p>
+<button id="runTests">Run self-tests</button>
+<div id="testOut" role="status" aria-live="polite"><p class="note">Not run yet.</p></div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">Ludovico Toto · Statistics · HMWK 10, Ex. 2 · <a href="HMWK10.html">HMWK 10 overview</a> · <a href="HMWK10_ex1.html">Ex. 1 — GBM and OU</a> · <a href="HMWK10_ex3.html">Ex. 3 — Markov and Chebyshev</a><br>
+Sources: W. Feller, <i>An Introduction to Probability Theory and Its Applications</i>, vol. 1, ch. VI; L. Le Cam, “An approximation theorem for the Poisson binomial distribution”, <i>Pacific J. Math.</i> 10 (1960); A. D. Barbour, L. Holst, S. Janson, <i>Poisson Approximation</i> (1992); <a href="https://en.wikipedia.org/wiki/Multinomial_distribution">Multinomial distribution</a>; <a href="https://en.wikipedia.org/wiki/Poisson_limit_theorem">Poisson limit theorem</a>. Plain HTML/CSS/JavaScript, no external libraries, no network requests. Prepared with AI assistance; all numbers are computed in the browser and the core functions are checked by the self-tests, which do not by themselves guarantee the correctness of every interpretation.</div></footer>
+
+<script>
+'use strict';
+// ---------- Shared helpers: formatting and small SVG charts (no libraries) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Up to `sig` significant digits; exponent notation for extreme magnitudes.
+const fmt = (x, sig = 6) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : !Number.isFinite(x) ? 'N/A' : x === 0 ? '0' : (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4) ? x.toExponential(Math.max(1, sig - 3)) : Number(x.toPrecision(sig)).toLocaleString('en-US', {maximumFractionDigits: 15});
+const fmtErr = x => !Number.isFinite(x) ? (Number.isNaN(x) ? 'N/A' : '∞') : x === 0 ? '0' : x.toExponential(1);
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  // A range below the resolution of the values (e.g. 2 ± 4e-16) would give a step that does not advance t:
+  // widen it to a relative 1e-6 around its centre. Ticks are computed by index, not by accumulating the step.
+  const scale = Math.max(Math.abs(lo), Math.abs(hi));
+  if (hi - lo < scale * 1e-9) { const c = (lo + hi) / 2, h = Math.max(scale * 1e-6, 1e-300); lo = c - h; hi = c + h; }
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = [], first = Math.ceil(lo / step);
+  for (let i = 0; i <= 4 * count + 2; i++) { const t = (first + i) * step; if (t > hi + step * 1e-9) break; out.push(Math.abs(t) < step * 1e-9 ? 0 : t); }
+  return out;
+}
+
+// Keeps sign and mantissa: 2e-5 stays 2e-5, −5e-5 stays −5e-5.
+const tickLabel = v => v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(Math.abs(v / 10 ** Math.floor(Math.log10(Math.abs(v))) - Math.round(v / 10 ** Math.floor(Math.log10(Math.abs(v))))) < 1e-9 ? 0 : 1).replace('e+', 'e') : fmt(v, 3);
+// Runs the self-tests one at a time, yielding to the browser between tests (progress is shown and the page stays
+// responsive); the button is disabled until the run ends, whatever happens.
+async function runChecks(target, list, button) {
+  if (button) button.disabled = true;
+  const out = [];
+  try {
+    for (let i = 0; i < list.length; i++) {
+      $(target).innerHTML = '<p class="note">Running test ' + (i + 1) + ' of ' + list.length + '…</p>';
+      await new Promise(r => setTimeout(r, 0));
+      const [name, fn] = list[i]; let ok = false, msg = '';
+      try { ok = !!(await fn()); } catch (e) { msg = ' (exception: ' + e.message + ')'; }
+      out.push([ok, name + msg]);
+    }
+  } finally { if (button) button.disabled = false; }
+  const pass = out.filter(r => r[0]).length;
+  $(target).innerHTML = '<pre>' + out.map(r => (r[0] ? 'PASS — ' : 'FAIL — ') + esc(r[1])).join('\n') + '\n\n' + pass + ' passed, ' + (out.length - pass) + ' failed.</pre>';
+}
+
+
+// ---------- Random numbers (seeded, reproducible) ----------
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Largest / smallest value of an array by a plain scan (no spread: safe for very large arrays).
+const maxOf = a => { let m = -Infinity; for (const v of a) if (v > m) m = v; return m; };
+const minOf = a => { let m = Infinity; for (const v of a) if (v < m) m = v; return m; };
+
+// Reads a numeric input strictly: empty, non-finite, non-integer (when an integer is required) or out-of-range values are
+// rejected with a message instead of being rounded or clamped silently.
+function readNumber(id, name, {integer = false, min = -Infinity, max = Infinity, minExclusive = false} = {}) {
+  const raw = $(id).value.trim();
+  if (raw === '') return {err: name + ' is empty.'};
+  const v = Number(raw);
+  if (!Number.isFinite(v)) return {err: name + ' must be a finite number.'};
+  if (integer && !Number.isInteger(v)) return {err: name + ' must be an integer (got ' + raw + ').'};
+  if (minExclusive ? !(v > min) : v < min) return {err: name + ' must be ' + (minExclusive ? '> ' : '≥ ') + min + '.'};
+  if (v > max) return {err: name + ' must be ≤ ' + max + '.'};
+  return {v};
+}
+const SEED_MAX = 4294967295; // seeds are 32-bit unsigned integers: 0 … 2³² − 1
+
+
+// ---------- Special functions (log-gamma, incomplete gamma and beta) ----------
+function logGamma(x) { // Lanczos approximation, g = 7 (relative error ~1e-15 for x > 0)
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5; for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+
+
+// ---------- Poisson, binomial and incomplete-gamma probabilities without overflow or cancellation ----------
+// C. Loader (2000), "Fast and accurate computation of binomial probabilities": probabilities are written as
+// exp(−stirlerr − bd0)/√(2πk), where every term is O(1) or computed without cancellation. Starting a recurrence
+// from e^(−μ) instead underflows for μ > 745 (e^(−1000) = 0 in double precision).
+const LN_2PI = 1.8378770664093453;
+// stirlerr(n) = ln Γ(n + 1) − (n + ½) ln n + n − ½ ln(2π), the error of Stirling's formula (n > 0, real).
+function stirlerr(n) {
+  if (n <= 15) return logGamma(n + 1) - (n + 0.5) * Math.log(n) + n - LN_2PI / 2;
+  const S0 = 1 / 12, S1 = 1 / 360, S2 = 1 / 1260, S3 = 1 / 1680, S4 = 1 / 1188, nn = n * n;
+  if (n > 500) return (S0 - S1 / nn) / n;
+  if (n > 80) return (S0 - (S1 - S2 / nn) / nn) / n;
+  if (n > 35) return (S0 - (S1 - (S2 - S3 / nn) / nn) / nn) / n;
+  return (S0 - (S1 - (S2 - (S3 - S4 / nn) / nn) / nn) / nn) / n;
+}
+// bd0(x, m) = x ln(x/m) + m − x ≥ 0, by a series when x ≈ m (where the direct formula cancels).
+function bd0(x, m) {
+  if (Math.abs(x - m) < 0.1 * (x + m)) {
+    const v = (x - m) / (x + m); let s = (x - m) * v, ej = 2 * x * v;
+    for (let j = 1; j < 1000; j++) { ej *= v * v; const s1 = s + ej / (2 * j + 1); if (s1 === s) return s1; s = s1; }
+    return s;
+  }
+  return x * Math.log(x / m) + m - x;
+}
+// ln P(N = k), N ~ Poisson(mu); k ≥ 0 may be real (used by the incomplete gamma below).
+function logDpois(k, mu) {
+  if (mu === 0) return k === 0 ? 0 : -Infinity;
+  if (k === 0) return -mu;
+  return -stirlerr(k) - bd0(k, mu) - 0.5 * (LN_2PI + Math.log(k));
+}
+const poissonPmf = (k, mu) => k < 0 || !Number.isInteger(k) ? 0 : Math.exp(logDpois(k, mu));
+// ln P(X = k), X ~ Binomial(n, p), 0 < p < 1.
+function logDbinom(k, n, p) {
+  if (k < 0 || k > n) return -Infinity;
+  if (k === 0) return n * Math.log1p(-p);
+  if (k === n) return n * Math.log(p);
+  const lc = stirlerr(n) - stirlerr(k) - stirlerr(n - k) - bd0(k, n * p) - bd0(n - k, n * (1 - p));
+  return lc - 0.5 * (LN_2PI + Math.log(k) + Math.log1p(-k / n));
+}
+const binomPmf = (k, n, p) => Math.exp(logDbinom(k, n, p));
+// Regularised incomplete gamma P(a, x) and Q(a, x) = 1 − P. The prefactor x^a e^(−x)/Γ(a) = a·P(Poisson(x) = a) comes
+// from logDpois (no underflow); the series gives P directly for x < a + 1, the continued fraction (Lentz) gives Q
+// directly otherwise. In each regime the tail computed directly is the smaller one, so neither tail loses digits.
+function gammaPQ(a, x) {
+  if (!(x > 0)) return {P: 0, Q: 1, ok: true};
+  const front = Math.log(a) + logDpois(a, x);
+  if (x < a + 1) {
+    let ap = a, sum = 1 / a, del = sum, it = 0;
+    for (; it < 200000; it++) { ap += 1; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-17) break; }
+    const P = Math.min(1, sum * Math.exp(front)); return {P, Q: 1 - P, ok: it < 200000};
+  }
+  const tiny = 1e-300; let b = x + 1 - a, c = 1 / tiny, d = 1 / b, h = d, it = 1;
+  for (; it < 200000; it++) { const an = -it * (it - a); b += 2; d = an * d + b; if (Math.abs(d) < tiny) d = tiny; c = b + an / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; }
+  const Q = Math.min(1, Math.exp(front) * h); return {P: 1 - Q, Q, ok: it < 200000};
+}
+
+
+// ---------- χ² and Kolmogorov–Smirnov ----------
+const chi2Sf = (x, df) => gammaPQ(df / 2, x / 2).Q; // P(χ²_df > x)
+// χ² classes fixed in advance from the reference pmf and the number of replications M only (never from the sample):
+// consecutive values are merged until each class expects ≥ 5 observations; the last class is the whole upper tail,
+// and its expectation is M minus the others, so the expected counts add up to M exactly.
+function chi2Classes(pmf, M, lo, hi) {
+  const cells = []; let cum = 0, cur = null;
+  for (let k = lo; k <= hi; k++) {
+    const e = M * pmf(k); cum += e; cur = cur ? {lo: cur.lo, hi: k, e: cur.e + e} : {lo: k, hi: k, e};
+    const rest = M - cum;
+    if (k === hi || rest < 5) { cur.hi = hi; cur.e += Math.max(0, rest); cells.push(cur); cur = null; break; }
+    if (cur.e >= 5) { cells.push(cur); cur = null; }
+  }
+  if (cells.length > 1 && cells[cells.length - 1].e < 5) { const last = cells.pop(); const prev = cells[cells.length - 1]; prev.hi = last.hi; prev.e += last.e; }
+  return cells; // Σ e = M up to rounding (checked in the page and in the self-tests, not forced)
+}
+function chi2Observed(cells, values) {
+  const ob = new Array(cells.length).fill(0);
+  for (const v of values) { let a = 0, b = cells.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (cells[m].lo <= v) a = m; else b = m - 1; } ob[a]++; }
+  return ob;
+}
+
+
+// ---------- Small layered SVG chart: bars, lines, steps (no libraries) ----------
+// layers: {type:'bars', x0, width, heights, color} | {type:'line'|'step', points:[[x,y]…], color, dash, width} | {type:'vline', x, color}
+// Everything is drawn in data coordinates and cut by an SVG clipPath at the plot area: values outside the axes are hidden,
+// not squashed onto the border.
+let plotId = 0;
+function plotSVG({layers, xmin, xmax, ymin = 0, ymax, xLabel = '', yLabel = '', title = 'Chart', height = 300, legend = []}) {
+  const W = 830, H = height, L = 88, R = 40, T = 20, B = 40, id = 'clip' + (++plotId);
+  if (!(xmax > xmin)) xmax = xmin + 1; if (!(ymax > ymin)) ymax = ymin + 1;
+  const X = v => L + (v - xmin) / (xmax - xmin) * (W - L - R), Y = v => T + (ymax - v) / (ymax - ymin) * (H - T - B);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><title>' + esc(title) + '</title><defs><clipPath id="' + id + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
+  for (const t of niceTicks(ymin, ymax, 5)) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 7) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of niceTicks(xmin, xmax, 6)) s += '<text x="' + X(t) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  s += '<g clip-path="url(#' + id + ')">';
+  for (const ly of layers) {
+    if (ly.type === 'bars') ly.heights.forEach((h, i) => { if (h > 0) { const x0 = ly.x0 + i * ly.width; s += '<rect x="' + X(x0).toFixed(1) + '" y="' + Y(h).toFixed(1) + '" width="' + Math.max(0.5, X(x0 + ly.width) - X(x0) - 1).toFixed(1) + '" height="' + (Y(ymin) - Y(h)).toFixed(1) + '" fill="' + ly.color + '"/>'; } });
+    else if (ly.type === 'vline') s += '<line x1="' + X(ly.x) + '" x2="' + X(ly.x) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + ly.color + '" stroke-dasharray="3 3"/>';
+    else {
+      let pts = (ly.points || []).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+      if (pts.length < 2) continue;
+      if (ly.type === 'step') { const q = []; pts.forEach((p, i) => { if (i) q.push([p[0], pts[i - 1][1]]); q.push(p); }); pts = q; }
+      s += '<polyline fill="none" stroke="' + ly.color + '" stroke-width="' + (ly.width || 2) + '" ' + (ly.dash ? 'stroke-dasharray="6 4"' : '') + ' stroke-linejoin="round" points="' + pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '"/>';
+    }
+  }
+  s += '</g><line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + L + '" y="13" font-size="11" fill="#526575">' + esc(yLabel) + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">' + esc(xLabel) + '</text></svg>';
+  const lg = legend.length ? '<div class="legend">' + legend.map(l => '<span class="' + (l.dash ? 'dash' : '') + '" style="--c:' + l.color + '">' + l.name + '</span>').join('') + '</div>' : '';
+  return lg + '<div class="chart">' + s + '</div>';
+}
+
+
+
+
+// ---------- Exact laws ----------
+const LMAX = 50, LTOT = 100, GRID_MAX = 2e6;
+// Upper end of the box of counts considered for category i: beyond it both laws have negligible mass (the neglected
+// mass is computed and reported, never assumed to be zero).
+const upper = l => Math.ceil(l + 12 * Math.sqrt(l) + 15);
+// ln P(N₁ = c₁, …, N_k = c_k) under Multinomial(n; λ/n); ln n(n−1)⋯(n−m+1) is summed directly (m is small), so n up to 1e9
+// gives no cancellation; −Infinity outside the support (m > n).
+function multinomialLog(n, lams) {
+  const k = lams.length, P = lams.reduce((a, b) => a + b, 0) / n, U = lams.map(upper), mMax = U.reduce((a, b) => a + b, 0);
+  const fall = new Float64Array(mMax + 1); for (let m = 1; m <= mMax; m++) fall[m] = fall[m - 1] + (m - 1 < n ? Math.log(n - m + 1) : -Infinity);
+  const lf = lams.map((l, i) => Float64Array.from({length: U[i] + 1}, (_, c) => -logGamma(c + 1) + (c ? c * Math.log(l / n) : 0)));
+  const l0 = Math.log1p(-P);
+  return cs => { let m = 0, s = 0; for (let i = 0; i < k; i++) { m += cs[i]; s += lf[i][cs[i]]; } return m > n ? -Infinity : fall[m] + s + (n - m) * l0; };
+}
+// Positive differences only. Compute log(Bin/Pois) by recurrence.
+function exactTV(n,lams){
+  const L=lams.reduce((a,b)=>a+b,0), p=L/n, h=Math.log1p(-p);
+  let logRatio=L+n*h;
+  if(p<0.1){
+    logRatio=0;
+    for(let j=2,term=L*p;j<=24;j++,term*=p) logRatio-=term/j;
+  }
+  let tv=0, r=0;
+  for(;r<=n;r++){
+    if(logRatio>0) tv+=binomPmf(r,n,p)*(-Math.expm1(-logRatio));
+    else if(r>L) break;
+    logRatio+=Math.log1p(-r/n)-h;
+  }
+  return {ok:true,tv,size:Math.min(r+1,n+1),slack:0};
+}
+const lecam = (n, L) => { const P = L / n; return {fine: n * P * -Math.expm1(-P), coarse: L * L / n}; };
+
+// ---------- Sampling ----------
+// Invert the smaller tail to avoid underflow near p = 1.
+function binomSample(N, p, u) {
+  if (N <= 0 || p <= 0) return 0; if (p >= 1) return N; if(p>0.5) return N-binomSample(N,1-p,u);
+  let k = 0, pk = Math.exp(N * Math.log1p(-p)), F = pk; const U = u(), r = p / (1 - p);
+  while (U > F && k < N) { pk *= (N - k) / (k + 1) * r; k++; F += pk; if (pk === 0 && F < U) break; }
+  return k;
+}
+// Multinomial by successive conditional binomials: N_i | N₁…N_(i−1) ~ Binomial(n − ΣN_j, p_i/(1 − Σp_j)).
+function sampleMultinomial(n, lams, M, seed) {
+  const u = rng(seed), k = lams.length, p = lams.map(l => l / n), out = Array.from({length: k}, () => new Int32Array(M));
+  for (let s = 0; s < M; s++) { let left = n, used = 0; for (let i = 0; i < k; i++) { const c = binomSample(left, p[i] / (1 - used), u); out[i][s] = c; left -= c; used += p[i]; } }
+  return out;
+}
+
+// ---------- Input ----------
+function parseLams(s) {
+  const t = s.trim(); if (!t) return {err: 'The list of λ is empty.'};
+  const parts = t.split(/\s*[,;]\s*|\s+/);
+  if (parts.some(w => w === '')) return {err: 'The list of λ has an empty entry.'};
+  if (parts.length > 4) return {err: 'The lab displays up to four categories.'};
+  const v = parts.map(w => /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(w) ? Number(w) : NaN);
+  const bad = v.findIndex(x => !(x > 0 && x <= LMAX)); if (bad >= 0) return {err: 'λ' + (bad + 1) + ' (“' + esc(parts[bad]) + '”) must be a number in (0, ' + LMAX + '].'};
+  const L = v.reduce((a, b) => a + b, 0); if (L > LTOT) return {err: 'Λ = Σλ = ' + fmt(L) + ' must be ≤ ' + LTOT + '.'};
+  return {v, L};
+}
+function readParams() {
+  const l = parseLams($('lams').value); if (l.err) return {err: l.err};
+  const n = readNumber('n', 'n', {integer: true, min: 1, max: 1e9}), M = readNumber('M', 'M', {integer: true, min: 100, max: 200000}), seed = readNumber('seed', 'seed', {integer: true, min: 0, max: SEED_MAX});
+  const err = n.err || M.err || seed.err; if (err) return {err};
+  if (!(n.v > l.L)) return {err: 'n must be larger than Λ = ' + fmt(l.L) + ' (otherwise p₀ = 1 − Λ/n would not be positive).'};
+  return {lams: l.v, L: l.L, n: n.v, M: M.v, seed: seed.v};
+}
+
+// ---------- Rendering ----------
+const C = {teal: '#147d71', purple: '#7353a8', amber: '#ae7016', red: '#b13d4a', bar: '#9cc9c0', ink: '#1b3041'};
+const pcls = p => p < 0.01 ? 'bad' : p < 0.05 ? 'mid' : 'ok';
+const reading = p => !Number.isFinite(p) ? '—' : p < 0.01 ? 'strong evidence against this law (p < 0.01)' : p < 0.05 ? 'evidence against this law at 5%' : 'no evidence against this law at 5%';
+function chi2(values, pmf, M, hi) { const c = chi2Classes(pmf, M, 0, hi), ob = chi2Observed(c, values); let x = 0; c.forEach((q, i) => { x += (ob[i] - q.e) ** 2 / q.e; }); const df = c.length - 1; return {x, df, p: df > 0 ? chi2Sf(x, df) : NaN, cells: c.length}; }
+function stats(a) { const n = a.length; let m = 0; for (const v of a) m += v; m /= n; let s = 0; for (const v of a) s += (v - m) ** 2; return {mean: m, var: s / (n - 1)}; }
+function cov(a, b) { const n = a.length; let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n; let s = 0; for (let i = 0; i < n; i++) s += (a[i] - ma) * (b[i] - mb); return s / (n - 1); }
+function render(P, sample) {
+  const {n, lams, L, M} = P, k = lams.length, tv = exactTV(n, lams), lc = lecam(n, L);
+  let o = '<div class="kpis"><div class="panel"><span class="note">exact d<sub>TV</sub>(multinomial counts, independent Poissons) at n = ' + fmt(n) + '</span><div class="kpi">' + (tv.ok ? fmt(tv.tv, 4) : 'N/A') + '</div><span class="note">' + (tv.ok ? 'sum over ' + fmt(tv.size) + ' total counts (positive differences only)' : 'not computed: ' + tv.reason) + '</span></div>'
+    + '<div class="panel"><span class="note">Le Cam bound n·P(1 − e<sup>−P</sup>), P = Λ/n</span><div class="kpi">' + fmt(lc.fine, 4) + '</div><span class="note">' + (lc.fine >= 1 ? 'a distance is always ≤ 1, so here the bound gives no information; ' : '') + '≤ Λ²/n = ' + fmt(lc.coarse, 4) + '</span></div>'
+    + '<div class="panel"><span class="note">exact distance × n</span><div class="kpi">' + (tv.ok ? fmt(tv.tv * n, 4) : 'N/A') + '</div><span class="note">tends to a constant if the error is of order 1/n</span></div></div>';
+  // distance vs n (log–log)
+  const ns = []; for (let e = Math.log10(Math.floor(L) + 1); e <= 7.0001; e += 0.25) { const v = Math.max(Math.floor(L) + 1, Math.round(10 ** e)); if (!ns.includes(v)) ns.push(v); }
+  ns.push(1e7,n,1e9); ns.sort((a,b)=>a-b);
+  const nsC=[...new Set(ns)], every=1;
+  const pts = nsC.map(m => { const t = exactTV(m, lams); return t.ok && t.tv > 0 ? [Math.log10(m), Math.log10(t.tv)] : null; }).filter(Boolean);
+  const bnd = ns.map(m => [Math.log10(m), Math.log10(Math.min(1, lecam(m, L).fine))]), crs = ns.map(m => [Math.log10(m), Math.log10(Math.min(1, L * L / m))]);
+  if (pts.length) o += plotSVG({layers: [{type: 'line', points: bnd, color: C.red, dash: true}, {type: 'line', points: crs, color: C.amber, dash: true}, {type: 'line', points: pts, color: C.teal, width: 2.5}, {type: 'vline', x: Math.log10(n), color: C.ink}], xmin: bnd[0][0], xmax: 9, ymin: Math.min(minOf(pts.map(p => p[1])), minOf(bnd.map(p => p[1]))) - 0.3, ymax: 0.2, xLabel: 'log₁₀ n', yLabel: 'log₁₀ distance', title: 'Exact distance and Le Cam bound against n', legend: [{name: 'exact d<sub>TV</sub>', color: C.teal}, {name: 'n·P(1 − e^(−P))', color: C.red, dash: true}, {name: 'Λ²/n (capped at 1)', color: C.amber, dash: true}, {name: 'current n', color: C.ink, dash: true}]})
+    + '<p class="note">On log–log axes a rate 1/n is a line of slope −1: the exact distance runs parallel to the bound, below it.' + (every > 1 ? ' (Large box: the exact distance is computed at one n in every ' + every + '.)' : '') + '</p>';
+  else o += '<p class="note">The distance curve is not drawn: ' + (tv.ok ? 'no distance could be computed' : tv.reason) + '.</p>';
+  // per-category marginal and χ² against the exact binomial marginal and the Poisson limit
+  const lp = lams.map(l => l / n);
+  o += '<div class="table"><table class="wraptext"><thead><tr><th>Category</th><th>mean: simulated / exact = λ</th><th>variance: simulated / exact λ(1 − λ/n) / Poisson λ</th><th>χ² vs exact Binomial(n, λ/n)</th><th>χ² vs Poisson(λ) (the limit)</th></tr></thead><tbody>';
+  lams.forEach((l, i) => { const s = stats(sample[i]), cb = chi2(sample[i], c => binomPmf(c, n, lp[i]), M, n), cp = chi2(sample[i], c => poissonPmf(c, l), M, Infinity);
+    const cell = c => c.df > 0 ? '<td class="' + pcls(c.p) + '">χ² = ' + fmt(c.x, 4) + ', df = ' + c.df + ', p = ' + fmt(c.p, 3) + ': ' + reading(c.p) + '</td>' : '<td>not applicable: one class only</td>';
+    o += '<tr><td>' + (i + 1) + ' (λ = ' + fmt(l) + ')</td><td>' + fmt(s.mean, 5) + ' / ' + fmt(l, 5) + '</td><td>' + fmt(s.var, 5) + ' / ' + fmt(l * (1 - lp[i]), 5) + ' / ' + fmt(l, 5) + '</td>' + cell(cb) + cell(cp) + '</tr>'; });
+  o += '</tbody></table></div><p class="note">The χ² classes are fixed from each reference law and M before looking at the sample (every class expects ≥ 5). The sampler draws the exact multinomial, so the first test usually fails to reject. The second may detect discrepancies at small n. Failure to reject does not establish equality or joint independence. Even when a law is right, about 1 test in 20 gives p &lt; 0.05 by chance.</p>';
+  // marginal chart of category 1
+  const U1 = upper(lams[0]), f1 = new Array(U1 + 1).fill(0); for (const v of sample[0]) if (v <= U1) f1[v]++;
+  o += plotSVG({layers: [{type: 'bars', x0: -0.5, width: 1, heights: f1.map(c => c / M), color: C.bar}, {type: 'line', points: f1.map((_, c) => [c, binomPmf(c, n, lp[0])]), color: C.teal}, {type: 'line', points: f1.map((_, c) => [c, poissonPmf(c, lams[0])]), color: C.red, dash: true}], xmin: -0.5, xmax: Math.min(U1, Math.ceil(lams[0] + 5 * Math.sqrt(lams[0]) + 4)) + 0.5, ymax: Math.max(maxOf(f1) / M, binomPmf(Math.floor(lams[0]), n, lp[0]), poissonPmf(Math.floor(lams[0]), lams[0])) * 1.12, xLabel: 'count of category 1', yLabel: 'probability', title: 'Category 1: simulated, exact and limit', legend: [{name: 'simulated frequency', color: C.bar}, {name: 'exact Binomial(n, λ₁/n)', color: C.teal}, {name: 'Poisson(λ₁)', color: C.red, dash: true}]});
+  // dependence between categories
+  if (k >= 2) {
+    o += '<div class="table"><table class="wraptext"><thead><tr><th>Pair</th><th>Cov simulated</th><th>Cov exact −λ<sub>i</sub>λ<sub>j</sub>/n</th><th>Poisson limit</th><th>P(N<sub>i</sub> = 0, N<sub>j</sub> = 0) exact (1 − p<sub>i</sub> − p<sub>j</sub>)<sup>n</sup></th><th>P(N<sub>i</sub> = 0)·P(N<sub>j</sub> = 0) exact</th><th>e<sup>−λ<sub>i</sub>−λ<sub>j</sub></sup></th></tr></thead><tbody>';
+    for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) { const both = Math.exp(n * Math.log1p(-lp[i] - lp[j])), prod = Math.exp(n * (Math.log1p(-lp[i]) + Math.log1p(-lp[j])));
+      o += '<tr><td>' + (i + 1) + ', ' + (j + 1) + '</td><td>' + fmt(cov(sample[i], sample[j]), 4) + '</td><td>' + fmt(-lams[i] * lams[j] / n, 4) + '</td><td>0</td><td>' + fmt(both, 6) + '</td><td>' + fmt(prod, 6) + '</td><td>' + fmt(Math.exp(-lams[i] - lams[j]), 6) + '</td></tr>'; }
+    o += '</tbody></table></div><p class="note">For finite n the joint probability differs from the product of the marginals (the counts are dependent); both converge to e<sup>−λ<sub>i</sub>−λ<sub>j</sub></sup>. The simulated covariance has Monte Carlo error of order √(λ<sub>i</sub>λ<sub>j</sub>/M) ≈ ' + fmt(Math.sqrt(lams[0] * lams[1] / M), 2) + ', so for large n the exact −λ<sub>i</sub>λ<sub>j</sub>/n is below what M samples can resolve.</p>';
+  }
+  return o;
+}
+let busy = false;
+async function run() {
+  const P = readParams();
+  if (P.err) { $('out').innerHTML = ''; $('status').textContent = 'Not computed: ' + P.err; return; }
+  busy = true; $('run').disabled = true; $('status').textContent = 'Computing…';
+  await new Promise(r => setTimeout(r, 0));
+  try { const t0 = performance.now(), sample = sampleMultinomial(P.n, P.lams, P.M, P.seed); $('out').innerHTML = render(P, sample); $('status').textContent = 'Done: λ = (' + P.lams.join(', ') + '), Λ = ' + fmt(P.L) + ', n = ' + fmt(P.n) + ', M = ' + P.M + ' samples, seed ' + P.seed + ', ' + fmt(performance.now() - t0, 3) + ' ms.'; }
+  catch (e) { $('status').textContent = 'Failed: ' + e.message; }
+  finally { busy = false; $('run').disabled = false; }
+}
+
+// ---------- Self-tests ----------
+function tests() {
+  const close = (a, b, t) => Math.abs(a - b) <= t * Math.max(1, Math.abs(b)), fact = k => { let f = 1; for (let i = 2; i <= k; i++) f *= i; return f; };
+  runChecks('testOut', [
+    ['multinomial probabilities equal the factorial formula (n = 9, λ = (2, 1)) and sum to 1 over the support', () => { const n = 9, lm = multinomialLog(n, [2, 1]); let s = 0, ok = true; for (let a = 0; a <= n; a++) for (let b = 0; a + b <= n; b++) { const p = Math.exp(lm([a, b])), d = fact(n) / (fact(a) * fact(b) * fact(n - a - b)) * (2 / 9) ** a * (1 / 9) ** b * (6 / 9) ** (n - a - b); if (!close(p, d, 1e-12)) ok = false; s += p; } return ok && close(s, 1, 1e-12) && lm([5, 5]) === -Infinity; }],
+    ['pointwise limit: P(N₁ = 3, N₂ = 1) → e^(−λ₁−λ₂)λ₁³λ₂/(3!·1!), with error × n converging (order 1/n)', () => { const l = [2, 0.5], lim = poissonPmf(3, 2) * poissonPmf(1, 0.5), err = n => Math.abs(Math.exp(multinomialLog(n, l)([3, 1])) - lim); return err(1e3) < err(1e2) && err(1e5) < 1e-5 && Math.abs(err(1e5) * 1e5 / (err(1e6) * 1e6) - 1) < 0.01; }],
+    ['k = 1: the positive-part sum equals ½Σ|Binomial(n, λ/n) − Poisson(λ)| computed with Loader’s binomial pmf (n = 10, 100, 5000)', () => [10, 100, 5000].every(n => { let d = 0; for (let c = 0; c <= upper(3); c++) d += Math.abs(binomPmf(c, n, 3 / n) - poissonPmf(c, 3)); return Math.abs(exactTV(n, [3]).tv - d / 2) < 1e-12; })],
+    ['Le Cam: exact distance ≤ n·P(1 − e^(−P)) ≤ Λ²/n for many n and λ sets (k = 1, 2, 3)', () => [[3], [2, 0.5], [2, 0.5, 4], [10, 10]].every(l => { const L = l.reduce((a, b) => a + b, 0); return [Math.floor(L) + 1, 50, 300, 1e4, 1e6].every(n => { const t = exactTV(n, l), b = lecam(n, L); return t.ok && t.tv <= b.fine + t.slack + 1e-12 && b.fine <= b.coarse; }); })],
+    ['rate 1/n: doubling n halves the exact distance for large n (ratio within 1%)', () => { const l = [2, 0.5, 4], a = exactTV(1e5, l).tv, b = exactTV(2e5, l).tv; return Math.abs(a / b - 2) < 0.02; }],
+    ['one-trial coupling distance is exactly P(1 − e^(−P)) (k = 2, enumeration over Poisson vectors)', () => { const p = [0.03, 0.05], P = 0.08; let s = Math.abs(1 - P - Math.exp(-P)), q = 0; for (let a = 0; a < 30; a++) for (let b = 0; b < 30; b++) { const y = poissonPmf(a, p[0]) * poissonPmf(b, p[1]); q += y; const x = a === 0 && b === 0 ? 0 : a === 1 && b === 0 ? p[0] : a === 0 && b === 1 ? p[1] : 0; if (!(a === 0 && b === 0)) s += Math.abs(x - y); } return close(s / 2, P * -Math.expm1(-P), 1e-12) && close(q, 1, 1e-14); }],
+    ['generating functions: (1 + Σλ_i(z_i − 1)/n)ⁿ → Π e^(λ_i(z_i − 1)) and E z^N computed from the pmf agrees', () => { const l = [2, 0.5], z = [0.3, -0.7], lim = Math.exp(l[0] * (z[0] - 1) + l[1] * (z[1] - 1)), g = n => (1 + (l[0] * (z[0] - 1) + l[1] * (z[1] - 1)) / n) ** n, lm = multinomialLog(40, l); let e = 0; for (let a = 0; a <= upper(2); a++) for (let b = 0; b <= upper(0.5) && a + b <= 40; b++) e += Math.exp(lm([a, b])) * z[0] ** a * z[1] ** b; /* the box holds all but < 1e-30 of the mass */ return close(e, g(40), 1e-12) && Math.abs(g(1e7) - lim) < 1e-6; }],
+    ['covariance and variance: −λ_iλ_j/n and λ_i(1 − λ_i/n) from the exact pmf (n = 12, λ = (2, 3))', () => { const n = 12, lm = multinomialLog(n, [2, 3]); let ea = 0, eb = 0, eab = 0, ea2 = 0; for (let a = 0; a <= n; a++) for (let b = 0; a + b <= n; b++) { const p = Math.exp(lm([a, b])); ea += a * p; eb += b * p; eab += a * b * p; ea2 += a * a * p; } return close(eab - ea * eb, -6 / n, 1e-10) && close(ea2 - ea * ea, 2 * (1 - 2 / n), 1e-10); }],
+    ['sampler: χ² accepts the exact binomial marginal at n = 10 and n = 10⁷; Poisson rejected at n = 10 (Λ = 6.5, M = 50000)', () => { const l = [2, 0.5, 4], a = sampleMultinomial(10, l, 50000, 3), b = sampleMultinomial(1e7, l, 50000, 4); return chi2(a[2], c => binomPmf(c, 10, 0.4), 50000, 10).p > 0.01 && chi2(a[2], c => poissonPmf(c, 4), 50000, Infinity).p < 1e-6 && chi2(b[0], c => binomPmf(c, 1e7, 2e-7), 50000, 1e7).p > 0.01; }],
+    ['sampler: simulated covariance at n = 10 matches −λ_iλ_j/n (within 4 s.e.)', () => { const M = 100000, s = sampleMultinomial(10, [2, 4], M, 9), c = cov(s[0], s[1]); return Math.abs(c - (-0.8)) < 4 * Math.sqrt(2 * 4 * (1 + 0.8 * 0.8 / 8) / M); }],
+    ['binomial sampler edge cases: p = 0 → 0, p = 1 → N, N = 0 → 0, Np = 100 without underflow', () => { const u = rng(1); let s = 0; for (let i = 0; i < 2000; i++) s += binomSample(1e6, 1e-4, u); return binomSample(5, 0, u) === 0 && binomSample(5, 1, u) === 5 && binomSample(0, 0.3, u) === 0 && Math.abs(s / 2000 - 100) < 1.5; }],
+    ['Four categories give the same distance as their total',()=>Math.abs(exactTV(1000,[25,25,25,25]).tv-exactTV(1000,[100]).tv)<1e-14],
+    ['Near-certain events are sampled without underflow',()=>binomSample(50,49.999999/50,()=>0.5)===50],
+    ['Joint enumeration agrees with the reduced sum',()=>{let d=0;const lm=multinomialLog(12,[2,3]);for(let a=0;a<=12;a++)for(let b=0;b<=12-a;b++)d+=Math.max(0,Math.exp(lm([a,b]))-poissonPmf(a,2)*poissonPmf(b,3));return Math.abs(d-exactTV(12,[2,3]).tv)<1e-12}],
+    ['input: empty entries, more than 4 values, λ ≤ 0, λ > 50, Λ > 100, n ≤ Λ, non-integer n are rejected; controls restored', () => { const ids = ['lams', 'n', 'M', 'seed'], saved = ids.map(i => $(i).value); let ok = true; try { ['2,0.5,4','20','500','1'].forEach((v,j)=>$(ids[j]).value=v); if(readParams().err)return false; for (const [id, v] of [['lams', '2,,3'], ['lams', '1,2,3,4,5'], ['lams', '0, 1'], ['lams', '51'], ['lams', '50, 50, 1'], ['lams', ''], ['n', '6'], ['n', '20.5'], ['M', '99'], ['seed', '-2']]) { const old = $(id).value; $(id).value = v; if (!readParams().err) ok = false; $(id).value = old; } } finally { ids.forEach((i, k) => { $(i).value = saved[k]; }); } return ok; }],
+    ['no NaN or undefined in the output for k = 1, n = Λ + 1 and for four categories', () => [[{lams: [3], L: 3, n: 4, M: 500, seed: 1}], [{lams: [50, 30, 10, 10], L: 100, n: 1000, M: 500, seed: 2}], [{lams: [2, 0.5, 4], L: 6.5, n: 20, M: 500, seed: 3}]].every(([P]) => !/NaN|undefined/.test(render(P, sampleMultinomial(P.n, P.lams, P.M, P.seed))))]
+  ], $('runTests'));
+}
+
+document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { $('n').value = b.dataset.n; run(); }));
+document.querySelectorAll('.controls input').forEach(el => el.addEventListener('input', () => { if (!busy) $('status').textContent = 'Parameters changed: press “Compute and simulate” to update the results below.'; }));
+$('run').addEventListener('click', run);
+$('runTests').addEventListener('click', tests);
+run();
+</script>
+</body>
+</html>

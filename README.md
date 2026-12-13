@@ -14,6 +14,7 @@ Ludovico Toto · MSc Cybersecurity, Sapienza University of Rome · 2026/2027
 | HMWK 7 — Modes of convergence and Bayesian inference (overview of Ex. 1 and Ex. 2) | https://lurbik.github.io/statistics/HMWK7.html |
 | HMWK 8 — Correlation, regression and the two regression lines | https://lurbik.github.io/statistics/HMWK8.html |
 | HMWK 9 — Poisson process, Cauchy–Schwarz/Hölder and parabolic regression (overview of Ex. 1, 1.B and 2) | https://lurbik.github.io/statistics/HMWK9.html |
+| HMWK 10 — GBM and Ornstein–Uhlenbeck, Poisson limit of the multinomial, Markov and Chebyshev (overview of Ex. 1, 2 and 3) | https://lurbik.github.io/statistics/HMWK10.html |
 | Course project — Online statistics for network anomaly detection | https://lurbik.github.io/statistics/tesina/tesina.html |
 
 ## Files
@@ -37,6 +38,10 @@ Ludovico Toto · MSc Cybersecurity, Sapienza University of Rome · 2026/2027
 - `HMWK9_ex1.html` — HMWK 9, Ex. 1. Poisson process of rate λ: proofs from the definition (counts Poisson(λt), interarrival times iid Exp(λ), arrival times Erlang(n, λ), memorylessness, conditional uniformity), three simulation methods (exponential gaps, Poisson count + uniform points, Bernoulli grid with its exact Binomial law), empirical vs theoretical distributions with histograms, ECDFs, Kolmogorov–Smirnov and χ² tests, and two biased ways of measuring gaps with exact formulas.
 - `HMWK9_ex1b.html` — HMWK 9, Ex. 1.B. Cauchy–Schwarz inequality (four proofs, equality case) and why it normalises r; Young's and Hölder's inequalities (1 < p < ∞ and the extreme case p = 1), Lyapunov and Minkowski; an interactive check on editable vectors, robust to overflow.
 - `HMWK9_ex2.html` — HMWK 9, Ex. 2. Least-squares parabola y = a + bx + cx² (normal equations, uniqueness with ≥ 3 distinct x, stable QR solution), the coefficient of determination R² and its differences from the linear case, the exact condition for R² = r² (1 − R² = (1 − r²)(1 − partial r²)), adjusted R² and the F test, and an interactive lab (synthetic data, Anscombe II, pasted CSV or clicked points).
+- `HMWK10.html` — HMWK 10 overview page linking the three exercises below.
+- `HMWK10_ex1.html` — HMWK 10, Ex. 1. The path simulator of HMWK 9 modified to generate geometric Brownian motion and Ornstein–Uhlenbeck paths driven by the same noise (Brownian, or compensated Poisson from HMWK 9): Itô solutions, exact moments and laws, exact schemes vs Euler–Maruyama, bands, variances, distributions at T and memory compared with the theory.
+- `HMWK10_ex2.html` — HMWK 10, Ex. 2. Rare-category multinomial counts (p_i = λ_i/n) converge to independent Poisson(λ_i): proof via the probability mass function and via generating functions, Le Cam's bound Λ²/n with the exact total-variation distance for every n, and a simulation with χ² tests against the exact law and the limit.
+- `HMWK10_ex3.html` — HMWK 10, Ex. 3. Markov's and Chebyshev's inequalities: proofs for any distribution and explicitly for discrete and continuous ones, equality cases, generalisations (moments, Chernoff, Cantelli), exact tails of nine distributions against the bounds, and the Chebyshev sample size for the sample mean.
 - `tesina/` — Course project (mini thesis). `tesina.pdf` / `tesina.html` plus the Python scripts that produce every figure and number (`cancellazione.py`, `welford_shift.py`, `anomalie.py`, `bayes_chan.py`, `build_report.py`). Synthetic traffic only.
 
 All wallet examples use the public test mnemonic `test test … junk`; no real wallet is involved. All other data is synthetic and generated in the browser.

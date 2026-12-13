@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMWK 10 · Ex. 1 — GBM and Ornstein–Uhlenbeck</title>
+<style>:root{--ink:#1b3041;--muted:#526575;--bg:#f5f7f6;--paper:#fff;--line:#d8e2e3;--teal:#147d71;--purple:#7353a8;--amber:#ae7016;--red:#b13d4a;--soft:#eaf5ef;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 var(--sans);color:var(--ink);background:var(--bg)}
+a{color:var(--teal)}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#e6f4ef,#f3f6ff);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:34px;padding-bottom:28px}
+.eyebrow{font:600 .8rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:42px 0 12px;letter-spacing:-.01em}
+h2 small{font:600 .8rem var(--mono);color:var(--teal);margin-right:8px}
+h3{font-size:1.08rem;margin:0 0 10px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(245,247,246,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px;scrollbar-width:thin}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 10px;border-radius:6px}
+nav.toc a:hover{background:#e3eeec}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(20,50,60,.04)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.callout{border-left:4px solid var(--teal);background:var(--soft);border-radius:7px;padding:12px 16px;margin:16px 0}
+.warn{border-left-color:var(--amber);background:#fbf3e6}
+.math{font-family:var(--sans);font-size:1.02rem;background:#f7faf9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.math.boxed{border:2px solid var(--teal);background:#eef8f4}
+.math .lbl{float:right;color:var(--muted);font:.8rem var(--mono);margin-left:16px}
+var{font-style:italic;font-family:inherit}
+.step{counter-increment:st;position:relative;padding-left:34px;margin:12px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:600 .8rem/24px var(--mono);text-align:center}
+.steps{counter-reset:st}
+pre,code{font-family:var(--mono);font-size:.88rem}
+pre{background:#13242f;color:#e6efe9;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre .hl{background:rgba(64,190,160,.22);display:inline-block;width:100%}
+pre .c{color:#8fb3a8}
+code{background:#edf3f1;border-radius:4px;padding:1px 5px}
+pre code{background:none;padding:0}
+.kpi{font-size:1.55rem;font-weight:750;letter-spacing:-.02em;margin:4px 0;color:var(--teal);font-variant-numeric:tabular-nums}
+.caption,.note{color:var(--muted);font-size:.9rem}
+.note{margin:8px 0}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid #e7eeee;text-align:right;white-space:nowrap}
+th{background:#f1f6f5;font-weight:650;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--teal);font-weight:650}td.bad{color:var(--red);font-weight:650}td.mid{color:var(--amber);font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;max-width:100%}
+select{max-width:100%}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:65px}
+input,select{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid #b9c9ca;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}
+button{font:600 .92rem var(--sans);padding:9px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ad1c3;outline-offset:2px}
+.chart{overflow-x:auto;margin:8px 0}
+.chart svg{display:block;width:100%;min-width:0;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin:4px 0}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+.bad{color:var(--red)}
+details summary{cursor:pointer;font-weight:600;color:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font:600 .74rem var(--mono);color:var(--teal);background:#e3f2ee;border-radius:999px;padding:2px 9px;margin-right:6px}
+@media print{nav.toc,.noPrint,button{display:none!important}body{background:#fff}.panel{break-inside:avoid;box-shadow:none}}
+table.wraptext td,table.wraptext th{white-space:normal;min-width:110px}
+/* On narrow screens wide charts and tables keep a readable size and scroll inside their box: say so. */
+@media(max-width:760px){.chart svg{min-width:560px}.chart::before,.table::before{display:block;font-size:.75rem;color:var(--muted);padding:2px 4px;position:sticky;left:0}.chart::before{content:"← swipe sideways to see the whole chart →"}.table::before{content:"← swipe sideways to see all columns →"}}
+details.more{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fbfcfc}
+details.more[open] summary{margin-bottom:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+
+.guide ol{margin:6px 0 0;padding-left:20px}
+.proof{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+.lt td,.lt th{text-align:left}
+@media screen and (max-width:1000px){.grid2:has(.chart){grid-template-columns:minmax(0,1fr)}}
+.grid2>*,.kpis>*{min-width:0}
+.chart svg text{font-size:15px}
+.chart,.table{overflow-x:auto}
+pre,.legend span,.kpi{overflow-wrap:anywhere}
+pre{white-space:pre-wrap}
+@media print{.grid2:has(.chart){display:block}.chart,.legend{break-inside:avoid}.table table.wraptext :is(td,th){min-width:0;font-size:8pt;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow"><a href="HMWK10.html">HMWK 10</a> · Exercise 1</p>
+<h1>Geometric Brownian motion and the Ornstein–Uhlenbeck process</h1>
+<p class="lead">The path simulator of HMWK 9 (a path is the running sum of independent increments) is modified to generate a geometric Brownian motion, which grows multiplicatively, and a mean-reverting Ornstein–Uhlenbeck process, which is pulled back towards a level. Both are driven by the same random noise, so that every difference between their trajectories comes from the dynamics; their simulated statistics are compared with the exact formulas, which are derived.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+<a href="#from">01 · From HMWK 9</a><a href="#models">02 · Models</a><a href="#sim">03 · Simulation</a><a href="#paths">04 · Trajectories</a><a href="#stats">05 · Statistics</a><a href="#compare">06 · Comparison</a><a href="#tests">07 · Tests</a><a href="HMWK10_ex2.html">Ex. 2 →</a>
+</div></nav>
+<main class="wrap">
+<div class="panel guide noPrint">
+<h3>How to use this page</h3>
+<ol>
+<li>Section 01 explains what changes with respect to the previous simulation; section 02 derives the solutions, moments and exact simulation schemes of both processes (alternative arguments are in collapsible boxes).</li>
+<li>Section 03 simulates M paths of both processes with the same noise; sections 04–06 show the trajectories, compare the simulated means, variances, quantiles, distributions and correlations with the theory, and summarise the differences.</li>
+<li>Self-tests are at the bottom.</li>
+</ol>
+</div>
+
+<section id="from">
+<h2><small>01</small>From the previous simulation</h2>
+<div class="grid2">
+<div class="panel"><h3>What is kept</h3>
+<p>In <a href="https://lurbik.github.io/statistics/HMWK9_ex1.html">HMWK 9</a> a path was built step by step from <b>independent increments</b>: the next arrival time was the previous one plus an independent exponential gap, or the count on a grid step was an independent Poisson or Bernoulli variable. The same skeleton is kept here, on a time grid t<sub>j</sub> = jΔ, Δ = T/n:</p>
+<div class="math">X<sub>j+1</sub> = F(X<sub>j</sub>, ΔW<sub>j</sub>), &nbsp; ΔW<sub>0</sub>, ΔW<sub>1</sub>, … independent</div>
+<p>What changes is the update rule F (multiplicative for GBM, mean-reverting for OU) and the increments, which are now those of a Brownian motion W: ΔW<sub>j</sub> ~ N(0, Δ).</p></div>
+<div class="panel"><h3>The bridge: Poisson noise becomes Brownian noise</h3>
+<p>The previous simulation can also provide the noise. For a Poisson process N of rate λ, the compensated and rescaled process</p>
+<div class="math">W<sup>(λ)</sup>(t) = (N(t) − λt)/√λ</div>
+<p>has independent stationary increments with mean 0 and variance Δ on an interval of length Δ. Each increment is (Poisson(λΔ) − λΔ)/√λ, which tends to N(0, Δ) as λ → ∞ (central limit theorem). So W<sup>(λ)</sup> → W in distribution (Donsker’s theorem for the Poisson process). The lab lets you drive GBM and OU with this Poisson noise: for large λ the results approach the Gaussian ones, for small λ the jumps are visible.</p></div>
+</div>
+</section>
+
+<section id="models">
+<h2><small>02</small>The two models: solutions, moments and exact schemes</h2>
+<div class="panel">
+<h3>Geometric Brownian motion (GBM)</h3>
+<div class="math boxed">dS<sub>t</sub> = μ S<sub>t</sub> dt + σ S<sub>t</sub> dW<sub>t</sub>, &nbsp; S<sub>0</sub> &gt; 0</div>
+<p>The relative change dS/S has drift μ and volatility σ: noise is <b>multiplicative</b>. Apply Itô’s formula to f(S) = ln S, with f′ = 1/S, f″ = −1/S² and (dS)² = σ²S² dt:</p>
+<div class="math">d ln S<sub>t</sub> = dS<sub>t</sub>/S<sub>t</sub> − ½ σ<sup>2</sup> dt = (μ − ½σ<sup>2</sup>) dt + σ dW<sub>t</sub> &nbsp;⇒&nbsp; <b>S<sub>t</sub> = S<sub>0</sub> exp((μ − ½σ<sup>2</sup>) t + σ W<sub>t</sub>)</b></div>
+<p>So ln S<sub>t</sub> ~ N(ln S<sub>0</sub> + (μ − ½σ²)t, σ²t): S<sub>t</sub> is <b>log-normal</b> and always positive. With E[e<sup>σW<sub>t</sub></sup>] = e<sup>σ²t/2</sup> (normal moment generating function):</p>
+<div class="math">E[S<sub>t</sub>] = S<sub>0</sub> e<sup>μt</sup>, &nbsp; Var S<sub>t</sub> = S<sub>0</sub><sup>2</sup> e<sup>2μt</sup>(e<sup>σ²t</sup> − 1), &nbsp; median S<sub>0</sub> e<sup>(μ − σ²/2)t</sup>, &nbsp; 95% band S<sub>0</sub> exp((μ − σ²/2)t ± 1.96 σ√t)</div>
+<p>The mean and the typical path disagree: if 0 &lt; μ &lt; σ²/2 the mean grows while, since W<sub>t</sub>/t → 0 almost surely (strong law), ln S<sub>t</sub>/t → μ − σ²/2 &lt; 0 and almost every path goes to 0. <b>Exact scheme:</b> the solution on [t<sub>j</sub>, t<sub>j+1</sub>] gives S<sub>j+1</sub> = S<sub>j</sub> exp((μ − σ²/2)Δ + σΔW<sub>j</sub>) with no discretisation error.</p>
+<details class="more"><summary>Itô’s formula used above, in one line</summary>
+<p>For a twice differentiable f and dX = a dt + b dW, Taylor’s expansion to second order with the rules (dW)² = dt, dt·dW = (dt)² = 0 gives df(X) = f′(X)dX + ½f″(X)b² dt. The second-order term does not vanish because the quadratic variation of W over [0, t] is t (Σ(ΔW<sub>j</sub>)² → t in mean square, since its mean is t and its variance 2Σ Δ² = 2tΔ → 0). This term is the −½σ² in the exponent.</p></details>
+
+<div class="proof"><h3>Ornstein–Uhlenbeck process (OU)</h3>
+<div class="math boxed">dX<sub>t</sub> = θ (m − X<sub>t</sub>) dt + σ dW<sub>t</sub>, &nbsp; θ &gt; 0</div>
+<p>The drift pulls X towards the level m with speed θ, and the noise is <b>additive</b>. Multiply by the integrating factor e<sup>θt</sup>: d(e<sup>θt</sup>X<sub>t</sub>) = θm e<sup>θt</sup> dt + σ e<sup>θt</sup> dW<sub>t</sub> (no Itô correction, the factor is deterministic), hence</p>
+<div class="math"><b>X<sub>t</sub> = m + (X<sub>0</sub> − m) e<sup>−θt</sup> + σ ∫<sub>0</sub><sup>t</sup> e<sup>−θ(t−s)</sup> dW<sub>s</sub></b></div>
+<p>The stochastic integral of a deterministic function is Gaussian with mean 0 and, by the Itô isometry, variance σ²∫<sub>0</sub><sup>t</sup> e<sup>−2θ(t−s)</sup> ds:</p>
+<div class="math">E[X<sub>t</sub>] = m + (X<sub>0</sub> − m)e<sup>−θt</sup>, &nbsp; Var X<sub>t</sub> = σ²(1 − e<sup>−2θt</sup>)/(2θ) → σ²/(2θ), &nbsp; Cov(X<sub>s</sub>, X<sub>t</sub>) = σ²e<sup>−θ(t−s)</sup>(1 − e<sup>−2θs</sup>)/(2θ) for s ≤ t</div>
+<p>So X<sub>t</sub> → N(m, σ²/(2θ)) (the <b>stationary law</b>), the conditional mean deviation from m halves every ln 2/θ (half-life), and in stationarity the autocorrelation at lag h is e<sup>−θh</sup>. <b>Exact scheme:</b> the same formula on one step gives an AR(1) recursion (as in <a href="https://lurbik.github.io/statistics/HMWK7_ex1.html">HMWK 7</a>)</p>
+<div class="math">X<sub>j+1</sub> = m + φ (X<sub>j</sub> − m) + σ √((1 − φ<sup>2</sup>)/(2θ)) · Z<sub>j</sub>, &nbsp; φ = e<sup>−θΔ</sup>, Z<sub>j</sub> = ΔW<sub>j</sub>/√Δ</div>
+<p>With Gaussian increments this gives the exact grid law for each process separately. The simulation shares standard normal draws to compare responses. For the joint law under one Brownian motion, the OU innovation is a weighted integral of dW. Its correlation with ΔW is (1 − φ)/√(θΔ(1 − φ²)/2), obtained by integrating the exponential kernel and dividing by both standard deviations. Sharing one draw sets this correlation to 1 instead. With finite λ the Poisson option is an approximation to the Brownian models. Because OU is linear, its means, variances and covariances depend only on the first two moments of the noise: with the Poisson noise of section 01 they are still exact, only the shape of the distribution changes.</p></div>
+
+<details class="more"><summary>Euler–Maruyama, the scheme that does not use the solutions</summary>
+<p>Replacing dt by Δ and dW by ΔW: S<sub>j+1</sub> = S<sub>j</sub>(1 + μΔ + σΔW<sub>j</sub>) and X<sub>j+1</sub> = X<sub>j</sub> + θ(m − X<sub>j</sub>)Δ + σΔW<sub>j</sub>. With Brownian noise both converge as Δ → 0, but for finite Δ: the GBM step can make S negative (the factor 1 + μΔ + σΔW is negative with positive probability, for Gaussian noise and σ &gt; 0), and the OU step is the AR(1) with coefficient 1 − θΔ instead of e<sup>−θΔ</sup>, whose stationary variance for 0 &lt; θΔ &lt; 2 is σ²Δ/(1 − (1 − θΔ)²) = σ²/(θ(2 − θΔ)) instead of σ²/(2θ), and which is unstable for θΔ &gt; 2. At θΔ = 2 its coefficient is −1 and variance after j steps is jσ²Δ. The lab can use this scheme to show both effects.</p></details>
+</div>
+</section>
+
+<section id="sim">
+<h2><small>03</small>Simulation</h2>
+<div class="panel">
+<p>Each replication generates one noise path ΔW<sub>0</sub>, …, ΔW<sub>n−1</sub> and feeds the <em>same</em> increments to both processes (common random numbers). The defaults start both at 100: GBM with drift μ = 5% and volatility σ = 30% per unit time, OU started above its level m = 80 with θ = 1 and σ = 15.</p>
+<div class="controls noPrint">
+<label>horizon T (0–1000]<input type="number" id="T" value="5" step="any" style="width:80px"></label>
+<label>steps n (10–5000)<input type="number" id="n" value="500" step="1" style="width:80px"></label>
+<label>paths M (10–20000)<input type="number" id="M" value="2000" step="1" style="width:90px"></label>
+<label>seed (0 – 4294967295)<input type="number" id="seed" value="10" step="1" style="width:110px"></label>
+</div>
+<div class="controls noPrint" style="margin-top:10px">
+<label>GBM S₀ (&gt; 0)<input type="number" id="S0" value="100" step="any" style="width:80px"></label>
+<label>GBM μ (|μ| ≤ 5)<input type="number" id="mu" value="0.05" step="any" style="width:80px"></label>
+<label>GBM σ (0–3)<input type="number" id="sg" value="0.3" step="any" style="width:80px"></label>
+<label>OU X₀<input type="number" id="X0" value="100" step="any" style="width:80px"></label>
+<label>OU level m<input type="number" id="m" value="80" step="any" style="width:80px"></label>
+<label>OU θ (0–1000]<input type="number" id="th" value="1" step="any" style="width:80px"></label>
+<label>OU σ (≥ 0)<input type="number" id="so" value="15" step="any" style="width:80px"></label>
+</div>
+<div class="controls noPrint" style="margin-top:10px">
+<label>noise<select id="drv"><option value="gauss" selected>Brownian: ΔW ~ N(0, Δ)</option><option value="pois">compensated Poisson (HMWK 9), rate λ</option></select></label>
+<label id="lamL" hidden>λ (0–10⁷]<input type="number" id="lam" value="50" step="any" style="width:100px"></label>
+<label>scheme<select id="sch"><option value="exact" selected>Solution updates (exact for Gaussian marginals)</option><option value="euler">Euler–Maruyama</option></select></label>
+<button id="run">Simulate</button>
+</div>
+<p class="note" id="simInfo" role="status" aria-live="polite"></p>
+</div>
+</section>
+
+<section id="paths">
+<h2><small>04</small>Trajectories</h2>
+<div class="panel"><div id="pathOut"></div></div>
+</section>
+
+<section id="stats">
+<h2><small>05</small>Simulated statistics vs theory</h2>
+<div class="panel"><div id="statOut"></div></div>
+</section>
+
+<section id="compare">
+<h2><small>06</small>Comparison of the two processes</h2>
+<div class="panel"><div id="cmpOut"></div>
+<ul>
+<li><b>Where they are used.</b> GBM is the Black–Scholes model of a stock price: growth proportional to the current value, never negative. OU (the Vasicek model of interest rates, spreads, a temperature, the baseline level of a network metric) describes a quantity that fluctuates around a normal level; deviations from that level are corrected at rate θ. For anomaly detection this difference matters: for an OU-like metric a fixed band m ± z·σ/√(2θ) makes sense in the long run, for GBM the distribution of log changes is often a more useful reference than a fixed level.</li>
+<li><b>Same noise, different memory.</b> In GBM every shock is permanent (ln S is a random walk: corr(ln S<sub>s</sub>, ln S<sub>t</sub>) = √(s/t)); in OU a shock is forgotten at rate θ (correlation e<sup>−θ(t−s)</sup> in stationarity).</li>
+</ul></div>
+</section>
+
+<section id="tests">
+<h2><small>07</small>Self-tests</h2>
+<div class="panel">
+<p>The tests check the exact schemes against the closed-form moments and laws (with tolerances set by the Monte Carlo error), the Euler effects (negative GBM values, biased and unstable OU variance), the compensated Poisson noise, the normal CDF against published values, input validation and the absence of NaN in the outputs. They test the code, not the interpretation.</p>
+<button id="runTests">Run self-tests</button>
+<div id="testOut" role="status" aria-live="polite"><p class="note">Not run yet.</p></div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">Ludovico Toto · Statistics · HMWK 10, Ex. 1 · <a href="HMWK10.html">HMWK 10 overview</a> · <a href="HMWK10_ex2.html">Ex. 2 — Multinomial → Poisson</a> · <a href="HMWK10_ex3.html">Ex. 3 — Markov and Chebyshev</a><br>
+Sources: B. Øksendal, <i>Stochastic Differential Equations</i>, ch. 4–5 (Itô’s formula, GBM and OU); P. E. Kloeden, E. Platen, <i>Numerical Solution of Stochastic Differential Equations</i> (Euler–Maruyama); <a href="https://en.wikipedia.org/wiki/Geometric_Brownian_motion">Geometric Brownian motion</a>; <a href="https://en.wikipedia.org/wiki/Ornstein%E2%80%93Uhlenbeck_process">Ornstein–Uhlenbeck process</a>. Plain HTML/CSS/JavaScript, no external libraries, no network requests. Prepared with AI assistance; all numbers are computed in the browser and the core functions are checked by the self-tests, which do not by themselves guarantee the correctness of every interpretation.</div></footer>
+
+<script>
+'use strict';
+// ---------- Shared helpers: formatting and small SVG charts (no libraries) ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Up to `sig` significant digits; exponent notation for extreme magnitudes.
+const fmt = (x, sig = 6) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : !Number.isFinite(x) ? 'N/A' : x === 0 ? '0' : (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4) ? x.toExponential(Math.max(1, sig - 3)) : Number(x.toPrecision(sig)).toLocaleString('en-US', {maximumFractionDigits: 15});
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) hi = lo + 1;
+  // A range below the resolution of the values (e.g. 2 ± 4e-16) would give a step that does not advance t:
+  // widen it to a relative 1e-6 around its centre. Ticks are computed by index, not by accumulating the step.
+  const scale = Math.max(Math.abs(lo), Math.abs(hi));
+  if (hi - lo < scale * 1e-9) { const c = (lo + hi) / 2, h = Math.max(scale * 1e-6, 1e-300); lo = c - h; hi = c + h; }
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = [], first = Math.ceil(lo / step);
+  for (let i = 0; i <= 4 * count + 2; i++) { const t = (first + i) * step; if (t > hi + step * 1e-9) break; out.push(Math.abs(t) < step * 1e-9 ? 0 : t); }
+  return out;
+}
+
+// Keeps sign and mantissa: 2e-5 stays 2e-5, −5e-5 stays −5e-5.
+const tickLabel = v => v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(Math.abs(v / 10 ** Math.floor(Math.log10(Math.abs(v))) - Math.round(v / 10 ** Math.floor(Math.log10(Math.abs(v))))) < 1e-9 ? 0 : 1).replace('e+', 'e') : fmt(v, 3);
+// Runs the self-tests one at a time, yielding to the browser between tests (progress is shown and the page stays
+// responsive); the button is disabled until the run ends, whatever happens.
+async function runChecks(target, list, button) {
+  if (button) button.disabled = true;
+  const out = [];
+  try {
+    for (let i = 0; i < list.length; i++) {
+      $(target).innerHTML = '<p class="note">Running test ' + (i + 1) + ' of ' + list.length + '…</p>';
+      await new Promise(r => setTimeout(r, 0));
+      const [name, fn] = list[i]; let ok = false, msg = '';
+      try { ok = !!(await fn()); } catch (e) { msg = ' (exception: ' + e.message + ')'; }
+      out.push([ok, name + msg]);
+    }
+  } finally { if (button) button.disabled = false; }
+  const pass = out.filter(r => r[0]).length;
+  $(target).innerHTML = '<pre>' + out.map(r => (r[0] ? 'PASS — ' : 'FAIL — ') + esc(r[1])).join('\n') + '\n\n' + pass + ' passed, ' + (out.length - pass) + ' failed.</pre>';
+}
+
+
+// ---------- Random numbers (seeded, reproducible) ----------
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// u() ∈ [0, 1); for −ln(U) we use 1 − u() ∈ (0, 1], never 0.
+const uOpen = u => 1 - u();
+// Largest / smallest value of an array by a plain scan (no spread: safe for very large arrays).
+const maxOf = a => { let m = -Infinity; for (const v of a) if (v > m) m = v; return m; };
+const minOf = a => { let m = Infinity; for (const v of a) if (v < m) m = v; return m; };
+
+// Reads a numeric input strictly: empty, non-finite, non-integer (when an integer is required) or out-of-range values are
+// rejected with a message instead of being rounded or clamped silently.
+function readNumber(id, name, {integer = false, min = -Infinity, max = Infinity, minExclusive = false} = {}) {
+  const raw = $(id).value.trim();
+  if (raw === '') return {err: name + ' is empty.'};
+  const v = Number(raw);
+  if (!Number.isFinite(v)) return {err: name + ' must be a finite number.'};
+  if (integer && !Number.isInteger(v)) return {err: name + ' must be an integer (got ' + raw + ').'};
+  if (minExclusive ? !(v > min) : v < min) return {err: name + ' must be ' + (minExclusive ? '> ' : '≥ ') + min + '.'};
+  if (v > max) return {err: name + ' must be ≤ ' + max + '.'};
+  return {v};
+}
+const SEED_MAX = 4294967295; // seeds are 32-bit unsigned integers: 0 … 2³² − 1
+
+
+// ---------- Special functions (log-gamma, incomplete gamma and beta) ----------
+function logGamma(x) { // Lanczos approximation, g = 7 (relative error ~1e-15 for x > 0)
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5; for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+
+
+// ---------- Poisson, binomial and incomplete-gamma probabilities without overflow or cancellation ----------
+// C. Loader (2000), "Fast and accurate computation of binomial probabilities": probabilities are written as
+// exp(−stirlerr − bd0)/√(2πk), where every term is O(1) or computed without cancellation. Starting a recurrence
+// from e^(−μ) instead underflows for μ > 745 (e^(−1000) = 0 in double precision).
+const LN_2PI = 1.8378770664093453;
+// stirlerr(n) = ln Γ(n + 1) − (n + ½) ln n + n − ½ ln(2π), the error of Stirling's formula (n > 0, real).
+function stirlerr(n) {
+  if (n <= 15) return logGamma(n + 1) - (n + 0.5) * Math.log(n) + n - LN_2PI / 2;
+  const S0 = 1 / 12, S1 = 1 / 360, S2 = 1 / 1260, S3 = 1 / 1680, S4 = 1 / 1188, nn = n * n;
+  if (n > 500) return (S0 - S1 / nn) / n;
+  if (n > 80) return (S0 - (S1 - S2 / nn) / nn) / n;
+  if (n > 35) return (S0 - (S1 - (S2 - S3 / nn) / nn) / nn) / n;
+  return (S0 - (S1 - (S2 - (S3 - S4 / nn) / nn) / nn) / nn) / n;
+}
+// bd0(x, m) = x ln(x/m) + m − x ≥ 0, by a series when x ≈ m (where the direct formula cancels).
+function bd0(x, m) {
+  if (Math.abs(x - m) < 0.1 * (x + m)) {
+    const v = (x - m) / (x + m); let s = (x - m) * v, ej = 2 * x * v;
+    for (let j = 1; j < 1000; j++) { ej *= v * v; const s1 = s + ej / (2 * j + 1); if (s1 === s) return s1; s = s1; }
+    return s;
+  }
+  return x * Math.log(x / m) + m - x;
+}
+// ln P(N = k), N ~ Poisson(mu); k ≥ 0 may be real (used by the incomplete gamma below).
+function logDpois(k, mu) {
+  if (mu === 0) return k === 0 ? 0 : -Infinity;
+  if (k === 0) return -mu;
+  return -stirlerr(k) - bd0(k, mu) - 0.5 * (LN_2PI + Math.log(k));
+}
+// Regularised incomplete gamma P(a, x) and Q(a, x) = 1 − P. The prefactor x^a e^(−x)/Γ(a) = a·P(Poisson(x) = a) comes
+// from logDpois (no underflow); the series gives P directly for x < a + 1, the continued fraction (Lentz) gives Q
+// directly otherwise. In each regime the tail computed directly is the smaller one, so neither tail loses digits.
+function gammaPQ(a, x) {
+  if (!(x > 0)) return {P: 0, Q: 1, ok: true};
+  const front = Math.log(a) + logDpois(a, x);
+  if (x < a + 1) {
+    let ap = a, sum = 1 / a, del = sum, it = 0;
+    for (; it < 200000; it++) { ap += 1; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-17) break; }
+    const P = Math.min(1, sum * Math.exp(front)); return {P, Q: 1 - P, ok: it < 200000};
+  }
+  const tiny = 1e-300; let b = x + 1 - a, c = 1 / tiny, d = 1 / b, h = d, it = 1;
+  for (; it < 200000; it++) { const an = -it * (it - a); b += 2; d = an * d + b; if (Math.abs(d) < tiny) d = tiny; c = b + an / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; }
+  const Q = Math.min(1, Math.exp(front) * h); return {P: 1 - Q, Q, ok: it < 200000};
+}
+
+
+// ---------- χ² and Kolmogorov–Smirnov ----------
+ // P(χ²_df > x)
+// Kolmogorov distribution: P(sup|B| > z) for the Brownian bridge, two series that converge fast in their ranges.
+function kolmogorovQ(z) {
+  if (!(z > 0)) return 1;
+  if (z < 1.18) { let s = 0; for (let k = 1; k <= 20; k++) s += Math.exp(-((2 * k - 1) ** 2) * Math.PI * Math.PI / (8 * z * z)); return Math.min(1, Math.max(0, 1 - Math.sqrt(2 * Math.PI) / z * s)); }
+  let s = 0; for (let k = 1; k <= 100; k++) { const t = Math.exp(-2 * k * k * z * z); s += (k % 2 ? 1 : -1) * t; if (t < 1e-17) break; } return Math.min(1, Math.max(0, 2 * s));
+}
+// KS statistic of a sample against a continuous CDF F; p-value with Stephens' small-sample correction (approximate).
+// An empty sample gives no test at all ({ok: false}), never p = 1.
+function ksTest(sample, F) {
+  const n = sample.length;
+  if (!n) return {ok: false, n: 0, reason: 'empty sample'};
+  const x = Float64Array.from(sample).sort(); let D = 0, at = x[0];
+  for (let i = 0; i < n; i++) { const f = F(x[i]), d = Math.max((i + 1) / n - f, f - i / n); if (d > D) { D = d; at = x[i]; } }
+  const sn = Math.sqrt(n); return {ok: true, D, at, n, p: kolmogorovQ((sn + 0.12 + 0.11 / sn) * D)};
+}
+
+
+// ---------- Small layered SVG chart: bars, lines, steps (no libraries) ----------
+// layers: {type:'bars', x0, width, heights, color} | {type:'line'|'step', points:[[x,y]…], color, dash, width} | {type:'vline', x, color}
+// Everything is drawn in data coordinates and cut by an SVG clipPath at the plot area: values outside the axes are hidden,
+// not squashed onto the border.
+let plotId = 0;
+function plotSVG({layers, xmin, xmax, ymin = 0, ymax, xLabel = '', yLabel = '', title = 'Chart', height = 300, legend = []}) {
+  const W = 830, H = height, L = 88, R = 40, T = 20, B = 40, id = 'clip' + (++plotId);
+  if (!(xmax > xmin)) xmax = xmin + 1; if (!(ymax > ymin)) ymax = ymin + 1;
+  const X = v => L + (v - xmin) / (xmax - xmin) * (W - L - R), Y = v => T + (ymax - v) / (ymax - ymin) * (H - T - B);
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><title>' + esc(title) + '</title><defs><clipPath id="' + id + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
+  for (const t of niceTicks(ymin, ymax, 5)) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#e1e9e8"/><text x="' + (L - 7) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  for (const t of niceTicks(xmin, xmax, 6)) s += '<text x="' + X(t) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="11" fill="#526575">' + tickLabel(t) + '</text>';
+  s += '<g clip-path="url(#' + id + ')">';
+  for (const ly of layers) {
+    if (ly.type === 'bars') ly.heights.forEach((h, i) => { if (h > 0) { const x0 = ly.x0 + i * ly.width; s += '<rect x="' + X(x0).toFixed(1) + '" y="' + Y(h).toFixed(1) + '" width="' + Math.max(0.5, X(x0 + ly.width) - X(x0) - 1).toFixed(1) + '" height="' + (Y(ymin) - Y(h)).toFixed(1) + '" fill="' + ly.color + '"/>'; } });
+    else if (ly.type === 'vline') s += '<line x1="' + X(ly.x) + '" x2="' + X(ly.x) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + ly.color + '" stroke-dasharray="3 3"/>';
+    else {
+      let pts = (ly.points || []).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+      if (pts.length < 2) continue;
+      if (ly.type === 'step') { const q = []; pts.forEach((p, i) => { if (i) q.push([p[0], pts[i - 1][1]]); q.push(p); }); pts = q; }
+      s += '<polyline fill="none" stroke="' + ly.color + '" stroke-width="' + (ly.width || 2) + '" ' + (ly.dash ? 'stroke-dasharray="6 4"' : '') + ' stroke-linejoin="round" points="' + pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '"/>';
+    }
+  }
+  s += '</g><line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#829b9c"/><text x="' + L + '" y="13" font-size="11" fill="#526575">' + esc(yLabel) + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" font-size="11" fill="#526575">' + esc(xLabel) + '</text></svg>';
+  const lg = legend.length ? '<div class="legend">' + legend.map(l => '<span class="' + (l.dash ? 'dash' : '') + '" style="--c:' + l.color + '">' + l.name + '</span>').join('') + '</div>' : '';
+  return lg + '<div class="chart">' + s + '</div>';
+}
+// Histogram as a density: counts / (n · width). Returns {x0, width, heights, outside}.
+function histogram(values, lo, hi, bins) {
+  const w = (hi - lo) / bins, c = new Array(bins).fill(0); let out = 0;
+  for (const v of values) { const b = Math.floor((v - lo) / w); if (b >= 0 && b < bins) c[b]++; else if (v === hi) c[bins - 1]++; else out++; }
+  return {x0: lo, width: w, heights: values.length ? c.map(k => k / (values.length * w)) : c, outside: out};
+}
+
+
+
+
+// ---------- Normal distribution ----------
+const normalGen = u => { let spare = null; return () => { if (spare !== null) { const s = spare; spare = null; return s; } const R = Math.sqrt(-2 * Math.log(uOpen(u))), t = 2 * Math.PI * u(); spare = R * Math.sin(t); return R * Math.cos(t); }; };
+// Φ(x) from the incomplete gamma function: P(|Z| ≥ |x|) = Q(½, x²/2), each tail computed directly (no cancellation).
+const Phi = x => { const q = 0.5 * gammaPQ(0.5, x * x / 2).Q; return x < 0 ? q : 1 - q; };
+// Poisson(mu) sample: inversion for mu ≤ 20, otherwise a sum of independent Poisson(≤ 20) pieces (exact).
+function poissonSample(mu, u) {
+  let total = 0, left = mu;
+  while (left > 0) { const part = Math.min(20, left); left -= part; let k = 0, p = Math.exp(-part), F = p; const U = u(); while (U > F && k < 1000) { k++; p *= part / k; F += p; } total += k; }
+  return total;
+}
+
+// ---------- Theory ----------
+const gbm = {mean: (P, t) => P.S0 * Math.exp(P.mu * t), var: (P, t) => P.S0 ** 2 * Math.exp(2 * P.mu * t) * Math.expm1(P.sg ** 2 * t), q: (P, t, z) => P.S0 * Math.exp((P.mu - P.sg ** 2 / 2) * t + z * P.sg * Math.sqrt(t))};
+const ou = {mean: (P, t) => P.m + (P.X0 - P.m) * Math.exp(-P.th * t), var: (P, t) => P.so ** 2 * -Math.expm1(-2 * P.th * t) / (2 * P.th), sd: (P, t) => Math.sqrt(ou.var(P, t))};
+const ouCorr = (P, s, t) => Math.exp(-P.th * (t - s)) * Math.sqrt(-Math.expm1(-2 * P.th * s) / -Math.expm1(-2 * P.th * t)); // s ≤ t, X₀ fixed
+
+// ---------- Input ----------
+function readParams() {
+  const spec = [['T', 'T', {min: 0, minExclusive: true, max: 1000}], ['n', 'n', {integer: true, min: 10, max: 5000}], ['M', 'M', {integer: true, min: 10, max: 20000}], ['seed', 'seed', {integer: true, min: 0, max: SEED_MAX}],
+    ['S0', 'S₀', {min: 0, minExclusive: true, max: 1e100}], ['mu', 'μ', {min: -5, max: 5}], ['sg', 'GBM σ', {min: 0, max: 3}], ['X0', 'X₀', {min: -1e12, max: 1e12}], ['m', 'm', {min: -1e12, max: 1e12}], ['th', 'θ', {min: 0, minExclusive: true, max: 1000}], ['so', 'OU σ', {min: 0, max: 1e12}]];
+  const P = {drv: $('drv').value, sch: $('sch').value};
+  for (const [id, name, o] of spec) { const r = readNumber(id, name, o); if (r.err) return {err: r.err}; P[id] = r.v; }
+  if (P.drv === 'pois') { const r = readNumber('lam', 'λ', {min: 0, minExclusive: true, max: 1e7}); if (r.err) return {err: r.err}; P.lam = r.v; }
+  P.dt = P.T / P.n;
+  const perStep = P.drv === 'pois' ? Math.max(1, P.lam * P.dt / 20) : 1, work = P.M * P.n * perStep;
+  if (work > 6e6) return {err: 'Too much work for the browser: M·n' + (P.drv === 'pois' ? '·max(1, λΔ/20)' : '') + ' must be ≤ 6·10⁶ (now ' + fmt(work, 3) + '). Reduce M, n' + (P.drv === 'pois' ? ' or λ' : '') + '.'};
+  if (P.sg ** 2 * P.T > 400) return {err: 'σ²T must be ≤ 400 for GBM (exp(σ²T) would overflow the variance formula).'};
+  return P;
+}
+
+// ---------- Simulation (state machine: run in chunks by the page, in one go by the tests) ----------
+const GRID = 61; // grid times stored for quantiles, distributions and correlations
+function createSim(P) {
+  const {n, M, dt} = P, u = rng(P.seed), z = normalGen(u), sq = Math.sqrt(dt), G = Math.min(GRID, n + 1);
+  const gIdx = Array.from({length: G}, (_, i) => Math.round(i * n / (G - 1))), isG = new Int32Array(n + 1).fill(-1); gIdx.forEach((j, i) => { isG[j] = i; });
+  const Sg = new Float64Array(G * M), Xg = new Float64Array(G * M), Wg = new Float64Array(G * M), LSg = new Float64Array(G * M);
+  const mS = new Float64Array(n + 1), vS = new Float64Array(n + 1), mX = new Float64Array(n + 1), vX = new Float64Array(n + 1); // Welford (HMWK 4) per time step
+  const phi = Math.exp(-P.th * dt), cOU = P.so * Math.sqrt(-Math.expm1(-2 * P.th * dt) / (2 * P.th)), drift = (P.mu - P.sg ** 2 / 2) * dt;
+  const paths = []; let m = 0, negPaths = 0, nonFinite = 0, ouBelowM = 0;
+  function onePath() {
+    let S = P.S0, X = P.X0, W = 0, neg = false, bad = false, below = 0; const keep = m < 6 ? {S: [S], X: [X]} : null;
+    const rec = j => { const k = m + 1, dS = S - mS[j]; mS[j] += dS / k; vS[j] += dS * (S - mS[j]); const dX = X - mX[j]; mX[j] += dX / k; vX[j] += dX * (X - mX[j]); const g = isG[j]; if (g >= 0) { Sg[g * M + m] = S; Xg[g * M + m] = X; Wg[g * M + m] = W; LSg[g * M + m] = S > 0 ? Math.log(S) : NaN; } };
+    rec(0);
+    for (let j = 0; j < n; j++) {
+      let dW;
+      if (P.drv === 'pois') { const mu = P.lam * dt; dW = (poissonSample(mu, u) - mu) / Math.sqrt(P.lam); } else dW = sq * z();
+      W += dW;
+      if (P.sch === 'exact') { S *= Math.exp(drift + P.sg * dW); X = P.m + phi * (X - P.m) + cOU * dW / sq; }
+      else { S += S * (P.mu * dt + P.sg * dW); X += P.th * (P.m - X) * dt + P.so * dW; }
+      if (S <= 0) neg = true; if (!Number.isFinite(S) || !Number.isFinite(X)) bad = true; if (X < P.m) below++;
+      rec(j + 1); if (keep) { keep.S.push(S); keep.X.push(X); }
+    }
+    if (neg) negPaths++; if (bad) nonFinite++; ouBelowM += below / n; if (keep) paths.push(keep);
+  }
+  return {
+    step(c) { for (let i = 0; i < c && m < M; i++) { onePath(); m++; } return m / M; }, finished: () => m >= M,
+    result: () => ({gIdx, G, Sg, Xg, Wg, LSg, mS, mX, vS: vS.map(v => v / (M - 1)), vX: vX.map(v => v / (M - 1)), paths, negPaths, nonFinite, ouBelowM: ouBelowM / M})
+  };
+}
+function simulate(P) { const s = createSim(P); s.step(P.M); return s.result(); }
+
+// ---------- Rendering ----------
+const C = {teal: '#147d71', purple: '#7353a8', amber: '#ae7016', red: '#b13d4a', blue: '#3a6ea5', bar: '#9cc9c0', ink: '#1b3041'};
+const col = (R, g, M, arr) => arr.subarray(g * M, (g + 1) * M);
+function quantile(sorted, q) { const n = sorted.length; if (!n) return NaN; const h = (n - 1) * q, lo = Math.floor(h); return sorted[lo] + (h - lo) * ((sorted[Math.min(n - 1, lo + 1)]) - sorted[lo]); }
+const finiteSorted = a => Float64Array.from(Array.from(a).filter(Number.isFinite)).sort();
+function corr(a, b) { const n = a.length; let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; } return saa > 0 && sbb > 0 ? sab / (Math.sqrt(saa) * Math.sqrt(sbb)) : NaN; }
+function moments(a) { const n = a.length; let m = 0; for (const v of a) m += v; m /= n; let m2 = 0, m4 = 0; for (const v of a) { const d = (v - m) ** 2; m2 += d; m4 += d * d; } const v = m2 / (n - 1); return {mean: m, var: v, seMean: Math.sqrt(v / n), seVar: Math.sqrt(Math.max(0, m4 / n - (m2 / n) ** 2) / n)}; }
+const pcls = p => p < 0.01 ? 'bad' : p < 0.05 ? 'mid' : 'ok';
+const reading = (p, approx) => !Number.isFinite(p) ? '—' : (p < 0.01 ? 'strong evidence against the reference law (p < 0.01)' : p < 0.05 ? 'evidence against the reference law at 5%' : 'no evidence against the reference law at 5%') + (approx ? '; here the reference is only approximate (' + approx + '), so a rejection can be expected' : '');
+function zCell(emp, th, se) { if (!Number.isFinite(emp)) return '<td>N/A (non-finite values)</td>'; if (!(se > 0)) { const ok = Math.abs(emp - th) <= 1e-9 * Math.max(1, Math.abs(th)); return '<td class="' + (ok ? 'ok' : 'bad') + '">' + fmt(emp, 6) + (ok ? ' (deterministic, exact)' : ' (deterministic, differs)') + '</td>'; } const z = (emp - th) / se; return '<td class="' + (Math.abs(z) <= 3 ? 'ok' : 'bad') + '">' + fmt(emp, 6) + ' (' + (Number.isFinite(z) ? fmt(z, 2) : '∞') + ' s.e.)</td>'; }
+function renderParts(P, R) {
+  const out = {}, {M, T, n, dt} = P, tAt = j => j * dt, approxNoise = P.drv === 'pois' ? 'Poisson noise' : '', approxEuler = P.sch === 'euler' ? 'Euler scheme' : '', approx = [approxNoise, approxEuler].filter(Boolean).join(' and ');
+  const times = Array.from({length: n + 1}, (_, j) => tAt(j)), thin = Math.max(1, Math.ceil(n / 1500)), pick = arr => arr.filter((_, j) => j % thin === 0 || j === n);
+  const tt = pick(times), pal = [C.teal, C.purple, C.amber, C.blue, C.red, '#5b7d2b'];
+  // combined chart: same noise, both processes
+  const allY = []; R.paths.slice(0, 3).forEach(p => { allY.push(...pick(p.S).filter(Number.isFinite), ...pick(p.X).filter(Number.isFinite)); });
+  
+  let ylo = Math.min(minOf(allY), P.m, P.X0), yhi = Math.max(maxOf(allY), P.m, P.S0, P.X0);
+  const draw = a => pick(a).map((v,k)=>[tt[k],v]); const combo = []; R.paths.slice(0, 3).forEach((p, i) => { combo.push({type: 'line', points: draw(p.S), color: pal[i], width: 2}); combo.push({type: 'line', points: draw(p.X), color: pal[i], width: 2, dash: true}); });
+  combo.push({type: 'line', points: [[0, P.m], [T, P.m]], color: C.ink, width: 1, dash: true});
+  out.paths = plotSVG({layers: combo, xmin: 0, xmax: T, ymin: ylo - 0.05 * (yhi - ylo), ymax: yhi + 0.05 * (yhi - ylo), xLabel: 't', yLabel: 'value', title: 'GBM and OU driven by the same noise', height: 340, legend: [{name: 'GBM S<sub>t</sub> (solid)', color: C.teal}, {name: 'OU X<sub>t</sub> driven by the same noise (dashed, same colour)', color: C.teal, dash: true}, {name: 'OU level m', color: C.ink, dash: true}]})
+    + '<p class="note">Three noise paths, each feeding one GBM path (solid) and one OU path (dashed) of the same colour: a positive innovation pushes both updates upwards relative to their drift-only values for positive S and positive volatilities, but it is pulled back towards m, while the GBM shock is permanent and scaled by the current level.' + (thin > 1 ? ' Paths are drawn through one point in every ' + thin + ' steps.' : '') + '</p>';
+  // bands per process
+  const g = R.gIdx.map(tAt), qs = (arr, q) => R.gIdx.map((_, i) => quantile(finiteSorted(col(R, i, M, arr)), q));
+  const sLo = qs(R.Sg, 0.025), sHi = qs(R.Sg, 0.975), xLo = qs(R.Xg, 0.025), xHi = qs(R.Xg, 0.975), sMed = qs(R.Sg, 0.5);
+  const gbmLayers = [...R.paths.map((p, i) => ({type: 'line', points: draw(p.S), color: pal[i], width: 1.2})),
+    {type: 'line', points: g.map((t, i) => [t, sLo[i]]), color: C.ink, width: 2}, {type: 'line', points: g.map((t, i) => [t, sHi[i]]), color: C.ink, width: 2},
+    {type: 'line', points: g.map(t => [t, gbm.q(P, t, -1.959964)]), color: C.red, dash: true}, {type: 'line', points: g.map(t => [t, gbm.q(P, t, 1.959964)]), color: C.red, dash: true},
+    {type: 'line', points: g.map(t => [t, gbm.mean(P, t)]), color: C.amber, width: 2.5}, {type: 'line', points: g.map((t, i) => [t, sMed[i]]), color: C.blue, width: 2.5}];
+  const ouLayers = [...R.paths.map((p, i) => ({type: 'line', points: draw(p.X), color: pal[i], width: 1.2})),
+    {type: 'line', points: g.map((t, i) => [t, xLo[i]]), color: C.ink, width: 2}, {type: 'line', points: g.map((t, i) => [t, xHi[i]]), color: C.ink, width: 2},
+    {type: 'line', points: g.map(t => [t, ou.mean(P, t) - 1.959964 * ou.sd(P, t)]), color: C.red, dash: true}, {type: 'line', points: g.map(t => [t, ou.mean(P, t) + 1.959964 * ou.sd(P, t)]), color: C.red, dash: true},
+    {type: 'line', points: g.map(t => [t, ou.mean(P, t)]), color: C.amber, width: 2.5}];
+  const fin = a => a.filter(Number.isFinite);
+  const range = layers => {
+    const y=fin(layers.flatMap(l=>l.points.map(point=>point[1])));
+    const lo=minOf(y), hi=maxOf(y), margin=0.05*(hi-lo || Math.abs(hi) || 1);
+    return [lo-margin,hi+margin];
+  };
+  const [sBot,sTop]=range(gbmLayers), [xBot,xTop]=range(ouLayers);
+  out.paths += '<div class="grid2"><div><h3>GBM</h3>' + plotSVG({layers: gbmLayers, xmin: 0, xmax: T, ymin: Math.min(0, sBot), ymax: sTop, xLabel: 't', yLabel: 'S_t', title: 'GBM paths and bands', legend: [{name: '6 paths', color: C.teal}, {name: 'empirical 2.5–97.5% band', color: C.ink}, {name: 'exact band S₀e^((μ−σ²/2)t ± 1.96σ√t)', color: C.red, dash: true}, {name: 'E[S_t] = S₀e^(μt)', color: C.amber}, {name: 'empirical median', color: C.blue}]})
+    + '</div><div><h3>Ornstein–Uhlenbeck</h3>' + plotSVG({layers: ouLayers, xmin: 0, xmax: T, ymin: xBot, ymax: xTop, xLabel: 't', yLabel: 'X_t', title: 'OU paths and bands', legend: [{name: '6 paths', color: C.teal}, {name: 'empirical 2.5–97.5% band', color: C.ink}, {name: 'exact band E[X_t] ± 1.96·sd', color: C.red, dash: true}, {name: 'E[X_t]', color: C.amber}]}) + '</div></div>'
+    + '<p class="note">The axes cover all six displayed paths and the reference curves. These are pointwise 95% intervals, not simultaneous path envelopes. For σ &gt; 0 the GBM mean exceeds its theoretical median. The band spreads on a log scale, but both endpoints tend to zero if μ &lt; σ²/2. The OU band approaches m ± 1.96σ/√(2θ).</p>';
+  // statistics table at T/4, T/2, T
+  const pickG = f => { let best = 0; R.gIdx.forEach((j, i) => { if (Math.abs(tAt(j) - f * T) < Math.abs(tAt(R.gIdx[best]) - f * T)) best = i; }); return best; };
+  let o = '<div class="table"><table class="wraptext"><thead><tr><th>t</th><th>GBM mean (z vs theory)</th><th>GBM E[S_t]</th><th>GBM variance (z)</th><th>GBM Var S_t</th><th>OU mean (z)</th><th>OU E[X_t]</th><th>OU variance (z)</th><th>OU Var X_t</th></tr></thead><tbody>';
+  for (const f of [0.25, 0.5, 1]) { const i = pickG(f), t = tAt(R.gIdx[i]), a = moments(fin(Array.from(col(R, i, M, R.Sg)))), b = moments(fin(Array.from(col(R, i, M, R.Xg))));
+    o += '<tr><td>' + fmt(t, 4) + '</td>' + zCell(a.mean, gbm.mean(P, t), a.seMean) + '<td>' + fmt(gbm.mean(P, t), 6) + '</td>' + zCell(a.var, gbm.var(P, t), a.seVar) + '<td>' + fmt(gbm.var(P, t), 6) + '</td>' + zCell(b.mean, ou.mean(P, t), b.seMean) + '<td>' + fmt(ou.mean(P, t), 6) + '</td>' + zCell(b.var, ou.var(P, t), b.seVar) + '<td>' + fmt(ou.var(P, t), 6) + '</td></tr>'; }
+  o += '</tbody></table></div><p class="note">z = (simulated − exact)/(Monte Carlo standard error, estimated from the sample): green if |z| ≤ 3. For an ideal standard normal z, P(|z| &gt; 3) ≈ 0.27%. Here the z values are approximate and correlated; the GBM variance has a heavy-tailed estimator, so its standard error is itself noisy for large σ²t.' + (approx ? ' With the ' + approx + ' the GBM formulas are only approximate' + (P.sch === 'euler' ? ' and OU simulations follow Euler moments while the reference columns always show the continuous model' : '') + '.' : '') + '</p>';
+  // variance over time
+  const vt = times.filter((_, j) => j % thin === 0 || j === n);
+  o += '<div class="grid2"><div>' + plotSVG({layers: [{type: 'line', points: vt.map(t => [t, Math.round(t / dt)]).map(([t, j]) => [t, R.vS[j]]), color: C.teal, width: 2.5}, {type: 'line', points: vt.map(t => [t, gbm.var(P, t)]), color: C.red, dash: true}], xmin: 0, xmax: T, ymin: 0, ymax: maxOf(fin([gbm.var(P, T), ...R.vS])) * 1.08, xLabel: 't', yLabel: 'Var S_t', title: 'GBM variance', legend: [{name: 'simulated Var S<sub>t</sub>', color: C.teal}, {name: 'S₀²e^(2μt)(e^(σ²t) − 1)', color: C.red, dash: true}]})
+    + '</div><div>' + plotSVG({layers: [{type: 'line', points: vt.map(t => [t, R.vX[Math.round(t / dt)]]), color: C.teal, width: 2.5}, {type: 'line', points: vt.map(t => [t, ou.var(P, t)]), color: C.red, dash: true}, {type: 'line', points: [[0, P.so ** 2 / (2 * P.th)], [T, P.so ** 2 / (2 * P.th)]], color: C.ink, dash: true, width: 1}], xmin: 0, xmax: T, ymin: 0, ymax: maxOf(fin([P.so ** 2 / (2 * P.th), ...R.vX])) * 1.1 || 1, xLabel: 't', yLabel: 'Var X_t', title: 'OU variance', legend: [{name: 'simulated Var X<sub>t</sub>', color: C.teal}, {name: 'σ²(1 − e^(−2θt))/(2θ)', color: C.red, dash: true}, {name: 'stationary σ²/(2θ)', color: C.ink, dash: true}]}) + '</div></div>';
+  // distributions at T
+  const iT = R.G - 1, ls = fin(Array.from(col(R, iT, M, R.LSg))), xT = fin(Array.from(col(R, iT, M, R.Xg)));
+  const lm = Math.log(P.S0) + (P.mu - P.sg ** 2 / 2) * T, ls2 = P.sg * Math.sqrt(T), om = ou.mean(P, T), os = ou.sd(P, T);
+  const ksL = ls2 > 0 && ls.length ? ksTest(ls, x => Phi((x - lm) / ls2)) : {ok: false, n: ls.length, reason: ls2 > 0 ? 'no positive GBM value at T' : 'σ = 0: ln S_T is not random'};
+  const ksX = os > 0 && xT.length ? ksTest(xT, x => Phi((x - om) / os)) : {ok: false, n: xT.length, reason: 'OU σ = 0: X_T is not random'};
+  const hist = (vals, mu, sd, name, xl) => { if (!vals.length || !(sd > 0)) return '<p class="note">' + name + ': no histogram (degenerate distribution).</p>'; const lo = mu - 4.5 * sd, hi = mu + 4.5 * sd, h = histogram(vals, lo, hi, 50), pts = Array.from({length: 121}, (_, i) => { const x = lo + (hi - lo) * i / 120; return [x, Math.exp(-((x - mu) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI))]; }); return plotSVG({layers: [{type: 'bars', ...h, color: C.bar}, {type: 'line', points: pts, color: C.teal}], xmin: lo, xmax: hi, ymax: Math.max(maxOf(h.heights), 1 / (sd * Math.sqrt(2 * Math.PI))) * 1.1, xLabel: xl, yLabel: 'density', title: name, legend: [{name: 'simulated', color: C.bar}, {name: 'exact normal law', color: C.teal}]}) + (h.outside ? '<p class="note">' + h.outside + ' value(s) beyond ±4.5 sd are outside the histogram.</p>' : ''); };
+  o += '<h3>Distributions at time T</h3><div class="grid2"><div>' + hist(ls, lm, ls2, 'ln S_T vs N(ln S₀ + (μ − σ²/2)T, σ²T)', 'ln S_T') + '</div><div>' + hist(xT, om, os, 'X_T vs N(E[X_T], Var X_T)', 'X_T') + '</div></div>';
+  const ksr = (name, ks) => ks.ok ? '<tr><td>' + name + '</td><td>' + ks.n + '</td><td>' + fmt(ks.D, 4) + '</td><td class="' + pcls(ks.p) + '">' + fmt(ks.p, 3) + '</td><td style="text-align:left">' + reading(ks.p, approx) + '</td></tr>' : '<tr><td>' + name + '</td><td>' + ks.n + '</td><td colspan="2">not available</td><td style="text-align:left">no test: ' + ks.reason + '</td></tr>';
+  o += '<div class="table"><table class="wraptext"><thead><tr><th>Kolmogorov–Smirnov at T</th><th>n</th><th>D</th><th>p-value</th><th style="text-align:left">Reading</th></tr></thead><tbody>' + ksr('ln S<sub>T</sub> vs normal', ksL) + ksr('X<sub>T</sub> vs normal', ksX) + '</tbody></table></div>';
+  if (R.nonFinite) o += '<p class="note">' + R.nonFinite + ' path(s) produced non-finite values (Euler scheme unstable: θΔ = ' + fmt(P.th * dt, 3) + ' ≥ 2, or overflow); statistics use the finite values only.</p>';
+  out.stats = o;
+  // comparison
+  const iH = pickG(0.5), sH = tAt(R.gIdx[iH]), lagIdx = R.gIdx.map((_, i) => i).filter(i => i >= iH);
+  const ouC = lagIdx.map(i => [tAt(R.gIdx[i]) - sH, P.so === 0 ? NaN : corr(col(R, iH, M, R.Xg), col(R, i, M, R.Xg))]), lsC = lagIdx.map(i => [tAt(R.gIdx[i]) - sH, corr(col(R, iH, M, R.LSg), col(R, i, M, R.LSg))]);
+  const fracBelow = fin(Array.from(col(R, iT, M, R.Sg))).filter(v => v < P.S0).length / M, thBelow = P.sg > 0 ? Phi(-(P.mu - P.sg ** 2 / 2) * Math.sqrt(T) / P.sg) : Number(P.mu < 0);
+  let c = plotSVG({layers: [{type: 'line', points: ouC, color: C.teal, width: 2.5}, {type: 'line', points: ouC.map(([h]) => [h, ouCorr(P, sH, sH + h)]), color: C.red, dash: true}, {type: 'line', points: lsC, color: C.purple, width: 2.5}, {type: 'line', points: lsC.map(([h]) => [h, Math.sqrt(sH / (sH + h))]), color: C.amber, dash: true}], xmin: 0, xmax: T - sH, ymin: Math.min(-0.1,...fin([...ouC,...lsC].map(p=>p[1]))), ymax: 1.05, xLabel: 'lag h after s = ' + fmt(sH,4) + '', yLabel: 'correlation', title: 'Memory of the two processes', legend: [{name: 'OU: corr(X_s, X_(s+h)) simulated', color: C.teal}, {name: 'OU exact e^(−θh)·√((1 − e^(−2θs))/(1 − e^(−2θ(s+h))))', color: C.red, dash: true}, {name: 'GBM: corr(ln S_s, ln S_(s+h)) simulated', color: C.purple}, {name: 'GBM exact √(s/(s + h))', color: C.amber, dash: true}]});
+  c += '<div class="table"><table class="wraptext lt"><thead><tr><th>Property</th><th>GBM (simulated / exact)</th><th>OU (simulated / exact)</th></tr></thead><tbody>'
+    + '<tr><td>sign</td><td>' + (R.negPaths ? R.negPaths + ' path(s) reached S ≤ 0 (Euler artefact; the exact GBM is always > 0)' : 'all values > 0 (S = S₀e^(…))') + '</td><td>has full real support for σ &gt; 0 and t &gt; 0; ' + fmt(100 * R.ouBelowM, 3) + '% of time steps below m</td></tr>'
+    + '<tr><td>long-run mean</td><td>S₀e^(μt): tends to ∞, S₀ or 0 as μ is positive, zero or negative</td><td>→ m = ' + fmt(P.m) + ' (simulated at T: ' + fmt(R.mX[n], 5) + ')</td></tr>'
+    + '<tr><td>long-run variance</td><td>For σ &gt; 0, tends to ∞, S₀² or 0 as 2μ + σ² is positive, zero or negative. Zero for σ = 0.</td><td>→ σ²/(2θ) = ' + fmt(P.so ** 2 / (2 * P.th), 5) + ' (simulated at T: ' + fmt(R.vX[n], 5) + ')</td></tr>'
+    + '<tr><td>typical vs average path</td><td>median S₀e^((μ−σ²/2)T) = ' + fmt(gbm.q(P, T, 0), 5) + ' vs mean ' + fmt(gbm.mean(P, T), 5) + '; P(S_T &lt; S₀): ' + fmt(fracBelow, 4) + ' / ' + fmt(thBelow, 4) + '</td><td>median = mean (normal law, symmetric)</td></tr>'
+    + '<tr><td>memory of a shock</td><td>permanent: ln S is a random walk</td><td>half-life ln 2/θ = ' + fmt(Math.LN2 / P.th, 4) + '</td></tr></tbody></table></div>';
+  if (!P.so || !P.sg) c = '<p class="note">Correlation is not defined for a deterministic series. The chart requires both volatilities to be positive.</p>' + c.slice(c.indexOf('<div class="table">'));
+  out.cmp = c;
+  return out;
+}
+
+let runToken = 0;
+const OUT = ['pathOut', 'statOut', 'cmpOut'];
+async function run() {
+  const P = readParams();
+  if (P.err) { OUT.forEach(id => { $(id).innerHTML = ''; }); $('simInfo').textContent = 'Not simulated: ' + P.err; return; }
+  const snapshot=JSON.stringify(P); const token = ++runToken; $('run').disabled = true;
+  try {
+    const sim = createSim(P), chunk = Math.max(1, Math.floor(200000 / P.n)), t0 = performance.now();
+    while (!sim.finished()) { const pr = sim.step(chunk); $('simInfo').textContent = 'Simulating… ' + Math.round(100 * pr) + '%'; await new Promise(r => setTimeout(r, 0)); if (token !== runToken) return; }
+    const R = sim.result();
+    if (R.nonFinite || (P.sch==='exact' && R.negPaths) || ![...R.vX,...R.vS,gbm.mean(P,P.T),gbm.var(P,P.T)].every(Number.isFinite)) throw Error('Numerical overflow or underflow. Reduce the horizon or drift, or use smaller Euler steps.');
+    const parts = renderParts(P, R);
+    $('pathOut').innerHTML = parts.paths; $('statOut').innerHTML = parts.stats; $('cmpOut').innerHTML = parts.cmp;
+    $('simInfo').textContent = 'Done: ' + P.M + ' paths × ' + P.n + ' steps (Δ = ' + fmt(P.dt, 4) + '), ' + (P.drv === 'pois' ? 'compensated Poisson noise with λ = ' + P.lam + ' (λΔ = ' + fmt(P.lam * P.dt, 4) + ')' : 'Brownian noise') + ', ' + (P.sch === 'exact' ? (P.drv==='pois'?'approximate Poisson':'exact marginal') : 'Euler') + ' scheme, seed ' + P.seed + ', ' + fmt(performance.now() - t0, 3) + ' ms.';
+    if(JSON.stringify(readParams())!==snapshot) $('simInfo').textContent+=' Parameters changed during computation. Simulate again.';
+  } catch (e) { OUT.forEach(id=>$(id).innerHTML=''); $('simInfo').textContent = 'Simulation failed: ' + e.message; }
+  finally { if (token === runToken) $('run').disabled = false; }
+}
+
+// ---------- Self-tests ----------
+function tests() {
+  const base = {T: 2, n: 200, M: 4000, seed: 5, S0: 100, mu: 0.1, sg: 0.4, X0: 50, m: 10, th: 1.5, so: 3, drv: 'gauss', sch: 'exact', dt: 0.01};
+  const zOK = (emp, th, se, k = 4) => Math.abs(emp - th) <= k * se;
+  runChecks('testOut', [
+    ['Negative drift can make GBM variance decay while log variance increases',()=>{const p={...base,mu:-1};return gbm.var(p,10)<gbm.var(p,1) && gbm.q(p,10,1.96)<gbm.q(p,1,1.96)}],
+    ['Euler boundary θΔ = 2 gives linear variance',()=>{const p={...base,n:10,dt:0.2,th:10,sch:'euler',M:15000};return Math.abs(simulate(p).vX[10]/(p.so**2*p.T)-1)<0.05}],
+    ['Φ against published values: Φ(1.959964) = 0.975, Φ(−3) = 0.0013499, Φ(−10) = 7.6199e-24 (no cancellation in the tail)', () => Math.abs(Phi(1.959963984540054) - 0.975) < 1e-12 && Math.abs(Phi(-3) / 0.0013498980316301 - 1) < 1e-10 && Math.abs(Phi(-10) / 7.619853024160527e-24 - 1) < 1e-9],
+    ['GBM exact scheme: mean and variance of S_T match S₀e^(μT) and S₀²e^(2μT)(e^(σ²T) − 1) within 4 s.e.', () => { const R = simulate(base), a = moments(Array.from(col(R, R.G - 1, base.M, R.Sg))); return zOK(a.mean, gbm.mean(base, 2), a.seMean) && zOK(a.var, gbm.var(base, 2), a.seVar); }],
+    ['GBM exact scheme: ln S_T passes KS against N(ln S₀ + (μ − σ²/2)T, σ²T); all values positive', () => { const R = simulate(base), ls = Array.from(col(R, R.G - 1, base.M, R.LSg)), m = Math.log(100) + (0.1 - 0.08) * 2, s = 0.4 * Math.SQRT2; return ksTest(ls, x => Phi((x - m) / s)).p > 0.01 && R.negPaths === 0; }],
+    ['OU exact scheme: mean, variance and KS at T match the closed form; AR coefficient e^(−θΔ)', () => { const R = simulate(base), x = Array.from(col(R, R.G - 1, base.M, R.Xg)), a = moments(x); return zOK(a.mean, ou.mean(base, 2), a.seMean) && zOK(a.var, ou.var(base, 2), a.seVar) && ksTest(x, v => Phi((v - ou.mean(base, 2)) / ou.sd(base, 2))).p > 0.01; }],
+    ['OU exact scheme is exact for any Δ: with only n = 10 steps the variance at T is still σ²(1 − e^(−2θT))/(2θ)', () => { const P = {...base, n: 10, dt: 0.2, M: 20000}, R = simulate(P), a = moments(Array.from(col(R, R.G - 1, P.M, R.Xg))); return zOK(a.var, ou.var(P, 2), a.seVar); }],
+    ['OU covariance: corr(X_s, X_t) matches e^(−θ(t−s))√((1 − e^(−2θs))/(1 − e^(−2θt))) at s = 1, t = 1.5 (within 0.03)', () => { const R = simulate(base), i = R.gIdx.indexOf(100), k = R.gIdx.indexOf(R.gIdx.find(j => j >= 150)); return Math.abs(corr(col(R, i, base.M, R.Xg), col(R, k, base.M, R.Xg)) - ouCorr(base, 1, R.gIdx[k] * 0.01)) < 0.03; }],
+    ['GBM log memory: corr(ln S_s, ln S_t) ≈ √(s/t) (Brownian motion), within 0.03', () => { const R = simulate(base), i = R.gIdx.indexOf(100), k = R.G - 1; return Math.abs(corr(col(R, i, base.M, R.LSg), col(R, k, base.M, R.LSg)) - Math.sqrt(0.5)) < 0.03; }],
+    ['Euler GBM with coarse steps and σ = 2 produces negative values (impossible for the exact GBM); exact scheme never does', () => { const P = {...base, sg: 2, n: 20, dt: 0.1, M: 2000}, E = simulate({...P, sch: 'euler'}), X = simulate(P); return E.negPaths > 0 && X.negPaths === 0; }],
+    ['Euler OU: stationary variance σ²/(θ(2 − θΔ)) instead of σ²/(2θ) (θΔ = 0.6), and overflow to non-finite values when θΔ ≥ 2 (θΔ = 10, 400 steps)', () => { const P = {...base, sch: 'euler', th: 6, n: 20, dt: 0.1, T: 2, M: 20000, X0: 10}, R = simulate(P), a = moments(Array.from(col(R, R.G - 1, P.M, R.Xg))), U = simulate({...P, th: 1000, n: 400, dt: 0.01, T: 4, M: 50}); return zOK(a.var, 9 / (6 * (2 - 0.6)), a.seVar) && !zOK(a.var, 9 / 12, a.seVar) && U.nonFinite > 0; }],
+    ['compensated Poisson noise: W(T) has mean 0 and variance T for any λ; OU variance stays exact with Poisson noise (λ = 2)', () => { const P = {...base, drv: 'pois', lam: 2}, R = simulate(P), w = moments(Array.from(col(R, R.G - 1, P.M, R.Wg))), x = moments(Array.from(col(R, R.G - 1, P.M, R.Xg))); return zOK(w.mean, 0, w.seMean) && zOK(w.var, 2, w.seVar) && zOK(x.var, ou.var(P, 2), x.seVar); }],
+    ['Poisson noise → Brownian: with λ = 2 the law of W(T) is far from normal (KS rejects), with λ = 5000 it is not', () => { const lo = simulate({...base, drv: 'pois', lam: 2, n: 50, dt: 0.04}), hi = simulate({...base, drv: 'pois', lam: 5000, n: 50, dt: 0.04}), s = Math.SQRT2; return ksTest(Array.from(col(lo, lo.G - 1, base.M, lo.Wg)), x => Phi(x / s)).p < 1e-6 && ksTest(Array.from(col(hi, hi.G - 1, base.M, hi.Wg)), x => Phi(x / s)).p > 0.01; }],
+    ['Poisson sampler: mean and variance λ for λ = 0.3, 7, 85 (pieces of ≤ 20 summed exactly)', () => { const u = rng(77); return [0.3, 7, 85].every(mu => { let s = 0, s2 = 0; const N = 40000; for (let i = 0; i < N; i++) { const k = poissonSample(mu, u); s += k; s2 += k * k; } const m = s / N, v = s2 / N - m * m; return Math.abs(m - mu) < 4 * Math.sqrt(mu / N) && Math.abs(v / mu - 1) < 0.05; }); }],
+    ['common random numbers: the GBM and OU paths of one replication use the same noise (changing OU parameters leaves the GBM path unchanged)', () => { const a = simulate({...base, M: 10}), b = simulate({...base, M: 10, th: 9, so: 0.1, m: -5}); return a.paths[0].S.every((v, i) => v === b.paths[0].S[i]) && a.paths[0].X.some((v, i) => v !== b.paths[0].X[i]); }],
+    ['σ = 0: GBM is the deterministic S₀e^(μt) and OU the deterministic m + (X₀ − m)e^(−θt); KS reports “not available” instead of a p-value', () => { const P = {...base, sg: 0, so: 0, M: 20}, R = simulate(P), parts = renderParts(P, R); return Math.abs(R.mS[200] / gbm.mean(P, 2) - 1) < 1e-12 && Math.abs(R.mX[200] - ou.mean(P, 2)) < 1e-9 && /not available/.test(parts.stats) && !/NaN|undefined/.test(Object.values(parts).join('')); }],
+    ['no NaN or undefined in any output for the default parameters', () => { const R = simulate(base), parts = renderParts(base, R); return !/NaN|undefined/.test(Object.values(parts).join('')); }],
+    ['input validation: empty, non-integer, non-finite or out-of-range values are rejected; controls restored', () => { const ids = ['T', 'n', 'M', 'seed', 'S0', 'mu', 'sg', 'th', 'lam'], saved = ids.map(i => $(i).value), drv = $('drv').value; let ok = true; try { for (const [id, v] of [['T', ''], ['T', '0'], ['n', '9'], ['n', '50.5'], ['M', '20001'], ['seed', '-1'], ['S0', '0'], ['mu', '6'], ['sg', '-0.1'], ['th', '0']]) { const old = $(id).value; $(id).value = v; if (!readParams().err) ok = false; $(id).value = old; } $('drv').value = 'pois'; $('lam').value = '1e9'; if (!readParams().err) ok = false; } finally { ids.forEach((i, k) => { $(i).value = saved[k]; }); $('drv').value = drv; } return ok; }]
+  ], $('runTests'));
+}
+
+$('drv').addEventListener('input', () => { $('lamL').hidden = $('drv').value !== 'pois'; });
+document.querySelectorAll('.controls input, .controls select').forEach(el => el.addEventListener('input', () => { if (!$('run').disabled) $('simInfo').textContent = 'Parameters changed: press Simulate to update the results below (they still refer to the previous run).'; }));
+$('run').addEventListener('click', run);
+$('runTests').addEventListener('click', tests);
+run();
+</script>
+</body>
+</html>
